@@ -269,21 +269,32 @@
         return;
       }
     }
+    // 'spaced' wants about two lines between word and popup so the neighbouring lines stay
+    // readable; the gap shrinks (down to `gap`) rather than push the popup off-screen.
+    const gap = 6;
+    const want = settings.popupPosition === 'spaced' ? Math.min(80, Math.max(24, anchor.height * 2)) : gap;
     let left = anchor.left;
     if (left + pr.width > vw - margin) left = Math.max(margin, vw - margin - pr.width);
-    const roomBelow = vh - margin - (anchor.bottom + 6);
-    const roomAbove = anchor.top - 6 - margin;
+    // Space left over on each side once the popup is placed there.
+    const slackBelow = vh - margin - anchor.bottom - pr.height;
+    const slackAbove = anchor.top - margin - pr.height;
+    const roomBelow = vh - margin - (anchor.bottom + gap);
+    const roomAbove = anchor.top - gap - margin;
     const clampedTop = Math.max(margin, vh - margin - pr.height);
+    const besideGap = (g) =>
+      anchor.right + g + pr.width <= vw - margin ? anchor.right + g
+        : anchor.left - g - pr.width >= margin ? anchor.left - g - pr.width : null;
+    const beside = besideGap(want) ?? besideGap(gap);
     let top;
-    // Below or above the word; failing that beside it; failing that on the roomier side,
-    // scrolling. Only a tiny viewport ends up covering the word under the mouse.
-    if (pr.height <= roomBelow) top = anchor.bottom + 6;
-    else if (pr.height <= roomAbove) top = anchor.top - 6 - pr.height;
-    else if (anchor.right + 6 + pr.width <= vw - margin) {
-      left = anchor.right + 6;
-      top = clampedTop;
-    } else if (anchor.left - 6 - pr.width >= margin) {
-      left = anchor.left - 6 - pr.width;
+    // Below or above the word (full gap first, then the most gap there is); failing that
+    // beside it; failing that on the roomier side, scrolling. Only a tiny viewport ends up
+    // covering the word under the mouse.
+    if (slackBelow >= want) top = anchor.bottom + want;
+    else if (slackAbove >= want) top = anchor.top - want - pr.height;
+    else if (Math.max(slackBelow, slackAbove) >= gap) {
+      top = slackBelow >= slackAbove ? vh - margin - pr.height : margin;
+    } else if (beside != null) {
+      left = beside;
       top = clampedTop;
     } else if (Math.max(roomBelow, roomAbove) >= 120) {
       const below = roomBelow >= roomAbove;

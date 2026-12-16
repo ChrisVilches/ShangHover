@@ -152,6 +152,39 @@ for (const name of browsers) {
       const far = await popupVisible(page) && left > 500;
       if (!far) failures++;
       console.log(`${far ? 'PASS' : 'FAIL'} ${name} far position puts the popup on the other side (mouse x ${Math.round(q.x)}, popup left ${Math.round(left)})`);
+
+      // 'spaced' leaves a gap of about two lines, shrinking it near the window edges
+      // rather than leaving the viewport or covering the word.
+      await (await sw.worker()).evaluate(() => chrome.storage.sync.set({ settings: { popupPosition: 'spaced' } }));
+      // Window heights tuned to the fixture: room for the full gap, room for the popup
+      // but not the full gap, and room for neither (so it goes beside the word).
+      const SPACED = [
+        { height: 800, expect: (g) => !g.beside && g.gap >= 24 },
+        { height: 480, expect: (g) => !g.beside && g.gap >= 6 && g.gap < 24 },
+        { height: 260, expect: (g) => g.beside },
+      ];
+      for (const { height, expect } of SPACED) {
+        await page.keyboard.press('Escape');
+        await page.setViewport({ width: 1000, height });
+        await sleep(300);
+        const s = await charPoint(page, '#p2', 2);
+        await page.mouse.move(s.x, s.y);
+        await page.mouse.move(s.x + 1, s.y);
+        await sleep(800);
+        const g = await page.evaluate((x, y) => {
+          const b = document.querySelector('shang-hover').getBoundingClientRect();
+          const w = document.querySelector('#p2').getBoundingClientRect();
+          return {
+            gap: b.top >= w.bottom ? b.top - w.bottom : w.top - b.bottom,
+            inView: b.top >= 0 && b.bottom <= innerHeight,
+            beside: b.top < w.bottom && b.bottom > w.top,
+            covers: x >= b.left && x <= b.right && y >= b.top && y <= b.bottom,
+          };
+        }, s.x, s.y);
+        const ok = await popupVisible(page) && g.inView && !g.covers && expect(g);
+        if (!ok) failures++;
+        console.log(`${ok ? 'PASS' : 'FAIL'} ${name} spaced position at height ${height} (${g.beside ? 'beside' : `gap ${Math.round(g.gap)}`}, in view: ${g.inView}, covers mouse: ${g.covers})`);
+      }
     }
   } finally {
     await browser.close();

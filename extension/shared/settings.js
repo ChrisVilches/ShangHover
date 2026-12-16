@@ -106,8 +106,9 @@
     fontSize: 14,
     hanziScale: 1.8, // headword size relative to fontSize
     popupMaxWidth: 440,
-    // 'near' = under/over the word; 'far' = the opposite side of the window, keeping the
-    // words around the pointer uncovered.
+    // 'near' = under/over the word; 'spaced' = the same with about two lines of gap;
+    // 'far' = the opposite side of the window. The last two keep the words around the
+    // pointer uncovered.
     popupPosition: 'near',
   };
 

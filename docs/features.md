@@ -6,9 +6,13 @@ Move the mouse over any Chinese character on a web page. The extension finds the
 **longest dictionary word starting at that character** (up to 20 characters, following
 text across inline elements such as `<b>`, `<a>` and `<span>`), highlights it on the page
 and shows a popup under it (above it when there is no room, beside it when neither fits).
-With **Popup position: Opposite side of the window** (Appearance settings) the popup goes
-to the other half of the window, level with the word, so the words around the pointer
-stay visible.
+Two other **Popup position** choices (Appearance settings) keep the words around the
+pointer visible:
+
+- **Near the word, leaving nearby lines visible**: the same placement with about two
+  lines of gap. Near a window edge the gap shrinks rather than push the popup off-screen.
+- **Opposite side of the window**: the popup goes to the other half of the window, level
+  with the word.
 
 The popup shows, depending on settings:
 
