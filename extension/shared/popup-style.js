@@ -48,6 +48,27 @@
       },
     },
     {
+      id: 'macaron', label: 'Midnight Macaron (pastel dark)', scheme: 'dark',
+      colors: {
+        'bg': '#1c1b26', 'fg': '#e8e4f2', 'muted': '#a49fb8', 'line': '#33313f', 'border': '#4a465c', 'scrollbar': '#6e6888',
+        'accent': '#f5a8c8', 'diff-line': '#9fe0d8', 'badge-bg': '#2a2836', 'ai': '#c9b6ff', 'ai-bg': '#262338',
+        'tone1': '#ff9eae', 'tone2': '#ffd59e', 'tone3': '#b4e8a8', 'tone4': '#a8cdff', 'tone5': '#a49fb8',
+        'hsk-low-bg': '#243329', 'hsk-low-fg': '#bfeac8', 'hsk-mid-bg': '#232c42', 'hsk-mid-fg': '#c2d8fb',
+        'hsk-high-bg': '#3d3122', 'hsk-high-fg': '#f8d9ae', 'hsk-adv-bg': '#3e2430', 'hsk-adv-fg': '#f7bccd',
+      },
+    },
+    {
+      id: 'rain', label: 'Digital Rain (retro green)', scheme: 'dark',
+      colors: {
+        'bg': '#020a04', 'fg': '#8cf5a2', 'muted': '#4cbb68', 'line': '#0f3d1c', 'border': '#00c83a', 'scrollbar': '#1f8a3e',
+        'accent': '#00ff41', 'diff-line': '#6dffb0', 'badge-bg': '#062b12', 'ai': '#5ef2ff', 'ai-bg': '#031a1c',
+        'tone1': '#ff5f6d', 'tone2': '#ffb000', 'tone3': '#39ff14', 'tone4': '#00d8ff', 'tone5': '#4cbb68',
+        'hsk-low-bg': '#0b3318', 'hsk-low-fg': '#7dff9c', 'hsk-mid-bg': '#06292e', 'hsk-mid-fg': '#6ff3ff',
+        'hsk-high-bg': '#2e2606', 'hsk-high-fg': '#ffcf4d', 'hsk-adv-bg': '#33100f', 'hsk-adv-fg': '#ff7f7f',
+        'shadow': '0 0 18px rgb(0 255 65 / 0.28), 0 2px 6px rgb(0 0 0 / 0.5)',
+      },
+    },
+    {
       id: 'contrast', label: 'High contrast', scheme: 'dark',
       colors: {
         'bg': '#000000', 'fg': '#ffffff', 'muted': '#c4c4c4', 'line': '#4a4a4a', 'border': '#ffd400', 'scrollbar': '#ffd400',

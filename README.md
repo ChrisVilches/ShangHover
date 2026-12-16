@@ -96,7 +96,8 @@ can focus it.
 ### 🎨 Make it yours
 
 - **Detail presets** (minimal, normal, full), plus a toggle for every section
-- **Themes**: match system, light, dark, sepia, slate, forest or high contrast. Text and
+- **Themes**: match system, light, dark, sepia, slate, forest, Midnight Macaron (pastel
+  dark), Digital Rain (retro green) or high contrast. Text and
   headword size, popup width, rounded or square corners, and an optional translucent,
   blurred background
 - **Trigger** on plain hover or only while a modifier key is held. The show and hide delays

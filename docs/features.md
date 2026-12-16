@@ -206,7 +206,7 @@ values that differ from the defaults are stored. Presets:
 - **Full**: everything, all entries, more sub-words.
 
 Individual toggles cover every section listed above, plus theme (match system, light,
-dark, sepia, slate, forest or high contrast), text size, headword size, popup width,
+dark, sepia, slate, forest, Midnight Macaron (pastel dark), Digital Rain (retro green) or high contrast), text size, headword size, popup width,
 rounded or square corners, an optional translucent background (opacity and blur of the page behind it) and popup
 position. The options page groups its
 settings into tabs (General, Popup content, Appearance, AI, Speech, About). The selected
