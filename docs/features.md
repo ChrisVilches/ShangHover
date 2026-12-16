@@ -1,4 +1,4 @@
-# Implemented features (v0.1.0)
+# Implemented features
 
 ## Hover popup
 
@@ -24,6 +24,35 @@ Works with simplified and traditional text, inside ruby annotations (the `<rt>` 
 skipped), in iframes, and in the browser's top layer (the popup uses the Popover API so
 it shows above modal dialogs and fullscreen elements).
 
+## Text-to-speech (Soniox)
+
+Optional. It's off until a Soniox API key is saved in **Settings → Text-to-speech**. With
+a key, speaker buttons appear next to each entry's pinyin, next to each character in the
+breakdown, and on toolbar search results, and `S` reads the matched word aloud.
+
+- Same preset as the zh web app: model `tts-rt-v2`, voice **Haoran** ("textbook
+  enunciation and a placid, even keel"), speed **0.85**, and the inline audio tag
+  **`[calm]`**, which sets the tone without being spoken. Voice, speed (0.7–1.3) and
+  style (`calm`, `warm`, `serious`, … or none) can be changed. *Load all voices* lists
+  the voices Soniox offers for the key.
+- A full stop `。` is appended when the text doesn't end in punctuation. Without it,
+  Soniox tends to run a lone character on into invented syllables.
+- The simplified form is always sent, since Soniox reads simplified Chinese.
+- **Caching**: each clip is stored on the device (IndexedDB, keyed by model + voice +
+  speed + exact input text), so replaying a word never calls Soniox again. Simultaneous
+  requests for the same clip share one call. The cache keeps the most recently played
+  clips up to 50 MB. Settings shows its size and has a *Clear* button. Changing the
+  voice, speed or style creates new clips.
+- **Errors** appear in the popup (and under the *Try it* button in Settings), with
+  Soniox's own message: rejected key (401/403), no credit (402), rate limit (429),
+  invalid request such as an unknown voice (400), server errors (5xx), network failures,
+  20 s timeouts, empty audio and playback failures. The speaker button turns red and its
+  tooltip repeats the error.
+- **Key storage**: see [architecture.md](architecture.md#api-key-storage). In short, the
+  key is encrypted in the extension's private IndexedDB, never synced, unreachable from
+  web pages and content scripts, validated with Soniox before it is saved, and never
+  displayed again (only `••••` plus its last 4 characters).
+
 ### Popup keyboard shortcuts
 
 Active while a popup is visible and focus is not in a text field:
@@ -34,6 +63,7 @@ Active while a popup is visible and focus is not in a text field:
 | `C` | Copy the matched word |
 | `D` | Toggle the character breakdown (this page only) |
 | `T` | Swap simplified/traditional order (this page only) |
+| `S` | Read the matched word aloud (when text-to-speech is set up) |
 
 Global commands (rebindable in the browser's extension shortcut settings):
 

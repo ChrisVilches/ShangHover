@@ -23,7 +23,9 @@
 | `tests/pinyin.test.mjs` | tone mark placement, ü handling, zhuyin conversion, search normalisation |
 | `tests/dictionary.test.mjs` | binary search edge cases, a sample of every ~1000th key, longest match, traditional input, HSK data, character breakdown, search |
 | `tests/settings.test.mjs` | site pattern syntax (domains, wildcards, globs, regexes, comments) |
+| `tests/tts.test.mjs` | Soniox request body, `[calm]` tag + trailing 。, speed clamping, error mapping (401/400/402/429/5xx, network, timeout, empty audio), voice listing |
 | `tests/e2e/smoke.mjs` | real Chrome + Firefox: hover over simplified, traditional and ruby text, check the popup appears, and that it closes on `Esc` and doesn't open on English |
+| `tests/e2e/tts.mjs` | real Chrome + the **real Soniox API** (needs `SONIOX_API_KEY`, makes a few tiny billed requests, run with `npm run test:e2e:tts`): no key means no buttons, invalid key rejected, key absent from `chrome.storage`/DOM and encrypted in IndexedDB, playback, replay from cache, 400 error shown, `S` key on a real page, key removal |
 
 The e2e test loads the **packaged** builds in `dist/`. Branded Google Chrome only allows
 loading unpacked extensions from the command line through puppeteer's pipe transport
@@ -80,3 +82,26 @@ How v0.1.0 was built, in commit order. Every step is a separate commit.
 Headless Chrome screenshots were intermittently flaky in this environment
 (`Page.captureScreenshot` sometimes closed the target). The extension itself raised no
 errors, and the smoke test reports screenshot failures without failing the run.
+
+## Build log (second iteration: Soniox text-to-speech)
+
+1. Read how the zh web app (`/home/chris/dev/zh/server/src/tts.ts`) uses Soniox: the
+   `@soniox/node` SDK with `tts-rt-v2`, voice Haoran, speed 0.85, an inline `[calm]`
+   audio tag, a `。` appended so short inputs don't run on, and an on-disk cache.
+2. Read the SDK source to find the REST calls it wraps (`POST
+   https://tts-rt.soniox.com/tts`, `GET https://api.soniox.com/v1/tts-models`), then
+   checked them with curl: both send `Access-Control-Allow-Origin: *` (so no host
+   permissions), and errors are JSON `{ error_code, error_message, error_type }`.
+3. Key storage: the user asked for the key to be stored safely. `chrome.storage.local`
+   is readable by content scripts, so the key went to the extension-origin IndexedDB,
+   encrypted with a non-extractable AES-GCM key. Key messages are restricted to
+   extension pages, and only a masked hint is ever returned.
+4. Background: Soniox client with error mapping, IndexedDB LRU audio cache with
+   in-flight de-duplication (repeat plays are free), playback through the Firefox
+   background page or a Chrome offscreen document.
+5. UI: speak buttons and the `S` key, inline errors, and a settings section that checks
+   the key with Soniox before saving.
+6. Verified against the real API in Chrome (`tests/e2e/tts.mjs`, 20 checks). Found and
+   fixed: the install handler could skip opening Settings if another step failed.
+   Firefox can't be driven for this test (see TODO.md). The Firefox hover smoke test
+   still passes with the new background modules.

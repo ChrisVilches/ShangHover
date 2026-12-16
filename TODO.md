@@ -1,6 +1,6 @@
 # Roadmap and specification
 
-Status of v0.1.0 (offline hover dictionary) is documented in [docs/features.md](docs/features.md).
+What is implemented is documented in [docs/features.md](docs/features.md).
 This file specifies the planned next features. Items are roughly in priority order.
 
 ---
@@ -64,18 +64,16 @@ or by reading the code:
 
 These are needed by several features below.
 
-- [ ] **Popup action bar.** A row of icon buttons in the popup (🔊 speak, ☆ favourite,
-      ✨ ask AI, ↗ send to…), each also on a key (`S`, `F`, `A`, `G`). The popup already
-      stays open while the pointer is over it (see `content.js` `overPopup`), so buttons
-      are clickable.
+- [ ] **Popup action bar.** Speak buttons (🔊 / `S`) already exist per entry. Add ☆
+      favourite, ✨ ask AI and ↗ send to… (`F`, `A`, `G`). Clicks are handled by delegation
+      as in `shared/tts-client.js`.
 - [ ] **Hover context.** Have `collectText()` also return the surrounding sentence (scan
       backwards/forwards to `。！？；\n` within the block). The AI and favourites
       features use it.
-- [ ] **Secrets storage.** API keys go in `chrome.storage.local` (never `sync`), are read
-      only by the background, and are never sent to content scripts. Settings UI shows them
-      masked, with a "test connection" button.
-- [ ] **IndexedDB helper** in the background (`background/db.js`) with object stores for
-      `aiCache`, `ttsCache` and `favorites`, and a `version` for migrations.
+- [x] **Secrets storage**: `background/secrets.js` (encrypted, extension-origin
+      IndexedDB, masked hints only). Reuse it for the AI provider key with a new secret name.
+- [x] **IndexedDB helper**: `background/idb.js`. Add `aiCache` and `favorites` stores by
+      bumping `DB_VERSION` and extending `onupgradeneeded`.
 - [ ] **Optional host permissions.** Add `optional_host_permissions: ["https://*/*"]` and
       request the specific API origin with `chrome.permissions.request()` when the user saves
       a provider (call it straight from the click handler, before any `await`).
@@ -153,21 +151,29 @@ Sentences and phrases aren't in dictionaries (except idioms/chengyu), but LLMs e
   length (default 500 chars) with a warning above it.
 - Optional follow-up question box (multi-turn, not cached, or cached per full transcript).
 
-## 3. Text-to-speech (Soniox)
+## 3. Text-to-speech (Soniox): ✅ implemented
 
-- 🔊 button / `S` key reads the headword. The sentence panel has a "read sentence" button.
-- **Soniox TTS** as the configured provider: API key in settings, voice/model selection,
-  speed. Check the current Soniox API for the exact endpoint, auth header, audio format
-  and available Mandarin voices before implementing, and keep the provider behind an
-  interface (`speak(text, lang) → ArrayBuffer`) so others can be added (OpenAI
-  `/audio/speech`, Azure, …).
-- Requests from the background. Playback: content scripts can play a `blob:` URL created
-  in the page context from bytes sent over the message port, or use an offscreen
-  document (Chrome, `AUDIO_PLAYBACK` reason) / the event page (Firefox).
-- **Cache audio** in IndexedDB `ttsCache` keyed by `provider|voice|speed|text`, with LRU
-  eviction (default 50 MB). Single words get reused constantly.
-- **Fallback**: the browser's `speechSynthesis` with a `zh-CN`/`zh-TW` voice when no key is
-  set or the request fails. A setting chooses the voice locale (Mainland/Taiwan).
+Done: speaker buttons and the `S` key, voice/speed/style settings, encrypted key storage,
+IndexedDB audio cache (repeats aren't billed), and inline errors. See
+[docs/features.md](docs/features.md#text-to-speech-soniox) and
+[docs/architecture.md](docs/architecture.md#text-to-speech-flow). Without a key,
+text-to-speech is turned off (no browser-voice fallback, by design).
+
+Remaining:
+- [ ] **Verify in Firefox by hand**: save a key, play a word, replay it (should be
+      instant, from the cache), use an invalid voice (error shown), and remove the key.
+      Firefox's WebDriver BiDi can't drive extension pages (it refuses `moz-extension://`
+      navigation and errors with "context is null" on tabs the extension opens), so
+      `tests/e2e/tts.mjs` only runs in Chrome. In particular, check that audio plays from
+      the Firefox background page and that IndexedDB + the non-extractable CryptoKey work
+      there.
+- [ ] "Read sentence" button in the sentence panel (§2), with a longer text limit than
+      the current 200 characters.
+- [ ] Streaming playback (Soniox can stream the response) to cut time-to-first-audio for
+      long sentences. Words are short enough that buffering is fine.
+- [ ] Optional: keep the provider behind an interface so others can be added (OpenAI
+      `/audio/speech`, Azure, …).
+- [ ] Optional: cache export/import, or a "pre-generate audio for favourites" action.
 
 ## 4. Favourites
 

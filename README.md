@@ -12,6 +12,7 @@ dictionary entries in a popup. It ships with its dictionaries and works fully of
 - Options page: disable on sites (domains, globs or regexes), detail presets
   (minimal/normal/full) plus individual toggles, appearance, live preview
 - Toolbar popup: on/off switch, disable on current site, search by Chinese, pinyin or English
+- Optional text-to-speech with your own [Soniox](https://soniox.com) key: speaker buttons and `S`, a calm teacher-like voice by default, clips cached locally so repeats aren't billed, key stored encrypted
 
 ## Install
 
@@ -35,6 +36,7 @@ under the extension's *Permissions* tab.
 | `npm run build:icons` | Regenerate `extension/icons/` |
 | `npm run package` | Build `dist/hanzi-hover-<version>-{chrome,firefox}.zip` |
 | `npm run test:e2e` | Load the packaged extension in real Chrome/Firefox and hover test text (needs `npm install` and `npm run package` first) |
+| `npm run test:e2e:tts` | Text-to-speech test in Chrome against the real Soniox API (needs `SONIOX_API_KEY`; makes a few tiny billed requests) |
 
 ## Documentation
 
