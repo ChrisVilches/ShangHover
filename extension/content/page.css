@@ -1,0 +1,5 @@
+/* Injected into every page: styles the hovered word via the CSS Custom Highlight API. */
+::highlight(zh-hover-word) {
+  background-color: rgb(255 196 0 / 0.45);
+  color: inherit;
+}
