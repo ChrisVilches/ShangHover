@@ -1,0 +1,158 @@
+# Roadmap and specification
+
+Status of v0.1.0 (offline hover dictionary) is documented in [docs/features.md](docs/features.md).
+This file specifies the planned next features. Items are roughly in priority order.
+
+---
+
+## 0. Shared prerequisites
+
+These are needed by several features below.
+
+- [ ] **Popup action bar.** A row of icon buttons in the popup (🔊 speak, ☆ favourite,
+      ✨ ask AI, ↗ send to…), each also on a key (`S`, `F`, `A`, `G`). The popup already
+      stays open while the pointer is over it (see `content.js` `overPopup`), so buttons
+      are clickable.
+- [ ] **Hover context.** Have `collectText()` also return the surrounding sentence (scan
+      backwards/forwards to `。！？；\n` within the block). The AI and favourites
+      features use it.
+- [ ] **Secrets storage.** API keys go in `chrome.storage.local` (never `sync`), are read
+      only by the background, and are never sent to content scripts. Settings UI shows them
+      masked, with a "test connection" button.
+- [ ] **IndexedDB helper** in the background (`background/db.js`) with object stores for
+      `aiCache`, `ttsCache` and `favorites`, and a `version` for migrations.
+- [ ] **Optional host permissions.** Add `optional_host_permissions: ["https://*/*"]` and
+      request the specific API origin with `chrome.permissions.request()` when the user saves
+      a provider (call it straight from the click handler, before any `await`).
+- [ ] Settings page sections: *AI*, *Speech*, *Favourites*, *Send to…*.
+- [ ] Add `CHROMEWEBSTORE.md` (listing copy, permission justifications, privacy
+      disclosures) before the first store submission, since the AI/TTS features send user
+      text to third parties.
+
+## 1. AI explanations (OpenAI-compatible APIs)
+
+Dictionaries miss context-dependent meanings, slang, names and grammar. Let the user ask an
+LLM about the hovered word in context.
+
+### Provider configuration
+| Setting | Notes |
+|---|---|
+| Provider preset | `OpenAI`, `DeepSeek`, `Custom (OpenAI-compatible)` |
+| Base URL | Prefilled: `https://api.openai.com/v1`, `https://api.deepseek.com/v1` (DeepSeek also accepts `https://api.deepseek.com`). Custom: any server exposing `POST {base}/chat/completions` (OpenRouter, Ollama `http://localhost:11434/v1`, LM Studio, vLLM, Groq, …). |
+| API key | Optional for local servers. Sent as `Authorization: Bearer <key>`. |
+| Model | Free text with suggestions per preset: DeepSeek `deepseek-chat`, `deepseek-reasoner`. OpenAI: list from `GET {base}/models` when available. |
+| Explanation language | Default English; any language name. |
+| Temperature / max tokens | Defaults 0.3 / 600. |
+| Auto mode | Off (button only) / on for every popup (costly, so off by default). |
+
+### Request
+- Sent from the **background** (avoids page CSP, keeps the key out of pages), using
+  `fetch` with `stream: true` and an SSE parser. Fall back to non-streaming if the server
+  rejects `stream`.
+- Only portable fields: `model`, `messages`, `temperature`, `max_tokens`, `stream`. Don't
+  send `response_format`, since not every compatible server supports it. Ask for Markdown
+  with fixed headings and parse leniently.
+- `deepseek-reasoner` returns `reasoning_content`. Ignore it (or show it collapsed) and
+  render only `content`.
+- Prompt (versioned constant `PROMPT_VERSION`): word, pinyin, CC-CEDICT senses as
+  grounding, the surrounding sentence, and instructions to give: the meaning *in this
+  context*, nuance/register, 2 example sentences with pinyin and translation, and
+  common collocations.
+- Streamed back to the content script over a `chrome.runtime.connect` port, and rendered
+  progressively in an "AI" section of the popup (Markdown → DOM with a tiny safe subset:
+  headings, lists, bold, code. No raw HTML).
+
+### Caching (to limit token spend)
+- Key: `SHA-256(baseURL | model | PROMPT_VERSION | language | mode | text | contextHash)`.
+  `contextHash` is empty when the "use context" setting is off, so word-only explanations
+  are shared across pages. With it on, the sentence is part of the key.
+- Store `{ key, text, model, createdAt, lastUsedAt, promptTokens, completionTokens }` in
+  IndexedDB `aiCache`.
+- LRU eviction above a configurable size (default 20 MB). Optional TTL (default never).
+- Settings show cache entry count, size, total tokens spent and saved (summed from
+  `usage`), with "Clear cache" and "Export cache".
+- A cached answer is shown instantly with a "cached · regenerate" link.
+- Coalesce in-flight requests: identical keys share one request.
+
+### Errors
+401 → "check API key". 404 model → "model not found". 429 → retry once with backoff, then
+show the message. Network/CORS → explain that the base URL must allow extension origins
+(local servers may need e.g. `OLLAMA_ORIGINS=*`).
+
+## 2. AI for selected sentences
+
+Sentences and phrases aren't in dictionaries (except idioms/chengyu), but LLMs explain them well.
+
+- Triggers: context menu **"Explain with AI"** on a selection, a command (default
+  `Alt+Shift+A`), and an ✨ button on a small floating chip shown near a selection that
+  contains Han characters (setting, default on).
+- First check whether the selection is a dictionary entry (chengyu, set phrase). If so,
+  show the dictionary popup with the AI section.
+- Otherwise open a larger **panel** (same shadow-DOM approach, draggable, closable) showing:
+  1. Natural translation
+  2. Word-by-word segmentation with pinyin and short glosses: segment locally with the
+     greedy dictionary lookup first, so this part is instant and free, then let the LLM
+     correct the segmentation and add grammar notes
+  3. Grammar points / sentence patterns, idioms, cultural notes
+- Same provider, caching (`mode = "sentence"`) and streaming as §1. Limit selection
+  length (default 500 chars) with a warning above it.
+- Optional follow-up question box (multi-turn, not cached, or cached per full transcript).
+
+## 3. Text-to-speech (Soniox)
+
+- 🔊 button / `S` key reads the headword. The sentence panel has a "read sentence" button.
+- **Soniox TTS** as the configured provider: API key in settings, voice/model selection,
+  speed. Check the current Soniox API for the exact endpoint, auth header, audio format
+  and available Mandarin voices before implementing, and keep the provider behind an
+  interface (`speak(text, lang) → ArrayBuffer`) so others can be added (OpenAI
+  `/audio/speech`, Azure, …).
+- Requests from the background. Playback: content scripts can play a `blob:` URL created
+  in the page context from bytes sent over the message port, or use an offscreen
+  document (Chrome, `AUDIO_PLAYBACK` reason) / the event page (Firefox).
+- **Cache audio** in IndexedDB `ttsCache` keyed by `provider|voice|speed|text`, with LRU
+  eviction (default 50 MB). Single words get reused constantly.
+- **Fallback**: the browser's `speechSynthesis` with a `zh-CN`/`zh-TW` voice when no key is
+  set or the request fails. A setting chooses the voice locale (Mainland/Taiwan).
+
+## 4. Favourites
+
+- ☆ button / `F` key toggles a favourite for the current entry (identified by
+  `trad|simp|pinyin`). The star shows filled when the entry is already saved.
+- Stored in IndexedDB `favorites`: `{ id, trad, simp, pinyin, defs, addedAt, url, title,
+  context sentence, tags[], note, aiExplanation? }`.
+- **Favourites page** (`favorites/favorites.html`, linked from the toolbar popup): search,
+  filter by tag/HSK/date, sort, edit note/tags, delete, open source URL, play TTS.
+- Export: CSV, Anki-ready TSV (front: hanzi; back: pinyin + defs + context), JSON backup.
+  Import from JSON.
+- Optional: sync a compact list (ids only) via `storage.sync`, within quota limits.
+- Optional: highlight favourited words on pages.
+
+## 5. Send selection to another program
+
+- Command (default `Alt+Shift+G`) and context-menu entries that send the current
+  selection (or the hovered word if nothing is selected) to user-defined **targets**.
+- Target types:
+  1. **URL template** with `%s` (URL-encoded text) and optional `%S` (raw), opened in a new
+     tab. Presets: Google (`https://www.google.com/search?q=%s`), Baidu, MDBG, Pleco
+     (`plecoapi://x-callback-url/s?q=%s`), Wiktionary, YouGlish
+     (`https://youglish.com/pronounce/%s/chinese`).
+  2. **Custom protocol** (`myapp://lookup?q=%s`) for local programs that register a URL
+     scheme. Same mechanism as 1; the OS opens the handler.
+  3. **Native messaging** for arbitrary local commands: ship an optional native host
+     (small script + host manifest for Chrome and Firefox, installed by the user) that
+     receives `{ text, url }` and runs a configured command. Needs the `nativeMessaging`
+     permission, requested as optional only when such a target is added.
+- Multiple targets. The first is the default for the shortcut, and all of them appear in a
+  context-menu submenu. Show a toast confirming the action.
+
+## 6. Smaller improvements
+
+- [ ] Look up text in `<input>`/`<textarea>` (mirror-div technique to map pointer → offset).
+- [ ] Stroke-order animation using Make Me a Hanzi `graphics.txt` (Arphic license, ~30 MB:
+      load lazily or per character).
+- [ ] Cantonese (jyutping) readings: CC-Canto / Unihan `kCantonese`.
+- [ ] Freeze popup with a key so the pointer can move without changing the word; `N`/`B` to
+      step to the next/previous word on the page.
+- [ ] Per-site settings overrides (not just on/off).
+- [ ] Localised UI (`_locales/`).
+- [ ] Dictionary update without a new release (download a newer CC-CEDICT into IndexedDB).
