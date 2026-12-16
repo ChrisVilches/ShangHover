@@ -26,7 +26,7 @@ if (!KEY) {
 }
 const browsers = process.argv.slice(2).filter((a) => a === 'chrome' || a === 'firefox');
 if (!browsers.length) browsers.push('chrome');
-const FIREFOX_ID = 'hanzi-hover-dictionary@zh-plugin';
+const FIREFOX_ID = 'shanghover@zh-plugin';
 const FIREFOX_UUID = '0b6c7f63-3d2a-4f5e-9a51-6f5b8a1c2d3e';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const which = (cmd) => {

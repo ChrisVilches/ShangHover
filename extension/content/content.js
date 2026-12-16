@@ -155,7 +155,7 @@
 
   function ensureHost() {
     if (host?.isConnected) return;
-    host = document.createElement('zh-hover-dictionary');
+    host = document.createElement('shang-hover');
     host.setAttribute('popover', 'manual');
     host.style.cssText =
       'all:initial;position:fixed;inset:auto;left:0;top:0;margin:0;padding:0;border:0;' +

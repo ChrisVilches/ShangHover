@@ -96,7 +96,7 @@ Alternatives considered:
 - *Dictionary in the content script*: would load 13 MB into every tab.
 
 ### Popup isolation
-The popup is a `<zh-hover-dictionary>` element appended to `<html>` with a **closed shadow
+The popup is a `<shang-hover>` element appended to `<html>` with a **closed shadow
 root**, so page CSS can't restyle it and page scripts can't read it. The host has
 `all: initial` and the `popover="manual"` attribute: `showPopover()` puts it in the top
 layer above modals and fullscreen elements, and a max `z-index` is the fallback. All

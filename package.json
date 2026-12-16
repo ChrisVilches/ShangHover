@@ -1,5 +1,5 @@
 {
-  "name": "zh-hover-dictionary",
+  "name": "shanghover",
   "version": "0.1.0",
   "private": true,
   "description": "Hover over Chinese words to see dictionary entries (Chrome/Firefox, Manifest V3)",

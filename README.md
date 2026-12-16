@@ -1,4 +1,4 @@
-# Hanzi Hover Dictionary
+# ShangHover
 
 A Chrome/Firefox (Manifest V3) extension: hover over Chinese text on any page to see
 dictionary entries in a popup. It ships with its dictionaries and works fully offline.
@@ -34,7 +34,7 @@ under the extension's *Permissions* tab.
 | `npm test` | Unit tests (pinyin, dictionary lookups, settings/patterns) |
 | `npm run build:data` | Re-download sources and rebuild `extension/data/` (`-- --refresh` forces a download) |
 | `npm run build:icons` | Regenerate `extension/icons/` |
-| `npm run package` | Build `dist/hanzi-hover-<version>-{chrome,firefox}.zip` |
+| `npm run package` | Build `dist/shanghover-<version>-{chrome,firefox}.zip` |
 | `npm run test:e2e` | Load the packaged extension in real Chrome/Firefox and hover test text (needs `npm install` and `npm run package` first) |
 | `npm run test:e2e:tts` | Text-to-speech test in Chrome against the real Soniox API (needs `SONIOX_API_KEY`; makes a few tiny billed requests) |
 

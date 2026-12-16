@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Packages extension/ into store-ready archives:
-//   dist/hanzi-hover-<version>-chrome.zip   (Chrome Web Store, or unzip + "Load unpacked")
-//   dist/hanzi-hover-<version>-firefox.zip  (addons.mozilla.org, or about:debugging)
+//   dist/shanghover-<version>-chrome.zip   (Chrome Web Store, or unzip + "Load unpacked")
+//   dist/shanghover-<version>-firefox.zip  (addons.mozilla.org, or about:debugging)
 // The Chrome build drops Firefox-only manifest keys (and vice versa) so neither store
 // warns about unrecognised fields. Requires the `zip` command.
 import fs from 'node:fs';
@@ -35,7 +35,7 @@ for (const [name, transform] of Object.entries(targets)) {
   fs.cpSync(SRC, stage, { recursive: true, filter: (p) => !path.basename(p).startsWith('.') });
   const m = transform(structuredClone(manifest));
   fs.writeFileSync(path.join(stage, 'manifest.json'), JSON.stringify(m, null, 2) + '\n');
-  const zip = path.join(DIST, `hanzi-hover-${manifest.version}-${name}.zip`);
+  const zip = path.join(DIST, `shanghover-${manifest.version}-${name}.zip`);
   fs.rmSync(zip, { force: true });
   execFileSync('zip', ['-qr9', zip, '.'], { cwd: stage });
   console.log(`${path.relative(ROOT, zip)}  ${(fs.statSync(zip).size / 1e6).toFixed(1)} MB  (unpacked: ${path.relative(ROOT, stage)}/)`);

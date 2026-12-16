@@ -37,8 +37,8 @@ BiDi. Pass `--screenshots DIR` to save a screenshot of each step.
 1. Bump `version` in `extension/manifest.json` (and `package.json`).
 2. `npm run build:data -- --refresh` if the dictionary should be updated.
 3. `npm test && npm run package && npm run test:e2e`.
-4. Upload `dist/hanzi-hover-<v>-chrome.zip` to the Chrome Web Store and
-   `dist/hanzi-hover-<v>-firefox.zip` to addons.mozilla.org. AMO asks for source code
+4. Upload `dist/shanghover-<v>-chrome.zip` to the Chrome Web Store and
+   `dist/shanghover-<v>-firefox.zip` to addons.mozilla.org. AMO asks for source code
    because the data files are generated; point it at this repository and
    `scripts/build-data.mjs`.
 

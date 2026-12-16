@@ -75,7 +75,7 @@ function charPoint(page, selector, index) {
 
 const popupVisible = (page) =>
   page.evaluate(() => {
-    const host = document.querySelector('zh-hover-dictionary');
+    const host = document.querySelector('shang-hover');
     return !!host && getComputedStyle(host).display !== 'none' && host.getBoundingClientRect().height > 50;
   });
 
