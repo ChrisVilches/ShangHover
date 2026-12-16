@@ -176,7 +176,7 @@
         h('span', { lang: 'zh', text: main.radical }), main.radicalNumber ? ` (#${main.radicalNumber})` : null));
     }
     const parts = s.charDecomposition && main?.decomposition ? componentsOf(main.decomposition) : [];
-    if (parts.length) {
+    if (parts.length > 1) {
       facts.push(h('span', { class: 'fact' }, h('span', { class: 'label', text: 'Parts' }), h('span', { lang: 'zh', text: parts.join(' + ') })));
     }
     if (s.charVariants && main) {

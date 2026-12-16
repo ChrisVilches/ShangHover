@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// Browser smoke test: loads the packaged extension in Chrome and/or Firefox, hovers
+// over Chinese text in tests/e2e/fixture.html and checks that the popup appears.
+//
+//   npm run package && npm run test:e2e [-- chrome|firefox] [--screenshots DIR]
+//
+// Env: CHROME_PATH (default google-chrome-stable), FIREFOX_PATH (default firefox).
+// Branded Chrome only accepts --load-extension via puppeteer's pipe transport.
+import puppeteer from 'puppeteer-core';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const args = process.argv.slice(2);
+const shotsIdx = args.indexOf('--screenshots');
+const SHOTS = shotsIdx >= 0 ? args[shotsIdx + 1] : null;
+const browsers = args.filter((a) => a === 'chrome' || a === 'firefox');
+if (!browsers.length) browsers.push('chrome', 'firefox');
+
+const which = (cmd) => {
+  try {
+    return execFileSync('which', [cmd]).toString().trim();
+  } catch {
+    return null;
+  }
+};
+
+const fixture = fs.readFileSync(new URL('./fixture.html', import.meta.url));
+const server = http
+  .createServer((_req, res) => {
+    res.setHeader('content-type', 'text/html; charset=utf-8');
+    res.end(fixture);
+  })
+  .listen(0);
+const URL_ = `http://localhost:${server.address().port}/`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function launch(name) {
+  if (name === 'chrome') {
+    const executablePath = process.env.CHROME_PATH ?? which('google-chrome-stable') ?? which('chromium');
+    return puppeteer.launch({
+      executablePath, headless: true, pipe: true, enableExtensions: [path.join(ROOT, 'dist', 'chrome')],
+      args: ['--no-sandbox'], defaultViewport: { width: 1000, height: 800 },
+    });
+  }
+  const browser = await puppeteer.launch({
+    browser: 'firefox', executablePath: process.env.FIREFOX_PATH ?? which('firefox'), headless: true,
+    defaultViewport: { width: 1000, height: 800 },
+  });
+  await browser.installExtension(path.join(ROOT, 'dist', 'firefox'));
+  return browser;
+}
+
+// Centre-right of the i-th character of the element's text (right half exercises the
+// caret-after-character correction in the content script).
+function charPoint(page, selector, index) {
+  return page.evaluate((selector, index) => {
+    const walker = document.createTreeWalker(document.querySelector(selector), NodeFilter.SHOW_TEXT);
+    let node;
+    let k = index;
+    while ((node = walker.nextNode())) {
+      if (k < node.data.length) break;
+      k -= node.data.length;
+    }
+    const r = document.createRange();
+    r.setStart(node, k);
+    r.setEnd(node, k + 1);
+    const b = r.getBoundingClientRect();
+    return { x: b.left + b.width * 0.7, y: b.top + b.height / 2 };
+  }, selector, index);
+}
+
+const popupVisible = (page) =>
+  page.evaluate(() => {
+    const host = document.querySelector('zh-hover-dictionary');
+    return !!host && getComputedStyle(host).display !== 'none' && host.getBoundingClientRect().height > 50;
+  });
+
+const CASES = [
+  { name: 'simplified-inline', selector: '#p1', index: 4, expect: true },
+  { name: 'traditional', selector: '#p2', index: 2, expect: true },
+  { name: 'ruby', selector: '#p3', index: 0, expect: true },
+  { name: 'english', selector: '#p4', index: 2, expect: false, before: 'Escape' },
+];
+
+let failures = 0;
+for (const name of browsers) {
+  let browser;
+  try {
+    browser = await launch(name);
+  } catch (err) {
+    console.log(`SKIP ${name}: ${err.message.split('\n')[0]}`);
+    continue;
+  }
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(URL_);
+    await sleep(1000);
+    for (const c of CASES) {
+      if (c.before) await page.keyboard.press(c.before);
+      const p = await charPoint(page, c.selector, c.index);
+      await page.mouse.move(p.x, p.y);
+      await page.mouse.move(p.x + 1, p.y);
+      await sleep(800);
+      const visible = await popupVisible(page);
+      const ok = visible === c.expect && !errors.length;
+      if (!ok) failures++;
+      console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${c.name}${errors.length ? ' errors: ' + errors.join('; ') : ''}`);
+      if (SHOTS) {
+        fs.mkdirSync(SHOTS, { recursive: true });
+        await page
+          .screenshot({ path: path.join(SHOTS, `${name}-${c.name}.png`), captureBeyondViewport: false, optimizeForSpeed: true })
+          .catch((e) => console.log(`  (screenshot failed: ${e.message.split('\n')[0]})`));
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+server.close();
+process.exit(failures ? 1 : 0);
