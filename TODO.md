@@ -5,6 +5,61 @@ This file specifies the planned next features. Items are roughly in priority ord
 
 ---
 
+## Open items from v0.1.0 (couldn't be done or verified)
+
+Things from the first iteration that were blocked, skipped or only partly verified.
+
+### Blocked
+- [ ] **Run `web-ext lint` on the Firefox build.** `npx web-ext lint -s dist/firefox` was
+      blocked in the build environment (it downloads a package), so the Firefox manifest
+      hasn't been checked by Mozilla's linter. Run it before submitting to AMO.
+- [ ] **Sign the Firefox add-on.** Only temporary installs (`about:debugging`) were tested.
+      A permanent install needs AMO signing, listed or unlisted.
+- [ ] **Verify Firefox host-permission behaviour for permanent installs.** For temporary
+      installs, Firefox granted content-script access to `<all_urls>` automatically.
+      Check whether a signed install asks the user. If users have to opt in, show a hint
+      on the options page (`chrome.permissions.contains` / `request`).
+
+### Not tested in a real browser
+The e2e smoke test (`tests/e2e/smoke.mjs`) only covers hovering, the popup appearing and
+closing on `Esc`, and English text not triggering it. These have only been tested by hand
+or by reading the code:
+- [ ] Popup keys `C` (copy), `D` (toggle breakdown), `T` (swap script order).
+- [ ] Global commands `Alt+Shift+Z` (toggle, badge shows "off") and `Alt+Shift+X`.
+- [ ] Modifier trigger modes (Alt/Ctrl/Shift/Meta), including pressing the key while
+      already hovering.
+- [ ] Toolbar popup **Disable on this site / Enable here**. The test opened the popup as a
+      normal tab, so there was no real active-tab URL.
+- [ ] Options page saving (checkboxes, number fields on `change`, pattern textarea), presets,
+      reset, and live sync to open tabs.
+- [ ] Keeping the popup open while the pointer is over it, and scrolling a long popup.
+- [ ] Dark theme. All screenshots so far were in light mode.
+- [ ] Popup over modal `<dialog>`s and fullscreen elements (Popover API top layer).
+- [ ] Iframes (`all_frames`), `about:blank` frames, and SPA navigation re-checking the site
+      blocklist.
+- [ ] Older browsers: only Chrome 156 and Firefox 162 were run. Check the declared minimum
+      (Firefox 128: no Custom Highlight API before 140, so no word highlight) and older
+      Chrome (`caretRangeFromPoint` fallback path).
+- [ ] Extend `smoke.mjs` to cover the items above.
+
+### Test infrastructure
+- [ ] Headless Chrome screenshots (`Page.captureScreenshot`) intermittently closed the
+      target in this environment. The extension logged no errors, so this looks like a
+      Chrome/puppeteer issue, but it hasn't been confirmed. The smoke test reports
+      screenshot failures without failing the run.
+
+### Known limitations that may be solvable
+- [ ] Text inside `<input>`/`<textarea>` isn't looked up (see §6).
+- [ ] Words split across block elements (paragraphs, table cells) aren't joined. This is
+      deliberate to avoid false matches, but could be made configurable.
+- [ ] Text in closed shadow roots and canvas-rendered editors (e.g. Google Docs) can't be
+      read. Possible workaround: the selection-based lookup from §2.
+- [ ] Ideographic description characters (⿰⿱…) are hidden because many fonts render them
+      as boxes, so the component *layout* (left/right, top/bottom) is lost. Consider
+      describing the layout in words ("left: 氵, right: 又").
+
+---
+
 ## 0. Shared prerequisites
 
 These are needed by several features below.
