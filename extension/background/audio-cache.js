@@ -5,12 +5,6 @@ import { openDb, request, done } from './idb.js';
 
 export const MAX_BYTES = 50 * 1024 * 1024;
 
-export async function cacheKey(parts) {
-  const bytes = new TextEncoder().encode(JSON.stringify(parts));
-  const hash = await crypto.subtle.digest('SHA-256', bytes);
-  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 export async function get(key) {
   const db = await openDb();
   const tx = db.transaction(['ttsMeta', 'ttsAudio'], 'readwrite');

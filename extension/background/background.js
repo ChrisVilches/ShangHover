@@ -1,11 +1,14 @@
 // Background entry point (Chrome service worker / Firefox event page, ES module).
-// Answers dictionary lookups and text-to-speech requests for content scripts and pages.
+// Answers dictionary lookups, text-to-speech and AI requests for content scripts and pages.
 import '../shared/pinyin.js';
 import '../shared/settings.js';
 import { loadDictionary } from './dictionary.js';
 import { synthesize, listVoices, prepareText, clampSpeed, MODEL, TtsError } from './tts.js';
 import { getSecret, setSecret, secretHint } from './secrets.js';
 import * as audioCache from './audio-cache.js';
+import * as aiCache from './ai-cache.js';
+import { cacheKey } from './hash.js';
+import { streamChat, listModels, buildMessages, AiError } from './ai.js';
 import { play } from './player.js';
 
 const SONIOX_KEY = 'sonioxApiKey';
@@ -44,7 +47,7 @@ async function speak(text) {
     throw new TtsError('Text-to-speech is off: add a Soniox API key in the extension settings.', { code: 'no-key' });
   }
   const opts = { voice: settings.ttsVoice || 'Haoran', speed: clampSpeed(settings.ttsSpeed), style: settings.ttsStyle };
-  const key = await audioCache.cacheKey([MODEL, opts.voice, opts.speed, prepareText(text, opts.style)]);
+  const key = await cacheKey([MODEL, opts.voice, opts.speed, prepareText(text, opts.style)]);
   let bytes = await audioCache.get(key).catch(() => null);
   const cached = Boolean(bytes);
   if (!bytes) {
@@ -102,11 +105,135 @@ async function handleTts(message, sender) {
   }
 }
 
+// --- AI prompts ----------------------------------------------------------------
+
+const aiKeyName = (provider) => `aiKey:${provider}`;
+
+// A provider is usable with a key, or, for custom servers (which may need none), once
+// the base URL and model are set.
+async function syncAiAvailable() {
+  const settings = await ZhSettings.load();
+  const { provider, baseUrl, model } = ZhSettings.aiEndpoint(settings);
+  const available = provider === 'custom' ? Boolean(baseUrl && model) : Boolean(await getSecret(aiKeyName(provider)));
+  const { aiAvailable } = await chrome.storage.local.get('aiAvailable');
+  if (aiAvailable !== available) await chrome.storage.local.set({ aiAvailable: available });
+}
+
+const clip = (value, max) => String(value ?? '').slice(0, max);
+
+// Answers one prompt over a port named 'ai' (one port per request). The content script
+// sends { promptId, vars, regenerate } and receives
+//   { type: 'thinking' }* { type: 'delta', text }* then { type: 'done', cached, truncated }
+//   or { type: 'error', error, code }.
+// Disconnecting the port (popup closed) aborts the request.
+async function runAi(port, message) {
+  const ctrl = new AbortController();
+  let open = true;
+  port.onDisconnect.addListener(() => {
+    open = false;
+    ctrl.abort();
+  });
+  const post = (m) => {
+    if (!open) return;
+    try {
+      port.postMessage(m);
+    } catch {
+      open = false;
+    }
+  };
+  try {
+    const settings = await ZhSettings.load();
+    const prompt = settings.aiPrompts.find((p) => p.id === message?.promptId);
+    if (!prompt) throw new AiError('This prompt no longer exists. Reopen the popup.', { code: 'config' });
+    const { provider, baseUrl, model } = ZhSettings.aiEndpoint(settings);
+    const apiKey = await getSecret(aiKeyName(provider));
+    if (!apiKey && provider !== 'custom') {
+      throw new AiError('AI is off: add an API key in the extension settings.', { code: 'no-key' });
+    }
+    const v = message.vars ?? {};
+    const vars = {
+      word: clip(v.word, 64),
+      pinyin: clip(v.pinyin, 200),
+      definitions: clip(v.definitions, 1500),
+      sentence: clip(v.sentence, 400),
+      language: settings.aiLanguage || 'English',
+    };
+    const messages = buildMessages(prompt.template, vars);
+    const temperature = settings.aiTemperature;
+    const maxTokens = settings.aiMaxTokens;
+    const key = await cacheKey([baseUrl, model, temperature, maxTokens, messages]);
+    if (!message.regenerate) {
+      const hit = await aiCache.get(key).catch(() => null);
+      if (hit) {
+        post({ type: 'delta', text: hit.text });
+        post({ type: 'done', cached: true, truncated: hit.truncated });
+        return;
+      }
+    }
+    // Posting keeps the Chrome service worker alive while a reasoning model thinks.
+    let lastThinking = 0;
+    const result = await streamChat({
+      baseUrl, apiKey, model, messages, temperature, maxTokens, signal: ctrl.signal,
+      onDelta: (text) => post({ type: 'delta', text }),
+      onReasoning: () => {
+        if (Date.now() - lastThinking < 1000) return;
+        lastThinking = Date.now();
+        post({ type: 'thinking' });
+      },
+    });
+    aiCache.put(key, { text: result.text, model, truncated: result.truncated })
+      .catch((err) => console.warn('[zh-hover] AI cache write failed', err));
+    post({ type: 'done', cached: false, truncated: result.truncated });
+  } catch (err) {
+    if (err.code === 'aborted') return;
+    console.warn('[zh-hover] AI request failed:', err.message);
+    post({ type: 'error', error: err.message, code: err.code ?? 'error' });
+  }
+}
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== 'ai' || port.sender?.id !== chrome.runtime.id) return;
+  port.onMessage.addListener((message) => runAi(port, message));
+});
+
+async function handleAi(message, sender) {
+  if (!fromExtensionPage(sender)) return { ok: false, error: 'Not allowed from web pages.', code: 'forbidden' };
+  const provider = message.provider in ZhSettings.AI_PROVIDERS ? message.provider : 'openai';
+  try {
+    switch (message.type) {
+      case 'ai-key-set': {
+        const key = String(message.key ?? '').trim();
+        await setSecret(aiKeyName(provider), key);
+        await syncAiAvailable();
+        return { ok: true, hint: await secretHint(aiKeyName(provider)) };
+      }
+      case 'ai-key-status':
+        return { ok: true, hint: await secretHint(aiKeyName(provider)) };
+      case 'ai-models': {
+        // Checks a key typed in the settings before saving it, or the stored key.
+        const key = String(message.key ?? '').trim() || (await getSecret(aiKeyName(provider)));
+        const { baseUrl } = ZhSettings.aiEndpoint({ ...ZhSettings.DEFAULTS, aiProvider: provider, aiBaseUrl: String(message.baseUrl ?? '') });
+        return { ok: true, models: await listModels(baseUrl, key) };
+      }
+      case 'ai-cache-stats':
+        return { ok: true, ...(await aiCache.stats()) };
+      case 'ai-cache-clear':
+        await aiCache.clear();
+        return { ok: true };
+      default:
+        return undefined;
+    }
+  } catch (err) {
+    return errorResult(err);
+  }
+}
+
 // ---------------------------------------------------------------------------
 
 async function handle(message, sender) {
   if (message?.target === 'offscreen') return undefined;
   if (typeof message?.type === 'string' && message.type.startsWith('tts-')) return handleTts(message, sender);
+  if (typeof message?.type === 'string' && message.type.startsWith('ai-')) return handleAi(message, sender);
   switch (message?.type) {
     case 'lookup': {
       const dict = await getDictionary();
@@ -147,7 +274,10 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'sync' && changes.settings) updateBadge().catch(() => {});
+  if (area === 'sync' && changes.settings) {
+    updateBadge().catch(() => {});
+    syncAiAvailable().catch(() => {}); // provider settings may have changed
+  }
 });
 
 // Keeps the non-secret ttsAvailable flag consistent with the stored key.
@@ -161,10 +291,12 @@ const logFailure = (what) => (err) => console.warn(`[zh-hover] ${what} failed:`,
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   updateBadge().catch(logFailure('badge update'));
   syncTtsAvailable().catch(logFailure('text-to-speech status check'));
+  syncAiAvailable().catch(logFailure('AI status check'));
   if (reason === 'install') chrome.runtime.openOptionsPage().catch(logFailure('opening settings'));
 });
 
 chrome.runtime.onStartup.addListener(() => {
   updateBadge().catch(logFailure('badge update'));
   syncTtsAvailable().catch(logFailure('text-to-speech status check'));
+  syncAiAvailable().catch(logFailure('AI status check'));
 });
