@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates the extension icons (a stylised 中 on a rounded square) as PNG files
+// Generates the extension icons (a stylised 上 on a rounded square) as PNG files
 // without external dependencies. Usage: node scripts/make-icons.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,12 +20,13 @@ function shape(x, y) {
   if ((x - cx) ** 2 + (y - cy) ** 2 > r * r) return null;
   const t = 0.1; // stroke thickness
   const inBox = (x0, y0, x1, y1) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
-  // 口: outlined box
-  const box = [0.2, 0.3, 0.8, 0.66];
-  const outline = inBox(...box) && !inBox(box[0] + t, box[1] + t, box[2] - t, box[3] - t);
-  // 丨: vertical stroke through the middle
-  const stem = inBox(0.5 - t / 2, 0.12, 0.5 + t / 2, 0.9);
-  return outline || stem ? 'fg' : 'bg';
+  // 丨: vertical stroke, slightly left of centre
+  const stem = inBox(0.42, 0.14, 0.42 + t, 0.8);
+  // 一: short horizontal stroke to the right at mid-height
+  const tick = inBox(0.42 + t, 0.44, 0.74, 0.44 + t);
+  // 一: long base stroke
+  const base = inBox(0.16, 0.74, 0.84, 0.74 + t);
+  return stem || tick || base ? 'fg' : 'bg';
 }
 
 function render(size) {
