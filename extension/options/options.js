@@ -170,7 +170,9 @@ form.addEventListener('change', (e) => {
 // value. Empty the field while it has focus so every suggestion shows; the old value
 // stays visible as the placeholder and comes back unless something new was chosen. An
 // empty value is kept only when cleared on purpose (Backspace/Delete, or typing and
-// erasing), since empty means "default" or "none" for some of these fields.
+// erasing), since empty means "default" or "none" for some of these fields. Native
+// datalists are a poor combobox (see "Known limitations" in docs/features.md), accepted
+// because this page is rarely opened.
 function showAllSuggestions(input) {
   let saved = null;
   let placeholder = '';

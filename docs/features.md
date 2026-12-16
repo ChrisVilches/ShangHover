@@ -210,3 +210,12 @@ sentence can be hovered.
 - Settings errors (an invalid key, models that can't be loaded) are shown in a native
   alert, which blocks the settings page until dismissed. Errors in the hover popup stay
   inline.
+- The settings fields with suggestions (**Model**, **Answer language**, **Voice**,
+  **Delivery style**) are plain text inputs with a native `<datalist>`. Their UX and
+  accessibility are much weaker than a dedicated combobox library: Chrome filters the list
+  by the field's text, the dropdown can't be styled, it only matches what you type (no
+  fuzzy search), and screen reader support depends on the browser. As a workaround,
+  focusing a filled field empties it so the whole list shows. The old value stays as
+  placeholder text and comes back on blur or `Esc`. To clear a field on purpose, press
+  Backspace or Delete. This is deliberate: the settings page is rarely opened (often just
+  once during setup), so a dependency or a custom combobox isn't worth it.
