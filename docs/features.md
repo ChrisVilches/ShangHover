@@ -5,7 +5,10 @@
 Move the mouse over any Chinese character on a web page. The extension finds the
 **longest dictionary word starting at that character** (up to 20 characters, following
 text across inline elements such as `<b>`, `<a>` and `<span>`), highlights it on the page
-and shows a popup under it (above it when there is no room).
+and shows a popup under it (above it when there is no room, beside it when neither fits).
+With **Popup position: Opposite side of the window** (Appearance settings) the popup goes
+to the other half of the window, level with the word, so the words around the pointer
+stay visible.
 
 The popup shows, depending on settings:
 
@@ -165,7 +168,7 @@ values that differ from the defaults are stored. Presets:
 - **Full**: everything, all entries, more sub-words.
 
 Individual toggles cover every section listed above, plus theme (system/light/dark),
-text size, headword size and popup width. The options page shows a live preview of any
+text size, headword size, popup width and popup position. The options page shows a live preview of any
 sample word, and the content script runs on the options page too, so the sample
 sentence can be hovered.
 

@@ -106,6 +106,9 @@
     fontSize: 14,
     hanziScale: 1.8, // headword size relative to fontSize
     popupMaxWidth: 440,
+    // 'near' = under/over the word; 'far' = the opposite side of the window, keeping the
+    // words around the pointer uncovered.
+    popupPosition: 'near',
   };
 
   // Detail presets applied from the options page / toolbar popup.

@@ -257,6 +257,18 @@
     const vh = document.documentElement.clientHeight || innerHeight;
     const margin = 8;
     const pr = popupEl.getBoundingClientRect();
+    if (settings.popupPosition === 'far') {
+      // Opposite half of the window, level with the word. Falls back to the near
+      // placement when the window is too narrow to keep clear of the word.
+      const onLeft = (anchor.left + anchor.right) / 2 < vw / 2;
+      const farLeft = onLeft ? vw - margin - pr.width : margin;
+      const farTop = Math.max(margin, Math.min(anchor.top, vh - margin - pr.height));
+      if (onLeft ? farLeft >= anchor.right + 6 : farLeft + pr.width <= anchor.left - 6) {
+        host.style.left = `${Math.round(farLeft)}px`;
+        host.style.top = `${Math.round(farTop)}px`;
+        return;
+      }
+    }
     let left = anchor.left;
     if (left + pr.width > vw - margin) left = Math.max(margin, vw - margin - pr.width);
     const roomBelow = vh - margin - (anchor.bottom + 6);

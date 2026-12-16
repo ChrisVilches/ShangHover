@@ -135,6 +135,24 @@ for (const name of browsers) {
     const tight = await popupVisible(page) && !covered;
     if (!tight) failures++;
     console.log(`${tight ? 'PASS' : 'FAIL'} ${name} popup does not cover the mouse (mouse ${Math.round(p.y)}, popup ${Math.round(r.top)}-${Math.round(r.bottom)})`);
+
+    // 'far' puts the popup in the other half of the window. Settings are written from the
+    // service worker, which only Chrome exposes here.
+    if (name === 'chrome') {
+      await page.keyboard.press('Escape');
+      await page.setViewport({ width: 1000, height: 800 });
+      const sw = await browser.waitForTarget((t) => t.type() === 'service_worker');
+      await (await sw.worker()).evaluate(() => chrome.storage.sync.set({ settings: { popupPosition: 'far' } }));
+      await sleep(300);
+      const q = await charPoint(page, '#p1', 4);
+      await page.mouse.move(q.x, q.y);
+      await page.mouse.move(q.x + 1, q.y);
+      await sleep(800);
+      const left = await page.evaluate(() => document.querySelector('shang-hover').getBoundingClientRect().left);
+      const far = await popupVisible(page) && left > 500;
+      if (!far) failures++;
+      console.log(`${far ? 'PASS' : 'FAIL'} ${name} far position puts the popup on the other side (mouse x ${Math.round(q.x)}, popup left ${Math.round(left)})`);
+    }
   } finally {
     await browser.close();
   }
