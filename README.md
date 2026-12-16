@@ -118,6 +118,8 @@ hide its own popups. The [zh web app](https://github.com/ChrisVilches/zh) uses t
 - API keys are encrypted in the extension's private storage. They are never synced, can't
   be reached by web pages, and are never displayed again after you save them.
 
+Full details are in the [privacy policy](PRIVACY.md).
+
 ## Install
 
 The built extension is committed in `extension/`, so no build step is needed.
