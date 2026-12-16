@@ -11,7 +11,8 @@
     "package": "node scripts/package.mjs",
     "test:e2e": "node tests/e2e/smoke.mjs",
     "test:e2e:tts": "node tests/e2e/tts.mjs",
-    "test:e2e:ai": "node tests/e2e/ai.mjs"
+    "test:e2e:ai": "node tests/e2e/ai.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "license": "MIT",
   "devDependencies": {
