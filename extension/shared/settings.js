@@ -115,6 +115,7 @@
     hanziScale: 1.8, // headword size relative to fontSize
     popupMaxWidth: 440,
     popupRounded: true, // false = square corners
+    popupShadow: 'large', // 'none', 'small' or 'large'
     // See-through popup background; the page behind it is blurred by popupBlur px.
     popupTranslucent: false,
     popupOpacity: 80, // background opacity in %, when translucent

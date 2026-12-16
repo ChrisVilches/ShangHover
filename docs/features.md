@@ -207,7 +207,7 @@ values that differ from the defaults are stored. Presets:
 
 Individual toggles cover every section listed above, plus theme (match system, light,
 dark, sepia, slate, forest, Midnight Macaron (pastel dark), Digital Rain (retro green) or high contrast), text size, headword size, popup width,
-rounded or square corners, an optional translucent background (opacity and blur of the page behind it) and popup
+rounded or square corners, popup shadow (none, small or large), an optional translucent background (opacity and blur of the page behind it) and popup
 position. The options page groups its
 settings into tabs (General, Popup content, Appearance, AI, Speech, About). The selected
 tab is kept in the URL hash (`#general`, `#popup`, `#appearance`, `#ai-prompts`, `#speech`,

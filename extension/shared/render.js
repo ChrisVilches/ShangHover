@@ -260,7 +260,8 @@
 
   // result: { groups: [{ word, entries }], chars: [...] } from Dictionary#lookupDetailed
   function render(result, s) {
-    const cls = ['zh-popup', s.popupTranslucent && 'translucent', !s.popupRounded && 'square'].filter(Boolean).join(' ');
+    const cls = ['zh-popup', s.popupTranslucent && 'translucent', !s.popupRounded && 'square', `shadow-${s.popupShadow}`]
+      .filter(Boolean).join(' ');
     const root = h('div', { class: cls, 'data-theme': s.theme });
     root.style.setProperty('--font-size', `${s.fontSize}px`);
     root.style.setProperty('--hanzi-scale', s.hanziScale);

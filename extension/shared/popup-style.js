@@ -65,7 +65,6 @@
         'tone1': '#ff5f6d', 'tone2': '#ffb000', 'tone3': '#39ff14', 'tone4': '#00d8ff', 'tone5': '#4cbb68',
         'hsk-low-bg': '#0b3318', 'hsk-low-fg': '#7dff9c', 'hsk-mid-bg': '#06292e', 'hsk-mid-fg': '#6ff3ff',
         'hsk-high-bg': '#2e2606', 'hsk-high-fg': '#ffcf4d', 'hsk-adv-bg': '#33100f', 'hsk-adv-fg': '#ff7f7f',
-        'shadow': '0 0 18px rgb(0 255 65 / 0.28), 0 2px 6px rgb(0 0 0 / 0.5)',
       },
     },
     {
@@ -117,6 +116,8 @@
   backdrop-filter: blur(var(--blur, 12px)) saturate(1.4);
 }
 .zh-popup.square { border-radius: 0; }
+.zh-popup.shadow-small { --shadow: 0 3px 10px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.1); }
+.zh-popup.shadow-none { --shadow: none; }
 .zh-popup.translucent .ai-answer { background: color-mix(in srgb, var(--ai-bg) var(--bg-opacity, 80%), transparent); }
 .zh-popup.list { max-width: none; max-height: none; box-shadow: none; border: 0; padding: 2px 10px; }
 
