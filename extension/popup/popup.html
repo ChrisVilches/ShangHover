@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hanzi Hover Dictionary</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <label class="switch">
+      <input type="checkbox" id="enabled">
+      <span>Hover lookups</span>
+    </label>
+    <button type="button" id="options" class="link">Settings</button>
+  </header>
+
+  <div id="site" class="site" hidden>
+    <span id="siteText"></span>
+    <button type="button" id="siteToggle"></button>
+  </div>
+
+  <div class="presets" role="group" aria-label="Detail level">
+    <span>Detail</span>
+    <button type="button" data-preset="minimal">Minimal</button>
+    <button type="button" data-preset="normal">Normal</button>
+    <button type="button" data-preset="full">Full</button>
+  </div>
+
+  <input type="search" id="query" placeholder="Search: 汉字, hanzi, han4 zi4, character…" autofocus>
+  <div id="results" class="results"></div>
+
+  <script src="../shared/pinyin.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/render.js"></script>
+  <script src="../shared/popup-style.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
