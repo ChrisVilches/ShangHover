@@ -9,14 +9,17 @@ const testResult = document.getElementById('testResult');
 
 let settings = { ...ZhSettings.DEFAULTS };
 let ttsAvailable = false;
+let aiAvailable = false;
 let statusTimer = 0;
 let previewSeq = 0;
+let previewResult = null;
 
 // Text, number and textarea fields save on `change` (blur/enter), others on every input.
 const savesOnChange = (el) => el.tagName === 'TEXTAREA' || el.type === 'number' || el.type === 'text';
 
 function formatOutput(name, value) {
   if (name === 'hanziScale' || name === 'ttsSpeed') return `${value}×`;
+  if (name === 'aiTemperature') return `${value}`;
   return `${value}px`;
 }
 
@@ -58,6 +61,8 @@ function populate() {
   updateDependents();
   validatePatterns();
   updateTestResult();
+  updateAiProvider();
+  renderPrompts();
 }
 
 // Greys out controls that have no effect with the current settings.
@@ -113,10 +118,22 @@ async function renderPreview() {
     // background unavailable
   }
   if (seq !== previewSeq) return;
-  const el = ZhRender.render(result ?? { groups: [], chars: [] }, { ...settings, ttsAvailable });
+  previewResult = result;
+  const el = ZhRender.render(result ?? { groups: [], chars: [] }, { ...settings, ttsAvailable, aiAvailable });
   ZhTts.attach(el);
+  previewAi.attach(el);
   preview.replaceChildren(el);
 }
+
+// AI prompt links in the preview work like the in-page popup; the sample text serves
+// as the sentence.
+const previewAi = ZhAi.create({
+  getVars: () => ZhAi.varsFor(previewResult, sample.value.trim()),
+  onClose: () => {
+    previewAi.reset();
+    renderPreview();
+  },
+});
 
 async function save(partial) {
   settings = await ZhSettings.save(partial);
@@ -138,7 +155,8 @@ form.addEventListener('input', (e) => {
   }
   // Text fields save on change to avoid a write per keystroke.
   if (savesOnChange(el)) return;
-  save({ [el.name]: value });
+  // A model name only makes sense for the provider it was picked for.
+  save({ [el.name]: value, ...(el.name === 'aiProvider' ? { aiModel: '' } : {}) });
 });
 
 form.addEventListener('change', (e) => {
@@ -163,7 +181,10 @@ document.getElementById('reset').addEventListener('click', async () => {
   renderPreview();
 });
 
-sample.addEventListener('input', renderPreview);
+sample.addEventListener('input', () => {
+  previewAi.reset();
+  renderPreview();
+});
 testUrl.addEventListener('input', updateTestResult);
 
 // Reflect changes made elsewhere (toolbar popup, keyboard command, other devices).
@@ -309,6 +330,244 @@ ZhSettings.onTtsAvailableChange((available) => {
   renderPreview();
 });
 
+// --- AI prompts ----------------------------------------------------------------
+// Keys go to the background like the Soniox key (one per provider); this page only gets
+// masked hints back.
+
+const aiKeyInput = document.getElementById('aiKey');
+const aiKeyState = document.getElementById('aiKeyState');
+const aiStatus = document.getElementById('aiStatus');
+const aiModels = document.getElementById('aiModels');
+const aiPromptList = document.getElementById('aiPrompts');
+
+function setAiStatus(text, kind = '') {
+  aiStatus.textContent = text;
+  aiStatus.className = `tts-status ${kind}`;
+}
+
+const aiProvider = () => ZhSettings.aiEndpoint(settings).provider;
+
+// Base URL for the selected provider, reading the field directly so a URL typed just
+// before clicking a button is used even if its change event hasn't been saved yet.
+function aiBaseUrl() {
+  const typed = form.elements.aiBaseUrl.value;
+  return ZhSettings.aiEndpoint({ ...settings, aiBaseUrl: typed }).baseUrl;
+}
+
+function fillModels(models) {
+  aiModels.replaceChildren(...models.map((id) => {
+    const o = document.createElement('option');
+    o.value = id;
+    return o;
+  }));
+}
+
+let aiShownProvider = null;
+
+function updateAiProvider() {
+  const provider = aiProvider();
+  const preset = ZhSettings.AI_PROVIDERS[provider];
+  const custom = provider === 'custom';
+  document.getElementById('aiBaseUrlRow').hidden = !custom;
+  document.getElementById('aiBaseUrlHint').hidden = !custom;
+  form.elements.aiModel.placeholder = preset.models[0] ? `${preset.models[0]} (default)` : 'Model name, e.g. qwen3:8b';
+  if (aiShownProvider !== provider) {
+    aiShownProvider = provider;
+    fillModels(preset.models);
+    aiKeyInput.value = '';
+    setAiStatus('');
+    refreshAiKey();
+  }
+}
+
+let aiKeyHint = '';
+
+function showAiKeyState(hint) {
+  aiKeyHint = hint;
+  const custom = aiProvider() === 'custom';
+  const name = ZhSettings.AI_PROVIDERS[aiProvider()].label;
+  aiKeyState.textContent = hint
+    ? `Saved for ${custom ? 'this custom server' : name} (${hint}).`
+    : custom ? 'Not set (optional for local servers).' : `Not set. AI prompts are off until you add a ${name} key.`;
+  aiKeyState.className = `key-state ${hint ? 'on' : 'off'}`;
+  document.getElementById('aiKeyRemove').hidden = !hint;
+  aiKeyInput.placeholder = hint ? 'Paste a new key to replace the saved one' : `Paste ${custom ? 'an' : `a ${name}`} API key`;
+}
+
+async function refreshAiKey() {
+  const provider = aiProvider();
+  const res = await ttsMessage({ type: 'ai-key-status', provider });
+  if (provider !== aiProvider()) return; // switched again meanwhile
+  showAiKeyState(res.ok ? res.hint : '');
+  if (!res.ok) setAiStatus(`Couldn't read the key status: ${res.error}`, 'error');
+}
+
+async function refreshAiCacheInfo() {
+  const res = await ttsMessage({ type: 'ai-cache-stats' });
+  document.getElementById('aiCacheInfo').textContent = res.ok
+    ? `${res.count} answer${res.count === 1 ? '' : 's'}, ${(res.bytes / 1024).toFixed(0)} KB (max 5 MB, least recently used removed first)`
+    : `unavailable: ${res.error}`;
+}
+
+// Asks for access to the provider's site so the background can call it regardless of
+// CORS. Must be called synchronously from a click handler (before any await).
+function requestAccess(baseUrl) {
+  let origin;
+  try {
+    const u = new URL(baseUrl);
+    origin = `${u.protocol}//${u.hostname}/*`;
+  } catch {
+    return Promise.resolve(false);
+  }
+  try {
+    return chrome.permissions.request({ origins: [origin] }).catch(() => false);
+  } catch {
+    return Promise.resolve(false); // origin outside optional_host_permissions
+  }
+}
+
+async function loadModels(key) {
+  const res = await ttsMessage({ type: 'ai-models', provider: aiProvider(), baseUrl: aiBaseUrl(), key });
+  if (res.ok && res.models.length) fillModels(res.models);
+  return res;
+}
+
+async function saveAiKey() {
+  const key = aiKeyInput.value.trim();
+  if (!key) {
+    setAiStatus('Paste a key first.', 'error');
+    return;
+  }
+  const provider = aiProvider();
+  const access = requestAccess(aiBaseUrl());
+  setAiStatus('Checking the key…');
+  await access;
+  // Check the key before storing it, so typos are caught immediately. Custom servers
+  // may not implement /models, so for them a failed check is only a warning.
+  const check = await loadModels(key);
+  if (!check.ok && provider !== 'custom') {
+    setAiStatus(`Key not saved: ${check.error}`, 'error');
+    return;
+  }
+  const res = await ttsMessage({ type: 'ai-key-set', provider, key });
+  if (!res.ok) {
+    setAiStatus(`Couldn't save the key: ${res.error}`, 'error');
+    return;
+  }
+  aiKeyInput.value = '';
+  showAiKeyState(res.hint);
+  setAiStatus(check.ok
+    ? `Key saved. ${check.models.length} models available. Hover a word to try the prompts.`
+    : `Key saved, but the model list couldn't be loaded: ${check.error}`, check.ok ? 'ok' : 'error');
+}
+
+document.getElementById('aiKeySave').addEventListener('click', saveAiKey);
+aiKeyInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    saveAiKey();
+  }
+});
+
+document.getElementById('aiKeyRemove').addEventListener('click', async () => {
+  const res = await ttsMessage({ type: 'ai-key-set', provider: aiProvider(), key: '' });
+  if (!res.ok) {
+    setAiStatus(`Couldn't remove the key: ${res.error}`, 'error');
+    return;
+  }
+  showAiKeyState('');
+  setAiStatus('Key removed.', 'ok');
+});
+
+document.getElementById('aiLoadModels').addEventListener('click', async () => {
+  const access = requestAccess(aiBaseUrl());
+  setAiStatus('Connecting…');
+  await access;
+  const res = await loadModels(aiKeyInput.value.trim());
+  if (!res.ok) setAiStatus(`Couldn't load models: ${res.error}`, 'error');
+  else setAiStatus(`Connected. ${res.models.length} models available. Pick one from the Model field's suggestions.`, 'ok');
+});
+
+document.getElementById('aiCacheClear').addEventListener('click', async () => {
+  const res = await ttsMessage({ type: 'ai-cache-clear' });
+  setAiStatus(res.ok ? 'Answer cache cleared.' : `Couldn't clear the cache: ${res.error}`, res.ok ? 'ok' : 'error');
+  refreshAiCacheInfo();
+});
+
+ZhSettings.onAiAvailableChange((available) => {
+  aiAvailable = available;
+  renderPreview();
+});
+
+// --- Prompt editor ---
+
+function readPrompts() {
+  return [...aiPromptList.querySelectorAll('.prompt')].map((row) => ({
+    id: row.dataset.id,
+    label: row.querySelector('.prompt-label').value.trim() || 'Prompt',
+    template: row.querySelector('.prompt-template').value,
+  }));
+}
+
+function promptRow(p, i, count) {
+  const { h } = ZhRender;
+  return h('div', { class: 'prompt', 'data-id': p.id },
+    h('div', { class: 'prompt-head' },
+      h('input', { type: 'text', class: 'prompt-label', value: p.label, maxlength: '40', 'aria-label': 'Prompt label', placeholder: 'Label shown in the popup' }),
+      h('button', { type: 'button', 'data-move': '-1', title: 'Move up', 'aria-label': 'Move up', disabled: i === 0, text: '↑' }),
+      h('button', { type: 'button', 'data-move': '1', title: 'Move down', 'aria-label': 'Move down', disabled: i === count - 1, text: '↓' }),
+      h('button', { type: 'button', class: 'danger', 'data-remove': '', title: 'Delete', 'aria-label': 'Delete prompt', text: '×' })),
+    h('textarea', { class: 'prompt-template', rows: '4', spellcheck: 'false', 'aria-label': 'Prompt text', text: p.template }));
+}
+
+// Rebuilds the editor unless it already shows the stored prompts (so saving one field
+// doesn't steal focus from the next).
+function renderPrompts(force = false) {
+  if (!force && JSON.stringify(readPrompts()) === JSON.stringify(settings.aiPrompts)) return;
+  const list = settings.aiPrompts;
+  aiPromptList.replaceChildren(...list.map((p, i) => promptRow(p, i, list.length)));
+}
+
+async function savePrompts(list) {
+  try {
+    await save({ aiPrompts: list });
+    renderPrompts(true);
+  } catch (err) {
+    // storage.sync limits one settings item to 8 KB.
+    setAiStatus(`Couldn't save the prompts (${err.message}). Try shorter prompts.`, 'error');
+  }
+}
+
+aiPromptList.addEventListener('change', () => savePrompts(readPrompts()));
+aiPromptList.addEventListener('click', (e) => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  const list = readPrompts();
+  const i = [...aiPromptList.children].indexOf(button.closest('.prompt'));
+  if (button.hasAttribute('data-remove')) list.splice(i, 1);
+  else {
+    const j = i + Number(button.dataset.move);
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  savePrompts(list);
+});
+
+document.getElementById('aiPromptAdd').addEventListener('click', async () => {
+  await savePrompts([...readPrompts(), { id: `p${Date.now().toString(36)}`, label: 'New prompt', template: 'Explain {word} ({pinyin}) in the sentence: {sentence}' }]);
+  aiPromptList.lastElementChild?.querySelector('.prompt-label')?.select();
+});
+
+document.getElementById('aiPromptsReset').addEventListener('click', async () => {
+  await savePrompts(ZhSettings.DEFAULT_PROMPTS);
+  setAiStatus('Default prompts restored.', 'ok');
+});
+
+async function initAi() {
+  aiAvailable = await ZhSettings.loadAiAvailable();
+  refreshAiCacheInfo();
+}
+
 async function showDataInfo() {
   try {
     const meta = await (await fetch(chrome.runtime.getURL('data/meta.json'))).json();
@@ -325,7 +584,7 @@ async function showDataInfo() {
 (async () => {
   settings = await ZhSettings.load();
   populate();
-  await initTts();
+  await Promise.all([initTts(), initAi()]);
   renderPreview();
   showDataInfo();
 })();

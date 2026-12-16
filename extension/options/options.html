@@ -223,6 +223,92 @@
         <p id="ttsStatus" class="tts-status" role="status" aria-live="polite"></p>
       </section>
 
+      <section id="ai">
+        <h2>AI prompts</h2>
+        <p class="hint">
+          Adds small <span class="ai-mark">✨</span> prompt links to the bottom of the popup. Clicking one asks an
+          AI model about the word in the sentence you're reading. The answer appears in the popup, which then stays open until you
+          press <kbd>Esc</kbd> or click elsewhere. Works with OpenAI, DeepSeek or any OpenAI-compatible server
+          (OpenRouter, Groq, Ollama, LM Studio…), using your own API key. The word, its dictionary entry and the
+          surrounding sentence are sent to the provider you choose. Answers are cached on this device, so asking again is free.
+        </p>
+        <label class="row">
+          <span>Provider</span>
+          <select name="aiProvider">
+            <option value="openai">OpenAI</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="custom">Custom (OpenAI-compatible)</option>
+          </select>
+        </label>
+        <label class="row" id="aiBaseUrlRow">
+          <span>Base URL</span>
+          <input type="text" name="aiBaseUrl" inputmode="url" spellcheck="false" placeholder="http://localhost:11434/v1">
+        </label>
+        <p class="hint" id="aiBaseUrlHint">The server must answer <code>POST {base URL}/chat/completions</code>. Click
+          <em>Check &amp; load models</em> after changing it, so the extension can ask for access to that site.</p>
+        <div class="row">
+          <span>API key</span>
+          <span id="aiKeyState" class="key-state"></span>
+        </div>
+        <div class="row">
+          <span></span>
+          <input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="Paste an API key">
+          <button type="button" id="aiKeySave">Save key</button>
+          <button type="button" id="aiKeyRemove" class="danger">Remove</button>
+        </div>
+        <p class="hint key-note">
+          Each provider keeps its own key, so you can switch providers freely. Keys are stored encrypted in the
+          extension's private storage on this device only. They aren't synced, web pages and the scripts the extension
+          runs inside them can't read them, and each key is only ever sent to its own provider.
+        </p>
+        <label class="row">
+          <span>Model</span>
+          <input type="text" name="aiModel" list="aiModels" spellcheck="false">
+          <button type="button" id="aiLoadModels">Check &amp; load models</button>
+        </label>
+        <datalist id="aiModels"></datalist>
+        <label class="row">
+          <span>Answer language</span>
+          <input type="text" name="aiLanguage" list="aiLanguages" spellcheck="false">
+        </label>
+        <datalist id="aiLanguages">
+          <option value="English"></option>
+          <option value="Spanish"></option>
+          <option value="French"></option>
+          <option value="German"></option>
+          <option value="Portuguese"></option>
+          <option value="Japanese"></option>
+          <option value="Korean"></option>
+          <option value="Simplified Chinese"></option>
+        </datalist>
+        <label class="row">
+          <span>Creativity</span>
+          <input type="range" name="aiTemperature" min="0" max="1.5" step="0.1"> <output data-for="aiTemperature"></output>
+        </label>
+        <label class="row">
+          <span>Max answer length</span>
+          <input type="number" name="aiMaxTokens" min="100" max="8000" step="100"> <span class="unit">tokens</span>
+        </label>
+
+        <h3>Prompts</h3>
+        <p class="hint">
+          Shown in this order at the bottom of the popup. The first one also runs with <kbd>A</kbd>. Placeholders:
+          <code>{word}</code>, <code>{pinyin}</code>, <code>{definitions}</code> (the dictionary senses),
+          <code>{sentence}</code> (the sentence around the word) and <code>{language}</code>. Try them in the preview.
+        </p>
+        <div id="aiPrompts" class="prompt-list"></div>
+        <div class="row">
+          <button type="button" id="aiPromptAdd">Add prompt</button>
+          <button type="button" id="aiPromptsReset">Restore default prompts</button>
+        </div>
+        <div class="row">
+          <span>Answer cache</span>
+          <span id="aiCacheInfo" class="unit"></span>
+          <button type="button" id="aiCacheClear">Clear</button>
+        </div>
+        <p id="aiStatus" class="tts-status" role="status" aria-live="polite"></p>
+      </section>
+
       <section>
         <h2>Keyboard</h2>
         <ul class="keys">
@@ -231,6 +317,7 @@
           <li><kbd>D</kbd> toggle the character breakdown (this page only)</li>
           <li><kbd>T</kbd> swap simplified/traditional order (this page only)</li>
           <li><kbd>S</kbd> read the word aloud (when text-to-speech is set up)</li>
+          <li><kbd>A</kbd> ask AI with the first prompt (when AI is set up)</li>
           <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> turn hover lookups on/off</li>
           <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> open the search popup</li>
         </ul>
@@ -273,6 +360,8 @@
   <script src="../shared/render.js"></script>
   <script src="../shared/popup-style.js"></script>
   <script src="../shared/tts-client.js"></script>
+  <script src="../shared/markdown.js"></script>
+  <script src="../shared/ai-client.js"></script>
   <script src="options.js"></script>
   <!-- The content script also runs here so the sample sentence can be hovered. -->
   <script src="../content/content.js"></script>

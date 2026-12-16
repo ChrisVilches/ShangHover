@@ -22,6 +22,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background: var(--bg);
@@ -138,3 +139,14 @@ button.danger { color: var(--accent); }
 .tts-status.error { color: var(--accent); }
 #tts .tts-error { color: var(--accent); margin: 12px 0; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+#ai input[type="password"], #ai input[name="aiBaseUrl"], #ai input[name="aiModel"], #ai input[name="aiLanguage"] { flex: 1; min-width: 160px; max-width: 360px; }
+.ai-mark { color: #7b4fd6; }
+.prompt-list { display: grid; gap: 12px; margin-bottom: 4px; }
+.prompt { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 4px; background: var(--bg); }
+.prompt-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.prompt-head input { flex: 1; min-width: 0; font-weight: 600; background: var(--card) !important; }
+.prompt textarea { background: var(--card); resize: vertical; min-height: 5.5em; }
+.prompt-head button { padding: 4px 10px; }
+.prompt-head button:disabled { visibility: hidden; }
+#ai .row > button { white-space: nowrap; }
