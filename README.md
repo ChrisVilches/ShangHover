@@ -13,6 +13,10 @@
   Chrome · Edge · Brave · Firefox 128+ &nbsp;|&nbsp; Manifest V3 &nbsp;|&nbsp; MIT
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/1-shanghai-light.png" width="800" alt="The popup for 经济 on the Chinese Wikipedia page for Shanghai, with pinyin, definitions, a character breakdown and the AI prompt links">
+</p>
+
 ---
 
 ## Why ShangHover?
@@ -61,6 +65,11 @@
 - Edit, reorder or add prompts with `{word}`, `{pinyin}`, `{definitions}`, `{sentence}`
   and `{language}` placeholders
 
+<p align="center">
+  <img src="docs/screenshots/8-ai-followup-dark.png" width="49%" alt="An Ask thread about 首都 with a follow-up question and its answer, in the dark theme">
+  <img src="docs/screenshots/9-ai-examples-forest.png" width="49%" alt="The Examples prompt for 饮料, with three example sentences, in the forest theme">
+</p>
+
 ### 🔊 Text-to-speech (optional, bring your own key)
 
 - [Soniox](https://soniox.com) voices, with a calm, textbook-style voice by default. Voice,
@@ -96,6 +105,13 @@ can focus it.
 - A **live preview** next to every settings tab
 - Settings sync across your browsers and only store the values that differ from the
   defaults
+
+<p align="center">
+  <img src="docs/screenshots/3-greatwall-sepia.png" width="49%" alt="The popup for 游牧 in the sepia theme">
+  <img src="docs/screenshots/4-panda-slate.png" width="49%" alt="The popup for 栖息 in the slate theme">
+  <img src="docs/screenshots/2-beijing-dark.png" width="49%" alt="The popup for 首都 in the dark theme">
+  <img src="docs/screenshots/6-dumpling-contrast.png" width="49%" alt="The popup for 食品 in the high-contrast theme">
+</p>
 
 ### 🧭 Toolbar popup
 
