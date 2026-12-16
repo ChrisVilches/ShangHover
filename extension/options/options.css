@@ -118,6 +118,8 @@ button.danger { color: var(--accent); }
 .keys { padding-left: 18px; margin: 0 0 8px; }
 .keys li { margin: 3px 0; }
 
+.preview-pane .row > span:first-child { min-width: 0; }
+.preview-pane #sample { flex: 1; min-width: 0; }
 .preview { min-height: 80px; }
 .preview .zh-popup { max-width: none; max-height: none; }
 .sample-text { font-size: 1.15rem; color: var(--muted); margin-bottom: 0; }
