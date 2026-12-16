@@ -35,6 +35,12 @@
     charUnihanDefinition: false,
     charVariants: true,
 
+    // --- Text-to-speech (Soniox) ---
+    // Only active when a Soniox API key is saved (see background/secrets.js).
+    ttsVoice: 'Haoran', // Soniox voice; Haoran has "textbook enunciation and a placid, even keel"
+    ttsSpeed: 0.85, // 0.7–1.3; slightly slow, like a teacher
+    ttsStyle: 'calm', // inline audio tag, e.g. calm, warm, serious; '' disables it
+
     // --- Appearance ---
     theme: 'auto', // 'auto' | 'light' | 'dark'
     fontSize: 14,
@@ -93,6 +99,21 @@
     });
   }
 
+  // --- Text-to-speech availability -------------------------------------------
+  // The Soniox API key itself is kept by the background in encrypted extension-origin
+  // IndexedDB (background/secrets.js), out of reach of content scripts. Only this
+  // non-secret flag is shared, so pages know whether to show speak buttons.
+
+  async function loadTtsAvailable() {
+    return Boolean((await globalThis.chrome?.storage?.local?.get('ttsAvailable'))?.ttsAvailable);
+  }
+
+  function onTtsAvailableChange(fn) {
+    globalThis.chrome?.storage?.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes.ttsAvailable) fn(Boolean(changes.ttsAvailable.newValue));
+    });
+  }
+
   // Pattern syntax:
   //   /regex/flags        regular expression tested against the full URL
   //   example.com         that host and all of its subdomains
@@ -145,5 +166,8 @@
     return patterns.some((p) => compilePattern(p)?.(url));
   }
 
-  globalThis.ZhSettings = { DEFAULTS, PRESETS, load, save, reset, onChange, compilePattern, isPatternValid, isUrlDisabled };
+  globalThis.ZhSettings = {
+    DEFAULTS, PRESETS, load, save, reset, onChange, compilePattern, isPatternValid, isUrlDisabled,
+    loadTtsAvailable, onTtsAvailableChange,
+  };
 })();

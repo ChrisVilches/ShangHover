@@ -22,6 +22,8 @@ const targets = {
   },
   firefox(m) {
     m.background = { scripts: m.background.scripts, type: m.background.type };
+    // Firefox plays audio from its background page; it has no offscreen API.
+    m.permissions = m.permissions.filter((p) => p !== 'offscreen');
     return m;
   },
 };
