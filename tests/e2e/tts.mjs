@@ -107,6 +107,9 @@ for (const name of browsers) {
     const opt = await extensionPage(browser, base, 'options/options.html');
     const errors = [];
     opt.on('pageerror', (e) => errors.push(e.message));
+    // Settings errors are shown with a native alert.
+    const alerts = [];
+    opt.on('dialog', (d) => { alerts.push(d.message()); d.accept(); });
     await sleep(1000);
 
     check(`${name}: no key -> TTS off`, /Not set/.test(await opt.$eval('#ttsKeyState', (el) => el.textContent)));
@@ -117,7 +120,9 @@ for (const name of browsers) {
     // Invalid key: rejected with Soniox's own message, nothing stored.
     await opt.type('#ttsKey', 'not-a-real-key');
     await opt.click('#ttsKeySave');
-    const bad = await waitForText(opt, '#ttsStatus', /Key not saved|saved/);
+    const start = Date.now();
+    while (!alerts.length && Date.now() - start < 25000) await sleep(250);
+    const bad = alerts.shift() ?? '';
     check(`${name}: invalid key rejected`, /Key not saved: Soniox rejected the API key \(HTTP 401\)/.test(bad), bad);
 
     // Valid key.

@@ -161,6 +161,9 @@ try {
   const opt = await browser.newPage();
   const errors = [];
   opt.on('pageerror', (e) => errors.push(e.message));
+  // Settings errors are shown with a native alert.
+  const alerts = [];
+  opt.on('dialog', (d) => { alerts.push(d.message()); d.accept(); });
   await opt.goto(`${base}options/options.html`);
   await sleep(800);
 
@@ -192,11 +195,8 @@ try {
   // Invalid key: custom servers save anyway but report the failed check.
   await opt.type('#aiKey', 'sk-wrong');
   await opt.click('#aiKeySave');
-  const bad = await waitFor(async () => {
-    const t = await opt.$eval('#aiStatus', (el) => el.textContent);
-    return /saved/i.test(t) ? t : null;
-  });
-  check('bad key -> check failure reported', /couldn't be loaded: .*HTTP 401.*Incorrect API key/.test(bad ?? ''), bad);
+  const bad = await waitFor(async () => alerts.shift());
+  check('bad key -> check failure reported in an alert',/couldn't be loaded: .*HTTP 401.*Incorrect API key/.test(bad ?? ''), bad);
 
   await opt.$eval('#aiKey', (el) => { el.value = ''; });
   await opt.type('#aiKey', GOOD_KEY);

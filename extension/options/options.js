@@ -206,9 +206,17 @@ const ttsStatus = document.getElementById('ttsStatus');
 const ttsCacheInfo = document.getElementById('ttsCacheInfo');
 const ttsVoices = document.getElementById('ttsVoices');
 
+// Errors go to a native alert: server messages can be long, and the status line sits
+// below the buttons, often out of view.
+function showStatusLine(el, text, kind) {
+  const error = kind === 'error';
+  el.textContent = error ? '' : text;
+  el.className = `tts-status ${error ? '' : kind}`;
+  if (error) alert(text);
+}
+
 function setTtsStatus(text, kind = '') {
-  ttsStatus.textContent = text;
-  ttsStatus.className = `tts-status ${kind}`;
+  showStatusLine(ttsStatus, text, kind);
 }
 
 async function ttsMessage(message) {
@@ -341,8 +349,7 @@ const aiModels = document.getElementById('aiModels');
 const aiPromptList = document.getElementById('aiPrompts');
 
 function setAiStatus(text, kind = '') {
-  aiStatus.textContent = text;
-  aiStatus.className = `tts-status ${kind}`;
+  showStatusLine(aiStatus, text, kind);
 }
 
 const aiProvider = () => ZhSettings.aiEndpoint(settings).provider;

@@ -136,7 +136,6 @@ button.danger { color: var(--accent); }
 .key-note { margin-top: 6px; }
 .tts-status { min-height: 1.4em; margin: 10px 0 0; font-size: 0.9em; }
 .tts-status.ok { color: var(--ok); }
-.tts-status.error { color: var(--accent); }
 #tts .tts-error { color: var(--accent); margin: 12px 0; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 
