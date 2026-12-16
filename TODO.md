@@ -49,7 +49,7 @@ or by reading the code:
       screenshot failures without failing the run.
 
 ### Known limitations that may be solvable
-- [ ] Text inside `<input>`/`<textarea>` isn't looked up (see §6).
+- [ ] Text inside `<input>`/`<textarea>` isn't looked up (see §5).
 - [ ] Words split across block elements (paragraphs, table cells) aren't joined. This is
       deliberate to avoid false matches, but could be made configurable.
 - [ ] Text in closed shadow roots and canvas-rendered editors (e.g. Google Docs) can't be
@@ -65,7 +65,7 @@ or by reading the code:
 These are needed by several features below.
 
 - [ ] **Popup action bar.** Speak buttons (🔊 / `S`) already exist per entry. Add ☆
-      favourite, ✨ ask AI and ↗ send to… (`F`, `A`, `G`). Clicks are handled by delegation
+      favourite and ✨ ask AI (`F`, `A`). Clicks are handled by delegation
       as in `shared/tts-client.js`.
 - [ ] **Hover context.** Have `collectText()` also return the surrounding sentence (scan
       backwards/forwards to `。！？；\n` within the block). The AI and favourites
@@ -77,7 +77,7 @@ These are needed by several features below.
 - [ ] **Optional host permissions.** Add `optional_host_permissions: ["https://*/*"]` and
       request the specific API origin with `chrome.permissions.request()` when the user saves
       a provider (call it straight from the click handler, before any `await`).
-- [ ] Settings page sections: *AI*, *Speech*, *Favourites*, *Send to…*.
+- [ ] Settings page sections: *AI*, *Speech*, *Favourites*.
 - [ ] Add `CHROMEWEBSTORE.md` (listing copy, permission justifications, privacy
       disclosures) before the first store submission, since the AI/TTS features send user
       text to third parties.
@@ -188,25 +188,7 @@ Remaining:
 - Optional: sync a compact list (ids only) via `storage.sync`, within quota limits.
 - Optional: highlight favourited words on pages.
 
-## 5. Send selection to another program
-
-- Command (default `Alt+Shift+G`) and context-menu entries that send the current
-  selection (or the hovered word if nothing is selected) to user-defined **targets**.
-- Target types:
-  1. **URL template** with `%s` (URL-encoded text) and optional `%S` (raw), opened in a new
-     tab. Presets: Google (`https://www.google.com/search?q=%s`), Baidu, MDBG, Pleco
-     (`plecoapi://x-callback-url/s?q=%s`), Wiktionary, YouGlish
-     (`https://youglish.com/pronounce/%s/chinese`).
-  2. **Custom protocol** (`myapp://lookup?q=%s`) for local programs that register a URL
-     scheme. Same mechanism as 1; the OS opens the handler.
-  3. **Native messaging** for arbitrary local commands: ship an optional native host
-     (small script + host manifest for Chrome and Firefox, installed by the user) that
-     receives `{ text, url }` and runs a configured command. Needs the `nativeMessaging`
-     permission, requested as optional only when such a target is added.
-- Multiple targets. The first is the default for the shortcut, and all of them appear in a
-  context-menu submenu. Show a toast confirming the action.
-
-## 6. Smaller improvements
+## 5. Smaller improvements
 
 - [ ] Look up text in `<input>`/`<textarea>` (mirror-div technique to map pointer → offset).
 - [ ] Stroke-order animation using Make Me a Hanzi `graphics.txt` (Arphic license, ~30 MB:
