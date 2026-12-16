@@ -1,0 +1,149 @@
+// Settings schema, defaults and site-blocklist matching. Plain script exposing
+// globalThis.ZhSettings (usable from content scripts, pages and ES modules).
+(() => {
+  const DEFAULTS = {
+    enabled: true,
+    // 'hover' = look up on plain hover; otherwise the named modifier key must be held.
+    trigger: 'hover',
+    hoverDelay: 40,
+    highlightWord: true,
+    // One pattern per entry; see matchesPattern() for the syntax.
+    disabledPatterns: [],
+
+    // --- Popup content ---
+    // Which script(s) to show for headwords: 'both' | 'both-if-different' | 'simplified' | 'traditional'
+    scriptMode: 'both',
+    primaryScript: 'simplified',
+    pinyinStyle: 'marks', // 'marks' | 'numbers' | 'zhuyin' | 'marks+zhuyin'
+    toneColors: true,
+    showDefinitions: true,
+    maxDefinitions: 0, // 0 = all
+    maxEntries: 6, // entries for the longest match
+    showSubwords: true, // shorter dictionary words starting at the same position
+    maxSubwords: 4,
+    showClassifiers: true,
+    showHsk: true,
+    hskVersion: '3', // '3' (HSK 3.0, levels 1-7) | '2' (HSK 2.0, levels 1-6) | 'both'
+    showFrequency: true,
+    showPartOfSpeech: true,
+    showCharacters: true,
+    charStrokes: true,
+    charRadical: true,
+    charDecomposition: true,
+    charEtymology: true,
+    charReadings: true,
+    charUnihanDefinition: false,
+    charVariants: true,
+
+    // --- Appearance ---
+    theme: 'auto', // 'auto' | 'light' | 'dark'
+    fontSize: 14,
+    hanziScale: 1.8, // headword size relative to fontSize
+    popupMaxWidth: 440,
+  };
+
+  // Detail presets applied from the options page / toolbar popup.
+  const PRESETS = {
+    minimal: {
+      scriptMode: 'both-if-different', showSubwords: false, maxEntries: 2, maxDefinitions: 3,
+      showClassifiers: false, showHsk: false, showFrequency: false, showPartOfSpeech: false, showCharacters: false,
+    },
+    normal: {
+      scriptMode: 'both', showSubwords: true, maxEntries: 6, maxDefinitions: 0, maxSubwords: 4,
+      showClassifiers: true, showHsk: true, showFrequency: true, showPartOfSpeech: true, showCharacters: true,
+      charStrokes: true, charRadical: true, charDecomposition: true, charEtymology: true, charReadings: true,
+      charUnihanDefinition: false, charVariants: true,
+    },
+    full: {
+      scriptMode: 'both', showSubwords: true, maxEntries: 0, maxDefinitions: 0, maxSubwords: 8,
+      showClassifiers: true, showHsk: true, showFrequency: true, showPartOfSpeech: true, showCharacters: true,
+      charStrokes: true, charRadical: true, charDecomposition: true, charEtymology: true, charReadings: true,
+      charUnihanDefinition: true, charVariants: true,
+    },
+  };
+
+  const storage = () => globalThis.chrome?.storage?.sync;
+
+  async function load() {
+    const stored = (await storage()?.get('settings'))?.settings ?? {};
+    return { ...DEFAULTS, ...stored };
+  }
+
+  async function save(partial) {
+    const current = await load();
+    const next = { ...current, ...partial };
+    // Only persist values that differ from the defaults so new defaults reach users.
+    const diff = {};
+    for (const [k, v] of Object.entries(next)) {
+      if (k in DEFAULTS && JSON.stringify(v) !== JSON.stringify(DEFAULTS[k])) diff[k] = v;
+    }
+    await storage()?.set({ settings: diff });
+    return next;
+  }
+
+  async function reset() {
+    await storage()?.remove('settings');
+    return { ...DEFAULTS };
+  }
+
+  // Calls `fn(settings)` whenever stored settings change.
+  function onChange(fn) {
+    globalThis.chrome?.storage?.onChanged.addListener((changes, area) => {
+      if (area === 'sync' && changes.settings) fn({ ...DEFAULTS, ...(changes.settings.newValue ?? {}) });
+    });
+  }
+
+  // Pattern syntax:
+  //   /regex/flags        regular expression tested against the full URL
+  //   example.com         that host and all of its subdomains
+  //   *.example.com       subdomains of example.com only
+  //   example.com/path*   glob (* = anything) tested against host + path
+  //   # comment           ignored
+  function compilePattern(pattern) {
+    const p = pattern.trim();
+    if (!p || p.startsWith('#')) return null;
+    const re = /^\/(.+)\/([a-z]*)$/.exec(p);
+    if (re) {
+      try {
+        const rx = new RegExp(re[1], re[2]);
+        return (url) => rx.test(url.href);
+      } catch {
+        return null;
+      }
+    }
+    const glob = (s) => new RegExp('^' + s.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$', 'i');
+    const bare = p.replace(/^[a-z]+:\/\//i, '');
+    if (bare.includes('/')) {
+      const rx = glob(bare);
+      return (url) => rx.test(url.host + url.pathname + url.search);
+    }
+    if (bare.startsWith('*.')) {
+      const rx = glob(bare);
+      return (url) => rx.test(url.hostname);
+    }
+    if (bare.includes('*')) {
+      const rx = glob(bare);
+      return (url) => rx.test(url.hostname);
+    }
+    const host = bare.toLowerCase();
+    return (url) => url.hostname === host || url.hostname.endsWith('.' + host);
+  }
+
+  function isPatternValid(pattern) {
+    const p = pattern.trim();
+    if (!p || p.startsWith('#')) return true;
+    return compilePattern(p) !== null;
+  }
+
+  function isUrlDisabled(href, patterns) {
+    let url;
+    try {
+      url = new URL(href);
+    } catch {
+      return false;
+    }
+    return patterns.some((p) => compilePattern(p)?.(url));
+  }
+
+  globalThis.ZhSettings = { DEFAULTS, PRESETS, load, save, reset, onChange, compilePattern, isPatternValid, isUrlDisabled };
+})();
