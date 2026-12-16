@@ -194,7 +194,9 @@ away. A page without the meta is never changed, so it can't tell from the DOM th
 extension is installed.
 
 The [zh web app](https://github.com/ChrisVilches/zh) uses this: while ShangHover is
-active there, zh hides its own mouse tooltips and selection bar.
+active there, zh hides its own word tooltips for the mouse (touch still gets them). Its
+selection bar stays by default, since ShangHover does nothing with selected text; users
+can set either pop-up to hide too, or to always show, in zh's settings.
 
 ## Settings
 
