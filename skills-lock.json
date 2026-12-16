@@ -13,6 +13,11 @@
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github"
+    },
+    "store-screenshots": {
+      "computedHash": "5e78dede49a5e69a3e361eeee78f7d6481992b6120dfc35c4ba89d3766a446ed",
+      "source": "./skills/store-screenshots",
+      "sourceType": "local"
     }
   },
   "version": 2

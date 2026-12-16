@@ -7,6 +7,17 @@
 - Optional, for the browser smoke test: `npm install` (puppeteer-core), plus Google
   Chrome and/or Firefox installed locally
 
+## Agent skills
+
+`npx skills install` restores the agent skills listed in `skills-lock.json` into
+`.agents/skills/` (read by Codex and other agents) and links them into `.claude/skills/`
+(read by Claude Code). Both folders are gitignored. Two skills come from
+`GoogleChrome/modern-web-guidance` on GitHub. `store-screenshots` lives in this repository
+in `skills/store-screenshots/`.
+
+After editing a skill in `skills/`, run `npx skills add ./skills/<name> -a claude-code codex -y`.
+This refreshes its installed copy and its hash in `skills-lock.json`. Commit both files.
+
 ## Workflow
 
 1. Load `extension/` unpacked (see README).
@@ -52,7 +63,11 @@ actual value when they fail.
 1. Bump `version` in `extension/manifest.json` (and `package.json`).
 2. `npm run build:data -- --refresh` if the dictionary should be updated.
 3. `npm test && npm run package && npm run test:e2e`.
-4. Upload `dist/shanghover-<v>-chrome.zip` to the Chrome Web Store and
+4. If the popup changed, retake the screenshots with `npm run screenshots`. This needs
+   `OPENAI_API_KEY` and `SONIOX_API_KEY`. See
+   [skills/store-screenshots/SKILL.md](../skills/store-screenshots/SKILL.md) for the
+   steps and what to check.
+5. Upload `dist/shanghover-<v>-chrome.zip` to the Chrome Web Store and
    `dist/shanghover-<v>-firefox.zip` to addons.mozilla.org. AMO asks for source code
    because the data files are generated; point it at this repository and
    `scripts/build-data.mjs`.

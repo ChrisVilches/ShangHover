@@ -169,6 +169,8 @@ addons.mozilla.org. If Firefox says the extension needs permission on a site, al
 | `npm run test:e2e` | Load the packaged extension in real Chrome and Firefox and hover test text (needs `npm install` and `npm run package` first) |
 | `npm run test:e2e:ai` | AI prompts in Chrome against a fake OpenAI-compatible server (nothing billed) |
 | `npm run test:e2e:tts` | Text-to-speech in Chrome against the real Soniox API (needs `SONIOX_API_KEY` and makes a few tiny billed requests) |
+| `npm run screenshots` | Retake `docs/screenshots/` on Chinese Wikipedia (needs `OPENAI_API_KEY` and `SONIOX_API_KEY`, see [the skill](skills/store-screenshots/SKILL.md)) |
+| `npx skills install` | Install the agent skills from `skills-lock.json` for Claude Code, Codex and other agents |
 
 All tests use `node:test`. Dependencies: Node only, plus `puppeteer-core` for the e2e tests.
 
