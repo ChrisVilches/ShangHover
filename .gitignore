@@ -4,3 +4,7 @@ dist/
 *.zip
 *.xpi
 .DS_Store
+
+# Agent skills are installed from skills-lock.json, not committed.
+.agents/skills/
+.claude/skills/
