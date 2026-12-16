@@ -8,8 +8,17 @@ const testUrl = document.getElementById('testUrl');
 const testResult = document.getElementById('testResult');
 
 let settings = { ...ZhSettings.DEFAULTS };
+let ttsAvailable = false;
 let statusTimer = 0;
 let previewSeq = 0;
+
+// Text, number and textarea fields save on `change` (blur/enter), others on every input.
+const savesOnChange = (el) => el.tagName === 'TEXTAREA' || el.type === 'number' || el.type === 'text';
+
+function formatOutput(name, value) {
+  if (name === 'hanziScale' || name === 'ttsSpeed') return `${value}×`;
+  return `${value}px`;
+}
 
 const style = document.createElement('style');
 style.textContent = ZhPopupCSS;
@@ -33,7 +42,7 @@ function readControl(el) {
     const n = Number(el.value);
     return Number.isFinite(n) ? n : def;
   }
-  return el.value;
+  return el.type === 'text' ? el.value.trim() : el.value;
 }
 
 function writeControl(el, value) {
@@ -41,7 +50,7 @@ function writeControl(el, value) {
   else if (el.type === 'checkbox') el.checked = value;
   else el.value = value;
   const out = form.querySelector(`output[data-for="${el.name}"]`);
-  if (out) out.textContent = el.name === 'hanziScale' ? `${value}×` : `${value}px`;
+  if (out) out.textContent = formatOutput(el.name, value);
 }
 
 function populate() {
@@ -104,7 +113,9 @@ async function renderPreview() {
     // background unavailable
   }
   if (seq !== previewSeq) return;
-  preview.replaceChildren(ZhRender.render(result ?? { groups: [], chars: [] }, settings));
+  const el = ZhRender.render(result ?? { groups: [], chars: [] }, { ...settings, ttsAvailable });
+  ZhTts.attach(el);
+  preview.replaceChildren(el);
 }
 
 async function save(partial) {
@@ -119,20 +130,20 @@ form.addEventListener('input', (e) => {
   if (!el.name || !(el.name in ZhSettings.DEFAULTS)) return;
   const value = readControl(el);
   const out = form.querySelector(`output[data-for="${el.name}"]`);
-  if (out) out.textContent = el.name === 'hanziScale' ? `${value}×` : `${value}px`;
+  if (out) out.textContent = formatOutput(el.name, value);
   if (el.name === 'disabledPatterns') {
     settings.disabledPatterns = value;
     validatePatterns();
     updateTestResult();
   }
-  // Textareas and number fields save on change to avoid a write per keystroke.
-  if (el.tagName === 'TEXTAREA' || el.type === 'number') return;
+  // Text fields save on change to avoid a write per keystroke.
+  if (savesOnChange(el)) return;
   save({ [el.name]: value });
 });
 
 form.addEventListener('change', (e) => {
   const el = e.target;
-  if (el.name in ZhSettings.DEFAULTS && (el.tagName === 'TEXTAREA' || el.type === 'number')) {
+  if (el.name in ZhSettings.DEFAULTS && savesOnChange(el)) {
     save({ [el.name]: readControl(el) });
   }
 });
@@ -162,6 +173,142 @@ ZhSettings.onChange((s) => {
   renderPreview();
 });
 
+form.addEventListener('submit', (e) => e.preventDefault());
+
+// --- Text-to-speech ------------------------------------------------------------
+// The key is handed to the background, which stores it encrypted; this page only ever
+// gets back a masked hint and never reads the stored key.
+
+const ttsKeyInput = document.getElementById('ttsKey');
+const ttsKeyState = document.getElementById('ttsKeyState');
+const ttsStatus = document.getElementById('ttsStatus');
+const ttsCacheInfo = document.getElementById('ttsCacheInfo');
+const ttsVoices = document.getElementById('ttsVoices');
+
+function setTtsStatus(text, kind = '') {
+  ttsStatus.textContent = text;
+  ttsStatus.className = `tts-status ${kind}`;
+}
+
+async function ttsMessage(message) {
+  try {
+    return (await chrome.runtime.sendMessage(message)) ?? { ok: false, error: 'No response from the extension background.' };
+  } catch (err) {
+    return { ok: false, error: `The extension background could not be reached (${err.message}).` };
+  }
+}
+
+let keyHint = '';
+
+function showKeyState(hint) {
+  keyHint = hint;
+  ttsAvailable = Boolean(hint);
+  ttsKeyState.textContent = hint ? `Saved (${hint}). Text-to-speech is on.` : 'Not set. Text-to-speech is off.';
+  ttsKeyState.className = `key-state ${hint ? 'on' : 'off'}`;
+  document.getElementById('ttsKeyRemove').hidden = !hint;
+  ttsKeyInput.placeholder = hint ? 'Paste a new key to replace the saved one' : 'Paste a Soniox API key';
+  for (const id of ['ttsTest', 'ttsLoadVoices']) document.getElementById(id).disabled = !hint && !ttsKeyInput.value.trim();
+}
+
+async function refreshCacheInfo() {
+  const res = await ttsMessage({ type: 'tts-cache-stats' });
+  ttsCacheInfo.textContent = res.ok
+    ? `${res.count} clip${res.count === 1 ? '' : 's'}, ${(res.bytes / 1024 / 1024).toFixed(1)} MB (max 50 MB, least recently played removed first)`
+    : `unavailable: ${res.error}`;
+}
+
+async function saveKey() {
+  const key = ttsKeyInput.value.trim();
+  if (!key) {
+    setTtsStatus('Paste a key first.', 'error');
+    return false;
+  }
+  // Check the key before storing it, so typos are caught immediately.
+  setTtsStatus('Checking the key with Soniox…');
+  const check = await ttsMessage({ type: 'tts-voices', key });
+  if (!check.ok) {
+    setTtsStatus(`Key not saved: ${check.error}`, 'error');
+    return false;
+  }
+  const res = await ttsMessage({ type: 'tts-key-set', key });
+  if (!res.ok) {
+    setTtsStatus(`Couldn't save the key: ${res.error}`, 'error');
+    return false;
+  }
+  ttsKeyInput.value = '';
+  showKeyState(res.hint);
+  setTtsStatus(`Key saved. ${check.voices.length} voices available.`, 'ok');
+  renderPreview();
+  return true;
+}
+
+document.getElementById('ttsKeySave').addEventListener('click', saveKey);
+ttsKeyInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    saveKey();
+  }
+});
+ttsKeyInput.addEventListener('input', () => showKeyState(keyHint));
+
+document.getElementById('ttsKeyRemove').addEventListener('click', async () => {
+  const res = await ttsMessage({ type: 'tts-key-set', key: '' });
+  if (!res.ok) {
+    setTtsStatus(`Couldn't remove the key: ${res.error}`, 'error');
+    return;
+  }
+  showKeyState('');
+  setTtsStatus('Key removed. Text-to-speech is off.', 'ok');
+  renderPreview();
+});
+
+document.getElementById('ttsLoadVoices').addEventListener('click', async () => {
+  setTtsStatus('Loading voices…');
+  const res = await ttsMessage({ type: 'tts-voices', key: ttsKeyInput.value.trim() });
+  if (!res.ok) {
+    setTtsStatus(`Couldn't load voices: ${res.error}`, 'error');
+    return;
+  }
+  // Chinese voices first, then the rest alphabetically.
+  const zh = ['Haoran', 'Zihan', 'Wei', 'Meilin'];
+  const voices = [...res.voices].sort((a, b) => (zh.includes(b.id) - zh.includes(a.id)) || a.id.localeCompare(b.id));
+  ttsVoices.replaceChildren(...voices.map((v) => {
+    const o = document.createElement('option');
+    o.value = v.id;
+    o.textContent = `${v.id}${v.gender ? ` (${v.gender})` : ''}: ${v.description}`;
+    return o;
+  }));
+  setTtsStatus(`${voices.length} voices loaded. Pick one from the Voice field's suggestions.`, 'ok');
+});
+
+document.getElementById('ttsTest').addEventListener('click', async (e) => {
+  if (ttsKeyInput.value.trim() && !(await saveKey())) return;
+  setTtsStatus('Generating speech…');
+  const res = await ZhTts.speak(document.getElementById('ttsTry'), '你好，欢迎', e.currentTarget);
+  // ZhTts shows failures under the button; mirror successes in the status line.
+  if (res.ok) setTtsStatus(res.cached ? 'Played from the local cache (not billed).' : 'Played. The clip is now cached.', 'ok');
+  else setTtsStatus('', '');
+  refreshCacheInfo();
+});
+
+document.getElementById('ttsCacheClear').addEventListener('click', async () => {
+  const res = await ttsMessage({ type: 'tts-cache-clear' });
+  setTtsStatus(res.ok ? 'Audio cache cleared.' : `Couldn't clear the cache: ${res.error}`, res.ok ? 'ok' : 'error');
+  refreshCacheInfo();
+});
+
+async function initTts() {
+  const res = await ttsMessage({ type: 'tts-key-status' });
+  showKeyState(res.ok ? res.hint : '');
+  if (!res.ok) setTtsStatus(`Couldn't read the key status: ${res.error}`, 'error');
+  refreshCacheInfo();
+}
+
+ZhSettings.onTtsAvailableChange((available) => {
+  ttsAvailable = available;
+  renderPreview();
+});
+
 async function showDataInfo() {
   try {
     const meta = await (await fetch(chrome.runtime.getURL('data/meta.json'))).json();
@@ -178,6 +325,7 @@ async function showDataInfo() {
 (async () => {
   settings = await ZhSettings.load();
   populate();
+  await initTts();
   renderPreview();
   showDataInfo();
 })();

@@ -155,12 +155,16 @@ async function syncTtsAvailable() {
   await setTtsAvailable(Boolean(await getSecret(SONIOX_KEY)));
 }
 
-chrome.runtime.onInstalled.addListener(async ({ reason }) => {
-  await Promise.all([updateBadge(), syncTtsAvailable()]);
-  if (reason === 'install') await chrome.runtime.openOptionsPage();
+// Each step runs independently so one failure doesn't block the others.
+const logFailure = (what) => (err) => console.warn(`[zh-hover] ${what} failed:`, err);
+
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  updateBadge().catch(logFailure('badge update'));
+  syncTtsAvailable().catch(logFailure('text-to-speech status check'));
+  if (reason === 'install') chrome.runtime.openOptionsPage().catch(logFailure('opening settings'));
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  updateBadge().catch(() => {});
-  syncTtsAvailable().catch(() => {});
+  updateBadge().catch(logFailure('badge update'));
+  syncTtsAvailable().catch(logFailure('text-to-speech status check'));
 });

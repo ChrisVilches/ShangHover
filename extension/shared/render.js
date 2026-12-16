@@ -32,6 +32,19 @@
     return el;
   }
 
+  // Speaker icon button; ZhTts.attach() handles the clicks. Soniox reads simplified text.
+  function speakButton(simp, s, cls = 'speak') {
+    if (!s.ttsAvailable) return null;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z');
+    svg.append(path);
+    return h('button', { type: 'button', class: cls, 'data-speak': simp, title: `Play pronunciation (${simp})`, 'aria-label': `Play pronunciation of ${simp}` }, svg);
+  }
+
   // ---------------------------------------------------------------------------
   // Pieces
 
@@ -140,6 +153,7 @@
     const head = h('div', { class: 'entry-head' },
       headwordEl(entry, s, compact ? 'hw small' : 'hw'),
       pinyinEl(entry.pinyin, s),
+      speakButton(entry.simp, s),
       badgesEl(entry, s));
     let defs = null;
     if (s.showDefinitions && shown.length) {
@@ -162,7 +176,8 @@
     const glyphs = h('div', { class: 'glyphs' },
       showSimp ? h('span', { class: 'glyph', lang: 'zh-Hans', title: c.trad !== c.simp ? 'Simplified' : null, text: c.simp }) : null,
       showSimp && showTrad ? h('span', { class: 'glyph-arrow', text: '→' }) : null,
-      showTrad ? h('span', { class: 'glyph trad', lang: 'zh-Hant', title: 'Traditional', text: c.trad }) : null);
+      showTrad ? h('span', { class: 'glyph trad', lang: 'zh-Hant', title: 'Traditional', text: c.trad }) : null,
+      isSingle ? null : speakButton(c.simp, s, 'speak small'));
 
     const facts = [];
     const strokeText = (i) => (i?.strokes ? `${i.strokes}` : '?');

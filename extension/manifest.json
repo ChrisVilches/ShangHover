@@ -36,6 +36,7 @@
         "shared/settings.js",
         "shared/render.js",
         "shared/popup-style.js",
+        "shared/tts-client.js",
         "content/content.js"
       ],
       "css": ["content/page.css"],

@@ -160,6 +160,69 @@
         </label>
       </section>
 
+      <section id="tts">
+        <h2>Text-to-speech (Soniox)</h2>
+        <p class="hint">
+          Adds speaker buttons to the popup (and the <kbd>S</kbd> key) that read words aloud with
+          <a href="https://soniox.com" target="_blank" rel="noopener">Soniox</a>. Needs your own API key from
+          <a href="https://console.soniox.com" target="_blank" rel="noopener">console.soniox.com</a>.
+          Without a key, text-to-speech is turned off. Words you play are sent to Soniox. Each clip is
+          then cached on this device, so replaying a word costs nothing.
+        </p>
+        <div class="row">
+          <span>API key</span>
+          <span id="ttsKeyState" class="key-state"></span>
+        </div>
+        <div class="row">
+          <span></span>
+          <input type="password" id="ttsKey" autocomplete="off" spellcheck="false" placeholder="Paste a Soniox API key">
+          <button type="button" id="ttsKeySave">Save key</button>
+          <button type="button" id="ttsKeyRemove" class="danger">Remove</button>
+        </div>
+        <p class="hint key-note">
+          The key is stored encrypted in the extension's private storage on this device only. It isn't
+          synced, it can't be read by web pages or by the scripts the extension runs inside them, and it is only ever sent to Soniox.
+          Saved keys are never shown again.
+        </p>
+        <label class="row">
+          <span>Voice</span>
+          <input type="text" name="ttsVoice" list="ttsVoices" spellcheck="false">
+          <button type="button" id="ttsLoadVoices">Load all voices</button>
+        </label>
+        <datalist id="ttsVoices">
+          <option value="Haoran">Haoran: textbook enunciation, placid and even (default)</option>
+          <option value="Zihan">Zihan: soft-spoken, uncluttered</option>
+          <option value="Wei">Wei: plain, contemporary</option>
+          <option value="Meilin">Meilin: female, animated and quick</option>
+        </datalist>
+        <label class="row">
+          <span>Speed</span>
+          <input type="range" name="ttsSpeed" min="0.7" max="1.3" step="0.05"> <output data-for="ttsSpeed"></output>
+        </label>
+        <label class="row">
+          <span>Delivery style</span>
+          <input type="text" name="ttsStyle" list="ttsStyles" spellcheck="false" placeholder="none">
+        </label>
+        <datalist id="ttsStyles">
+          <option value="calm">calm (default)</option>
+          <option value="warm">warm</option>
+          <option value="serious">serious</option>
+          <option value="cheerful">cheerful</option>
+        </datalist>
+        <p class="hint">The style is sent as an inline audio tag like <code>[calm]</code>, which Soniox uses to set the tone without speaking it. Leave it empty for none.</p>
+        <div class="row">
+          <span>Try it</span>
+          <button type="button" id="ttsTest">Play 你好，欢迎</button>
+        </div>
+        <div id="ttsTry"></div>
+        <div class="row">
+          <span>Audio cache</span>
+          <span id="ttsCacheInfo" class="unit"></span>
+          <button type="button" id="ttsCacheClear">Clear</button>
+        </div>
+        <p id="ttsStatus" class="tts-status" role="status" aria-live="polite"></p>
+      </section>
+
       <section>
         <h2>Keyboard</h2>
         <ul class="keys">
@@ -167,6 +230,7 @@
           <li><kbd>C</kbd> copy the matched word</li>
           <li><kbd>D</kbd> toggle the character breakdown (this page only)</li>
           <li><kbd>T</kbd> swap simplified/traditional order (this page only)</li>
+          <li><kbd>S</kbd> read the word aloud (when text-to-speech is set up)</li>
           <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> turn hover lookups on/off</li>
           <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> open the search popup</li>
         </ul>
@@ -208,6 +272,7 @@
   <script src="../shared/settings.js"></script>
   <script src="../shared/render.js"></script>
   <script src="../shared/popup-style.js"></script>
+  <script src="../shared/tts-client.js"></script>
   <script src="options.js"></script>
   <!-- The content script also runs here so the sample sentence can be hovered. -->
   <script src="../content/content.js"></script>

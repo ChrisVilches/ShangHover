@@ -121,4 +121,33 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .fact { white-space: nowrap; }
 .etym, .unihan { margin-top: 2px; color: var(--muted); }
 .empty { color: var(--muted); padding: 4px; }
+
+.speak {
+  all: unset;
+  display: inline-grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  color: var(--muted);
+  cursor: pointer;
+  align-self: center;
+}
+.speak svg { width: 1.15em; height: 1.15em; fill: currentColor; }
+.speak.small { width: 1.4em; height: 1.4em; font-size: 0.85em; }
+.speak:hover, .speak:focus-visible { color: var(--accent); background: var(--badge-bg); }
+.speak:focus-visible { outline: 2px solid var(--accent); }
+.speak[data-state="busy"] { color: var(--accent); animation: zh-pulse 0.9s ease-in-out infinite; }
+.speak[data-state="error"] { color: var(--accent); }
+@keyframes zh-pulse { 50% { opacity: 0.35; } }
+
+.tts-error {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border-left: 3px solid var(--accent);
+  background: var(--badge-bg);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
 `;

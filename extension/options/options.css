@@ -85,7 +85,7 @@ h3 { margin: 18px 0 6px; font-size: 0.8rem; letter-spacing: 0.06em; text-transfo
 .hint { color: var(--muted); font-size: 0.9em; margin: 0 0 8px; }
 
 input[type="number"] { width: 90px; }
-input[type="text"], input[type="url"], input[type="number"], select, textarea {
+input[type="text"], input[type="url"], input[type="number"], input[type="password"], select, textarea {
   font: inherit;
   color: inherit;
   background: var(--bg);
@@ -124,3 +124,14 @@ button.danger { color: var(--accent); }
 
 .about { max-width: 1180px; margin: 0 auto; padding: 0 16px 32px; color: var(--muted); font-size: 0.9em; }
 .about h2 { color: var(--fg); }
+
+#tts input[type="password"], #tts input[name="ttsVoice"], #tts input[name="ttsStyle"] { flex: 1; min-width: 160px; max-width: 360px; }
+.key-state { font-weight: 600; }
+.key-state.on { color: var(--ok); }
+.key-state.off { color: var(--muted); }
+.key-note { margin-top: 2px; }
+.tts-status { min-height: 1.4em; margin: 6px 0 0; font-size: 0.9em; }
+.tts-status.ok { color: var(--ok); }
+.tts-status.error { color: var(--accent); }
+#tts .tts-error { color: var(--accent); margin: 8px 0; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }

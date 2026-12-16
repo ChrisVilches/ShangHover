@@ -7,6 +7,7 @@ const queryEl = document.getElementById('query');
 const resultsEl = document.getElementById('results');
 
 let settings = { ...ZhSettings.DEFAULTS };
+let ttsAvailable = false;
 let tabUrl = null;
 let searchTimer = 0;
 let searchSeq = 0;
@@ -67,6 +68,8 @@ document.querySelector('.presets').addEventListener('click', (e) => {
   if (preset) save(ZhSettings.PRESETS[preset]);
 });
 
+ZhTts.attach(resultsEl);
+
 document.getElementById('options').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
 async function runSearch() {
@@ -82,7 +85,7 @@ async function runSearch() {
   } catch {
     // background unavailable
   }
-  if (seq === searchSeq) resultsEl.replaceChildren(ZhRender.renderList(results, settings));
+  if (seq === searchSeq) resultsEl.replaceChildren(ZhRender.renderList(results, { ...settings, ttsAvailable }));
 }
 
 queryEl.addEventListener('input', () => {
@@ -91,7 +94,7 @@ queryEl.addEventListener('input', () => {
 });
 
 (async () => {
-  settings = await ZhSettings.load();
+  [settings, ttsAvailable] = await Promise.all([ZhSettings.load(), ZhSettings.loadTtsAvailable()]);
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.url) tabUrl = new URL(tab.url);

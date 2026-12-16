@@ -45,7 +45,16 @@
   ZhSettings.load().then(applySettings, () => {});
   ZhSettings.onChange(applySettings);
 
-  const effective = () => ({ ...settings, ...localOverrides });
+  // Whether a Soniox key is configured (speak buttons are hidden otherwise).
+  let ttsAvailable = false;
+  const applyTtsAvailable = (available) => {
+    ttsAvailable = available;
+    if (current) renderCurrent();
+  };
+  ZhSettings.loadTtsAvailable().then(applyTtsAvailable, () => {});
+  ZhSettings.onTtsAvailableChange(applyTtsAvailable);
+
+  const effective = () => ({ ...settings, ...localOverrides, ttsAvailable });
 
   // ---------------------------------------------------------------------------
   // Hit testing
@@ -172,6 +181,7 @@
     if (popupEl) popupEl.replaceWith(el);
     else shadow.append(el);
     popupEl = el;
+    ZhTts.attach(el);
     host.style.display = 'block';
     try {
       if (host.showPopover && !host.matches(':popover-open')) host.showPopover();
@@ -330,6 +340,13 @@
         localOverrides.primaryScript = effective().primaryScript === 'traditional' ? 'simplified' : 'traditional';
         renderCurrent();
         break;
+      case 's':
+      case 'S': {
+        if (!ttsAvailable) return;
+        const entry = current.result.groups[0]?.entries[0];
+        if (entry) ZhTts.speak(popupEl, entry.simp, popupEl.querySelector('[data-speak]'));
+        break;
+      }
       default:
         return;
     }
