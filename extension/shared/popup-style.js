@@ -5,9 +5,12 @@
   // Colour themes, listed in this order on the options page. A theme's colours fill the
   // tokens used by the stylesheet; any token it leaves out comes from LIGHT or DARK,
   // whichever matches its scheme. 'auto' (Match system) switches between LIGHT and DARK.
-  // To add a theme, add an entry to THEMES.
+  // To add a theme, add an entry to THEMES. 'shadow-color' tints the popup shadow, whose
+  // size is the popupShadow setting: the theme's ink for light themes, its background
+  // taken nearly to black for dark ones, or a glow colour if that suits the theme.
   const LIGHT = {
     'bg': '#fffdf8', 'fg': '#1f1d1a', 'muted': '#6f6a62', 'line': '#e6e0d4', 'border': '#e6e0d4', 'scrollbar': '#948e84',
+    'shadow-color': '#000000',
     'accent': '#b3261e', 'diff-line': '#2a8a8a', 'badge-bg': '#efe9dd', 'ai': '#7b4fd6', 'ai-bg': '#f7f3fd',
     'tone1': '#d7263d', 'tone2': '#e08a00', 'tone3': '#2e9e44', 'tone4': '#1f6fd1', 'tone5': '#8a8580',
     'hsk-low-bg': '#d9f2dd', 'hsk-low-fg': '#1d5e2a', 'hsk-mid-bg': '#dbe9fb', 'hsk-mid-fg': '#194c8a',
@@ -15,6 +18,7 @@
   };
   const DARK = {
     'bg': '#23211e', 'fg': '#ece7de', 'muted': '#a39d93', 'line': '#3b3833', 'border': '#3b3833', 'scrollbar': '#726d64',
+    'shadow-color': '#000000',
     'accent': '#ff8a80', 'diff-line': '#5cc4c4', 'badge-bg': '#34312c', 'ai': '#b79cff', 'ai-bg': '#2a2632',
     'tone1': '#ff6b7a', 'tone2': '#ffb347', 'tone3': '#6ad37f', 'tone4': '#6fb1ff', 'tone5': '#a39d93',
     'hsk-low-bg': '#1f3d27', 'hsk-low-fg': '#9be3ab', 'hsk-mid-bg': '#1d3350', 'hsk-mid-fg': '#a9cdf7',
@@ -27,6 +31,7 @@
       id: 'sepia', label: 'Sepia', scheme: 'light',
       colors: {
         'bg': '#f4ecd8', 'fg': '#3b2f1e', 'muted': '#76674f', 'line': '#ddd0b3', 'border': '#c9b68f', 'scrollbar': '#8c7c62',
+        'shadow-color': '#3b2f1e',
         'accent': '#a4471d', 'diff-line': '#2f7a6e', 'badge-bg': '#e8dcc0', 'ai': '#6d4bb3', 'ai-bg': '#ede3d6',
         'tone1': '#c0392b', 'tone2': '#b06d00', 'tone3': '#2e7d32', 'tone4': '#1f5fa8', 'tone5': '#857860',
       },
@@ -35,6 +40,7 @@
       id: 'slate', label: 'Slate (blue-grey)', scheme: 'dark',
       colors: {
         'bg': '#2b3442', 'fg': '#e3e8ef', 'muted': '#a3aebd', 'line': '#3e4a5b', 'border': '#5a6a80', 'scrollbar': '#74839a',
+        'shadow-color': '#0b1018',
         'accent': '#ff9e7a', 'diff-line': '#6fd0c4', 'badge-bg': '#36414f', 'ai': '#b9a4ff', 'ai-bg': '#333a52',
         'tone1': '#ff7a85', 'tone2': '#ffc163', 'tone3': '#7ddc8f', 'tone4': '#7ab8ff', 'tone5': '#a3aebd',
       },
@@ -43,6 +49,7 @@
       id: 'forest', label: 'Forest (dark green)', scheme: 'dark',
       colors: {
         'bg': '#1e2b24', 'fg': '#e4ede6', 'muted': '#9db0a3', 'line': '#34473b', 'border': '#4f6b5a', 'scrollbar': '#668071',
+        'shadow-color': '#07120c',
         'accent': '#ffab76', 'diff-line': '#7fd6c8', 'badge-bg': '#2a3b31', 'ai': '#c3a8ff', 'ai-bg': '#2b3333',
         'tone1': '#ff7b84', 'tone2': '#ffc061', 'tone3': '#9be07a', 'tone4': '#7cbcff', 'tone5': '#9db0a3',
       },
@@ -51,6 +58,7 @@
       id: 'macaron', label: 'Midnight Macaron (pastel dark)', scheme: 'dark',
       colors: {
         'bg': '#1c1b26', 'fg': '#e8e4f2', 'muted': '#a49fb8', 'line': '#33313f', 'border': '#4a465c', 'scrollbar': '#6e6888',
+        'shadow-color': '#0c0a14',
         'accent': '#f5a8c8', 'diff-line': '#9fe0d8', 'badge-bg': '#2a2836', 'ai': '#c9b6ff', 'ai-bg': '#262338',
         'tone1': '#ff9eae', 'tone2': '#ffd59e', 'tone3': '#b4e8a8', 'tone4': '#a8cdff', 'tone5': '#a49fb8',
         'hsk-low-bg': '#243329', 'hsk-low-fg': '#bfeac8', 'hsk-mid-bg': '#232c42', 'hsk-mid-fg': '#c2d8fb',
@@ -61,6 +69,7 @@
       id: 'rain', label: 'Digital Rain (retro green)', scheme: 'dark',
       colors: {
         'bg': '#020a04', 'fg': '#8cf5a2', 'muted': '#4cbb68', 'line': '#0f3d1c', 'border': '#00c83a', 'scrollbar': '#1f8a3e',
+        'shadow-color': '#00ff41',
         'accent': '#00ff41', 'diff-line': '#6dffb0', 'badge-bg': '#062b12', 'ai': '#5ef2ff', 'ai-bg': '#031a1c',
         'tone1': '#ff5f6d', 'tone2': '#ffb000', 'tone3': '#39ff14', 'tone4': '#00d8ff', 'tone5': '#4cbb68',
         'hsk-low-bg': '#0b3318', 'hsk-low-fg': '#7dff9c', 'hsk-mid-bg': '#06292e', 'hsk-mid-fg': '#6ff3ff',
@@ -71,6 +80,7 @@
       id: 'contrast', label: 'High contrast', scheme: 'dark',
       colors: {
         'bg': '#000000', 'fg': '#ffffff', 'muted': '#c4c4c4', 'line': '#4a4a4a', 'border': '#ffd400', 'scrollbar': '#ffd400',
+        'shadow-color': '#000000',
         'accent': '#ffd400', 'diff-line': '#00e5ff', 'badge-bg': '#1f1f1f', 'ai': '#d0a8ff', 'ai-bg': '#1a1226',
         'tone1': '#ff5c6c', 'tone2': '#ffb000', 'tone3': '#4cff7a', 'tone4': '#4db2ff', 'tone5': '#bdbdbd',
       },
@@ -87,7 +97,8 @@
   globalThis.ZhPopupCSS = `
 .zh-popup {
   ${tokens(LIGHT, 'light')}
-  --shadow: 0 10px 30px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.12);
+  --shadow: 0 10px 30px color-mix(in srgb, var(--shadow-color) 18%, transparent),
+    0 2px 6px color-mix(in srgb, var(--shadow-color) 12%, transparent);
   --cjk: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --cjk-tc: "Noto Sans CJK TC", "Source Han Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 
@@ -116,7 +127,10 @@
   backdrop-filter: blur(var(--blur, 12px)) saturate(1.4);
 }
 .zh-popup.square { border-radius: 0; }
-.zh-popup.shadow-small { --shadow: 0 3px 10px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.1); }
+.zh-popup.shadow-small {
+  --shadow: 0 3px 10px color-mix(in srgb, var(--shadow-color) 14%, transparent),
+    0 1px 3px color-mix(in srgb, var(--shadow-color) 10%, transparent);
+}
 .zh-popup.shadow-none { --shadow: none; }
 .zh-popup.translucent .ai-answer { background: color-mix(in srgb, var(--ai-bg) var(--bg-opacity, 80%), transparent); }
 .zh-popup.list { max-width: none; max-height: none; box-shadow: none; border: 0; padding: 2px 10px; }
