@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hanzi Hover Dictionary – Settings</title>
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="../content/page.css">
+</head>
+<body>
+  <header class="top">
+    <h1><span class="logo" lang="zh">中</span> Hanzi Hover Dictionary</h1>
+    <span id="status" class="status" role="status" aria-live="polite"></span>
+  </header>
+
+  <main class="layout">
+    <form id="form" class="settings" autocomplete="off">
+      <section>
+        <h2>General</h2>
+        <label class="row switch">
+          <input type="checkbox" name="enabled">
+          <span>Enable hover lookups</span>
+        </label>
+        <label class="row">
+          <span>Show the popup when</span>
+          <select name="trigger">
+            <option value="hover">hovering over Chinese text</option>
+            <option value="alt">hovering while holding Alt</option>
+            <option value="ctrl">hovering while holding Ctrl</option>
+            <option value="shift">hovering while holding Shift</option>
+            <option value="meta">hovering while holding ⌘/Meta</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Hover delay</span>
+          <input type="number" name="hoverDelay" min="0" max="2000" step="10"> <span class="unit">ms</span>
+        </label>
+        <label class="row switch">
+          <input type="checkbox" name="highlightWord">
+          <span>Highlight the matched word on the page</span>
+        </label>
+      </section>
+
+      <section>
+        <h2>Disabled sites</h2>
+        <p class="hint">
+          One pattern per line. <code>example.com</code> matches the site and its subdomains,
+          <code>*.example.com</code> only subdomains, <code>example.com/docs/*</code> is a glob on
+          host + path, and <code>/regex/i</code> is tested against the full URL. Lines starting
+          with <code>#</code> are comments.
+        </p>
+        <textarea name="disabledPatterns" rows="6" spellcheck="false" placeholder="mail.google.com&#10;*.internal.example.com&#10;/^https?:\/\/localhost(:\d+)?\//"></textarea>
+        <ul id="patternErrors" class="errors"></ul>
+        <label class="row">
+          <span>Test a URL</span>
+          <input type="url" id="testUrl" placeholder="https://www.example.com/page">
+          <span id="testResult" class="test-result"></span>
+        </label>
+      </section>
+
+      <section>
+        <h2>Popup content</h2>
+        <div class="row presets">
+          <span>Detail level</span>
+          <button type="button" data-preset="minimal">Minimal</button>
+          <button type="button" data-preset="normal">Normal</button>
+          <button type="button" data-preset="full">Full</button>
+        </div>
+
+        <h3>Headwords</h3>
+        <label class="row">
+          <span>Characters</span>
+          <select name="scriptMode">
+            <option value="both">Simplified and traditional side by side</option>
+            <option value="both-if-different">Both, only when they differ</option>
+            <option value="simplified">Simplified only</option>
+            <option value="traditional">Traditional only</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Show first</span>
+          <select name="primaryScript">
+            <option value="simplified">Simplified</option>
+            <option value="traditional">Traditional</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Pronunciation</span>
+          <select name="pinyinStyle">
+            <option value="marks">Pinyin with tone marks (nǐ hǎo)</option>
+            <option value="numbers">Pinyin with tone numbers (ni3 hao3)</option>
+            <option value="zhuyin">Zhuyin / Bopomofo (ㄋㄧˇ ㄏㄠˇ)</option>
+            <option value="marks+zhuyin">Pinyin and Zhuyin</option>
+          </select>
+        </label>
+        <label class="row switch"><input type="checkbox" name="toneColors"><span>Colour syllables by tone</span></label>
+
+        <h3>Entries</h3>
+        <label class="row switch"><input type="checkbox" name="showDefinitions"><span>Show definitions</span></label>
+        <label class="row">
+          <span>Definitions per entry</span>
+          <input type="number" name="maxDefinitions" min="0" max="50"> <span class="unit">0 = all</span>
+        </label>
+        <label class="row">
+          <span>Entries for the matched word</span>
+          <input type="number" name="maxEntries" min="0" max="50"> <span class="unit">0 = all</span>
+        </label>
+        <label class="row switch"><input type="checkbox" name="showClassifiers"><span>Show measure words</span></label>
+        <label class="row switch"><input type="checkbox" name="showHsk"><span>Show HSK level</span></label>
+        <label class="row">
+          <span>HSK version</span>
+          <select name="hskVersion">
+            <option value="3">HSK 3.0 (levels 1–9)</option>
+            <option value="2">HSK 2.0 (levels 1–6)</option>
+            <option value="both">Both</option>
+          </select>
+        </label>
+        <label class="row switch"><input type="checkbox" name="showFrequency"><span>Show word frequency rank</span></label>
+        <label class="row switch"><input type="checkbox" name="showPartOfSpeech"><span>Show part of speech</span></label>
+        <label class="row switch"><input type="checkbox" name="showSubwords"><span>Show shorter words starting at the same character</span></label>
+        <label class="row">
+          <span>Max shorter words</span>
+          <input type="number" name="maxSubwords" min="1" max="20">
+        </label>
+
+        <h3>Character breakdown</h3>
+        <label class="row switch"><input type="checkbox" name="showCharacters"><span>Show character breakdown</span></label>
+        <div class="indent">
+          <label class="row switch"><input type="checkbox" name="charReadings"><span>Readings and meanings of each character</span></label>
+          <label class="row switch"><input type="checkbox" name="charStrokes"><span>Stroke count</span></label>
+          <label class="row switch"><input type="checkbox" name="charRadical"><span>Radical</span></label>
+          <label class="row switch"><input type="checkbox" name="charDecomposition"><span>Component decomposition</span></label>
+          <label class="row switch"><input type="checkbox" name="charEtymology"><span>Etymology (semantic/phonetic components)</span></label>
+          <label class="row switch"><input type="checkbox" name="charVariants"><span>Variant characters</span></label>
+          <label class="row switch"><input type="checkbox" name="charUnihanDefinition"><span>Unihan definition</span></label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Appearance</h2>
+        <label class="row">
+          <span>Theme</span>
+          <select name="theme">
+            <option value="auto">Match system</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Text size</span>
+          <input type="range" name="fontSize" min="11" max="22" step="1"> <output data-for="fontSize"></output>
+        </label>
+        <label class="row">
+          <span>Headword size</span>
+          <input type="range" name="hanziScale" min="1.2" max="3" step="0.1"> <output data-for="hanziScale"></output>
+        </label>
+        <label class="row">
+          <span>Popup max width</span>
+          <input type="range" name="popupMaxWidth" min="280" max="720" step="20"> <output data-for="popupMaxWidth"></output>
+        </label>
+      </section>
+
+      <section>
+        <h2>Keyboard</h2>
+        <ul class="keys">
+          <li><kbd>Esc</kbd> close the popup</li>
+          <li><kbd>C</kbd> copy the matched word</li>
+          <li><kbd>D</kbd> toggle the character breakdown (this page only)</li>
+          <li><kbd>T</kbd> swap simplified/traditional order (this page only)</li>
+          <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> turn hover lookups on/off</li>
+          <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> open the search popup</li>
+        </ul>
+        <p class="hint">Global shortcuts can be changed at <code>chrome://extensions/shortcuts</code>
+          (Chrome) or <em>Manage Extension Shortcuts</em> in <code>about:addons</code> (Firefox).</p>
+      </section>
+
+      <section>
+        <h2>Reset</h2>
+        <button type="button" id="reset" class="danger">Restore default settings</button>
+      </section>
+    </form>
+
+    <aside class="preview-pane">
+      <div class="sticky">
+        <h2>Preview</h2>
+        <label class="row">
+          <span>Sample</span>
+          <input type="text" id="sample" value="漢字" lang="zh">
+        </label>
+        <div id="preview" class="preview"></div>
+        <p class="sample-text" lang="zh">Try hovering: 我们一起学习中文吧。這個詞典支持繁體字和简体字。</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="about">
+    <h2>About the data</h2>
+    <p id="dataInfo"></p>
+    <p>
+      Word data: <a href="https://cc-cedict.org/wiki/" target="_blank" rel="noopener">CC-CEDICT</a>
+      (CC BY-SA 4.0). Character data: <a href="https://www.unicode.org/charts/unihan.html" target="_blank" rel="noopener">Unicode Unihan</a>
+      and <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> (LGPL).
+      HSK lists: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener">complete-hsk-vocabulary</a> (MIT).
+    </p>
+  </footer>
+
+  <script src="../shared/pinyin.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/render.js"></script>
+  <script src="../shared/popup-style.js"></script>
+  <script src="options.js"></script>
+  <!-- The content script also runs here so the sample sentence can be hovered. -->
+  <script src="../content/content.js"></script>
+</body>
+</html>
