@@ -118,6 +118,23 @@ for (const name of browsers) {
           .catch((e) => console.log(`  (screenshot failed: ${e.message.split('\n')[0]})`));
       }
     }
+
+    // A popup taller than the room above and below the word must not cover the mouse.
+    await page.keyboard.press('Escape');
+    await page.setViewport({ width: 1000, height: 260 });
+    await sleep(300);
+    const p = await charPoint(page, '#p2', 2);
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.move(p.x + 1, p.y);
+    await sleep(800);
+    const r = await page.evaluate(() => {
+      const b = document.querySelector('shang-hover').getBoundingClientRect();
+      return { top: b.top, bottom: b.bottom, left: b.left, right: b.right };
+    });
+    const covered = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tight = await popupVisible(page) && !covered;
+    if (!tight) failures++;
+    console.log(`${tight ? 'PASS' : 'FAIL'} ${name} popup does not cover the mouse (mouse ${Math.round(p.y)}, popup ${Math.round(r.top)}-${Math.round(r.bottom)})`);
   } finally {
     await browser.close();
   }

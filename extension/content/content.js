@@ -259,11 +259,25 @@
     const pr = popupEl.getBoundingClientRect();
     let left = anchor.left;
     if (left + pr.width > vw - margin) left = Math.max(margin, vw - margin - pr.width);
-    let top = anchor.bottom + 6;
-    if (top + pr.height > vh - margin) {
-      const above = anchor.top - 6 - pr.height;
-      top = above >= margin ? above : Math.max(margin, vh - margin - pr.height);
-    }
+    const roomBelow = vh - margin - (anchor.bottom + 6);
+    const roomAbove = anchor.top - 6 - margin;
+    const clampedTop = Math.max(margin, vh - margin - pr.height);
+    let top;
+    // Below or above the word; failing that beside it; failing that on the roomier side,
+    // scrolling. Only a tiny viewport ends up covering the word under the mouse.
+    if (pr.height <= roomBelow) top = anchor.bottom + 6;
+    else if (pr.height <= roomAbove) top = anchor.top - 6 - pr.height;
+    else if (anchor.right + 6 + pr.width <= vw - margin) {
+      left = anchor.right + 6;
+      top = clampedTop;
+    } else if (anchor.left - 6 - pr.width >= margin) {
+      left = anchor.left - 6 - pr.width;
+      top = clampedTop;
+    } else if (Math.max(roomBelow, roomAbove) >= 120) {
+      const below = roomBelow >= roomAbove;
+      popupEl.style.maxHeight = `${Math.floor(below ? roomBelow : roomAbove)}px`;
+      top = below ? anchor.bottom + 6 : margin;
+    } else top = clampedTop;
     host.style.left = `${Math.round(left)}px`;
     host.style.top = `${Math.round(top)}px`;
   }
