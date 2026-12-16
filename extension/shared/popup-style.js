@@ -6,8 +6,9 @@
   // tokens used by the stylesheet; any token it leaves out comes from LIGHT or DARK,
   // whichever matches its scheme. 'auto' (Match system) switches between LIGHT and DARK.
   // To add a theme, add an entry to THEMES. 'shadow-color' tints the popup shadow, whose
-  // size is the popupShadow setting: the theme's ink for light themes, its background
-  // taken nearly to black for dark ones, or a glow colour if that suits the theme.
+  // size is the popupShadow setting. Light themes use their ink, so the shadow shows on
+  // light pages; dark themes use their text or accent colour, so it shows as a glow on
+  // dark pages. On a page of the opposite brightness the popup stands out anyway.
   const LIGHT = {
     'bg': '#fffdf8', 'fg': '#1f1d1a', 'muted': '#6f6a62', 'line': '#e6e0d4', 'border': '#e6e0d4', 'scrollbar': '#948e84',
     'shadow-color': '#000000',
@@ -18,7 +19,7 @@
   };
   const DARK = {
     'bg': '#23211e', 'fg': '#ece7de', 'muted': '#a39d93', 'line': '#3b3833', 'border': '#3b3833', 'scrollbar': '#726d64',
-    'shadow-color': '#000000',
+    'shadow-color': '#ece7de',
     'accent': '#ff8a80', 'diff-line': '#5cc4c4', 'badge-bg': '#34312c', 'ai': '#b79cff', 'ai-bg': '#2a2632',
     'tone1': '#ff6b7a', 'tone2': '#ffb347', 'tone3': '#6ad37f', 'tone4': '#6fb1ff', 'tone5': '#a39d93',
     'hsk-low-bg': '#1f3d27', 'hsk-low-fg': '#9be3ab', 'hsk-mid-bg': '#1d3350', 'hsk-mid-fg': '#a9cdf7',
@@ -40,7 +41,7 @@
       id: 'slate', label: 'Slate (blue-grey)', scheme: 'dark',
       colors: {
         'bg': '#2b3442', 'fg': '#e3e8ef', 'muted': '#a3aebd', 'line': '#3e4a5b', 'border': '#5a6a80', 'scrollbar': '#74839a',
-        'shadow-color': '#0b1018',
+        'shadow-color': '#e3e8ef',
         'accent': '#ff9e7a', 'diff-line': '#6fd0c4', 'badge-bg': '#36414f', 'ai': '#b9a4ff', 'ai-bg': '#333a52',
         'tone1': '#ff7a85', 'tone2': '#ffc163', 'tone3': '#7ddc8f', 'tone4': '#7ab8ff', 'tone5': '#a3aebd',
       },
@@ -49,7 +50,7 @@
       id: 'forest', label: 'Forest (dark green)', scheme: 'dark',
       colors: {
         'bg': '#1e2b24', 'fg': '#e4ede6', 'muted': '#9db0a3', 'line': '#34473b', 'border': '#4f6b5a', 'scrollbar': '#668071',
-        'shadow-color': '#07120c',
+        'shadow-color': '#e4ede6',
         'accent': '#ffab76', 'diff-line': '#7fd6c8', 'badge-bg': '#2a3b31', 'ai': '#c3a8ff', 'ai-bg': '#2b3333',
         'tone1': '#ff7b84', 'tone2': '#ffc061', 'tone3': '#9be07a', 'tone4': '#7cbcff', 'tone5': '#9db0a3',
       },
@@ -58,7 +59,7 @@
       id: 'macaron', label: 'Midnight Macaron (pastel dark)', scheme: 'dark',
       colors: {
         'bg': '#1c1b26', 'fg': '#e8e4f2', 'muted': '#a49fb8', 'line': '#33313f', 'border': '#4a465c', 'scrollbar': '#6e6888',
-        'shadow-color': '#0c0a14',
+        'shadow-color': '#f5a8c8',
         'accent': '#f5a8c8', 'diff-line': '#9fe0d8', 'badge-bg': '#2a2836', 'ai': '#c9b6ff', 'ai-bg': '#262338',
         'tone1': '#ff9eae', 'tone2': '#ffd59e', 'tone3': '#b4e8a8', 'tone4': '#a8cdff', 'tone5': '#a49fb8',
         'hsk-low-bg': '#243329', 'hsk-low-fg': '#bfeac8', 'hsk-mid-bg': '#232c42', 'hsk-mid-fg': '#c2d8fb',
@@ -80,7 +81,7 @@
       id: 'contrast', label: 'High contrast', scheme: 'dark',
       colors: {
         'bg': '#000000', 'fg': '#ffffff', 'muted': '#c4c4c4', 'line': '#4a4a4a', 'border': '#ffd400', 'scrollbar': '#ffd400',
-        'shadow-color': '#000000',
+        'shadow-color': '#ffd400',
         'accent': '#ffd400', 'diff-line': '#00e5ff', 'badge-bg': '#1f1f1f', 'ai': '#d0a8ff', 'ai-bg': '#1a1226',
         'tone1': '#ff5c6c', 'tone2': '#ffb000', 'tone3': '#4cff7a', 'tone4': '#4db2ff', 'tone5': '#bdbdbd',
       },
