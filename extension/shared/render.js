@@ -45,6 +45,29 @@
     return h('button', { type: 'button', class: cls, 'data-speak': simp, title: `Play pronunciation (${simp})`, 'aria-label': `Play pronunciation of ${simp}` }, svg);
   }
 
+  function sparkle() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'sparkle');
+    for (const d of ['M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z', 'M18.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z']) {
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    return svg;
+  }
+
+  // Prompt links at the bottom of the popup; ZhAi handles the clicks.
+  function aiBar(s) {
+    if (!s.aiAvailable || !s.aiPrompts?.length) return null;
+    return h('footer', { class: 'ai-bar' },
+      s.aiPrompts.map((p) => h('button', {
+        type: 'button', class: 'ai-prompt', 'data-ai-prompt': p.id, 'data-ai-label': p.label, title: `Ask AI: ${p.label}`,
+      }, sparkle(), h('span', { text: p.label }))));
+  }
+
   // ---------------------------------------------------------------------------
   // Pieces
 
@@ -261,6 +284,8 @@
         h('div', { class: 'section-title', text: 'Also contains' }),
         groups.flatMap((g) => g.entries.slice(0, 2).map((e) => entryEl(e, s, { compact: true })))));
     }
+    const bar = aiBar(s);
+    if (bar) root.append(bar);
     return root;
   }
 
@@ -274,5 +299,5 @@
     return root;
   }
 
-  globalThis.ZhRender = { render, renderList, splitDefs, h };
+  globalThis.ZhRender = { render, renderList, splitDefs, h, sparkle };
 })();

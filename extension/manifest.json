@@ -38,6 +38,8 @@
         "shared/render.js",
         "shared/popup-style.js",
         "shared/tts-client.js",
+        "shared/markdown.js",
+        "shared/ai-client.js",
         "content/content.js"
       ],
       "css": ["content/page.css"],

@@ -1,5 +1,6 @@
 // In-page hover detection and popup. Depends on shared/pinyin.js, shared/settings.js,
-// shared/render.js and shared/popup-style.js (loaded before this file via the manifest).
+// shared/render.js, shared/popup-style.js, shared/tts-client.js, shared/markdown.js and
+// shared/ai-client.js (loaded before this file via the manifest).
 (() => {
   if (globalThis.__zhHoverLoaded) return;
   globalThis.__zhHoverLoaded = true;
@@ -16,7 +17,7 @@
   let host = null;
   let shadow = null;
   let popupEl = null;
-  let current = null; // { node, offset, result, range }
+  let current = null; // { node, offset, result, range, pinned }
   let localOverrides = {}; // per-page toggles from keyboard shortcuts (not persisted)
   let hoverTimer = 0;
   let hideTimer = 0;
@@ -54,7 +55,16 @@
   ZhSettings.loadTtsAvailable().then(applyTtsAvailable, () => {});
   ZhSettings.onTtsAvailableChange(applyTtsAvailable);
 
-  const effective = () => ({ ...settings, ...localOverrides, ttsAvailable });
+  // Whether an AI provider is configured (prompt links are hidden otherwise).
+  let aiAvailable = false;
+  const applyAiAvailable = (available) => {
+    aiAvailable = available;
+    if (current) renderCurrent();
+  };
+  ZhSettings.loadAiAvailable().then(applyAiAvailable, () => {});
+  ZhSettings.onAiAvailableChange(applyAiAvailable);
+
+  const effective = () => ({ ...settings, ...localOverrides, ttsAvailable, aiAvailable });
 
   // ---------------------------------------------------------------------------
   // Hit testing
@@ -132,6 +142,31 @@
     return { text, parts };
   }
 
+  // The sentence around (node, offset) within the same block, for AI prompts: scans back
+  // and forward to sentence-ending punctuation, up to ~150 characters each way.
+  const SENTENCE_END = /[。！？；!?]/;
+  const SENTENCE_SPAN = 150;
+
+  function collectSentence(node, offset) {
+    const root = node.parentElement?.closest(BLOCK) ?? document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let before = node.data.slice(0, offset);
+    walker.currentNode = node;
+    for (let n; !SENTENCE_END.test(before) && before.length < SENTENCE_SPAN && (n = walker.previousNode());) {
+      if (!inRuby(n)) before = n.data + before;
+    }
+    let after = node.data.slice(offset);
+    walker.currentNode = node;
+    for (let n; !SENTENCE_END.test(after) && after.length < SENTENCE_SPAN && (n = walker.nextNode());) {
+      if (!inRuby(n)) after += n.data;
+    }
+    const lastEnd = Math.max(...[...before.matchAll(/[。！？；!?]/g)].map((m) => m.index), -1);
+    before = before.slice(lastEnd + 1).slice(-SENTENCE_SPAN);
+    const firstEnd = after.search(SENTENCE_END);
+    after = (firstEnd >= 0 ? after.slice(0, firstEnd + 1) : after).slice(0, SENTENCE_SPAN);
+    return (before + after).replace(/\s+/g, ' ').trim();
+  }
+
   // Range covering the first `length` UTF-16 units of the collected parts.
   function matchRange(parts, length) {
     const range = document.createRange();
@@ -175,20 +210,46 @@
     document.documentElement.append(host);
   }
 
+  // AI answers. Asking pins the popup so the answer stays while the pointer moves away;
+  // Esc, the panel's × or a click outside closes it.
+  const ai = ZhAi.create({
+    getVars: () => current && ZhAi.varsFor(current.result, collectSentence(current.node, current.offset)),
+    onActivate: () => {
+      if (!current) return;
+      current.pinned = true;
+      cancelHide();
+      popupEl?.classList.add('pinned');
+    },
+    onClose: () => hide(),
+    onUpdate: () => keepInView(),
+  });
+
   function renderCurrent() {
     ensureHost();
     const el = ZhRender.render(current.result, effective());
     if (popupEl) popupEl.replaceWith(el);
     else shadow.append(el);
     popupEl = el;
+    el.classList.toggle('pinned', Boolean(current.pinned));
     ZhTts.attach(el);
+    ai.attach(el);
     host.style.display = 'block';
     try {
       if (host.showPopover && !host.matches(':popover-open')) host.showPopover();
     } catch {
       // Popover API unavailable or element not connected; z-index fallback applies.
     }
-    position(current.range.getBoundingClientRect());
+    // A pinned popup stays where it is (the word may have scrolled away).
+    if (current.pinned) keepInView();
+    else position(current.range.getBoundingClientRect());
+  }
+
+  // Moves the popup up when it has grown past the bottom of the viewport.
+  function keepInView() {
+    if (!popupEl) return;
+    const vh = document.documentElement.clientHeight || innerHeight;
+    const r = popupEl.getBoundingClientRect();
+    if (r.bottom > vh - 8) host.style.top = `${Math.round(Math.max(8, vh - 8 - r.height))}px`;
   }
 
   function position(anchor) {
@@ -215,6 +276,7 @@
   function hide() {
     cancelHide();
     requestSeq++;
+    ai.reset();
     current = null;
     overPopup = false;
     globalThis.CSS?.highlights?.delete(HIGHLIGHT);
@@ -229,7 +291,7 @@
   }
 
   function scheduleHide() {
-    if (!current || hideTimer) return;
+    if (!current || current.pinned || hideTimer) return;
     hideTimer = setTimeout(() => {
       hideTimer = 0;
       if (!overPopup) hide();
@@ -257,6 +319,7 @@
   }
 
   async function lookupAt(x, y) {
+    if (current?.pinned) return;
     const hit = caretAt(x, y);
     if (!hit || !HAN.test(hit.node.data[hit.offset]) || inRuby(hit.node)) {
       scheduleHide();
@@ -270,13 +333,14 @@
     if (!text) return;
     const seq = ++requestSeq;
     const result = await send({ type: 'lookup', text });
-    if (seq !== requestSeq) return; // a newer lookup superseded this one
+    if (seq !== requestSeq || current?.pinned) return; // superseded, or the popup got pinned
     if (!result?.matchLen) {
       scheduleHide();
       return;
     }
     cancelHide();
-    current = { node: hit.node, offset: hit.offset, result, range: matchRange(parts, result.matchLen) };
+    ai.reset();
+    current ={ node: hit.node, offset: hit.offset, result, range: matchRange(parts, result.matchLen) };
     highlight(current.range);
     renderCurrent();
   }
@@ -294,7 +358,7 @@
   function onMouseMove(e) {
     mouse.x = e.clientX;
     mouse.y = e.clientY;
-    if (!isActive()) return;
+    if (!isActive() || current?.pinned) return;
     if (e.target === host || e.buttons) return; // inside popup, or selecting/dragging
     clearTimeout(hoverTimer);
     if (!triggerHeld(e)) {
@@ -347,6 +411,13 @@
         if (entry) ZhTts.speak(popupEl, entry.simp, popupEl.querySelector('[data-speak]'));
         break;
       }
+      case 'a':
+      case 'A': {
+        const prompt = aiAvailable && settings.aiPrompts[0];
+        if (!prompt) return;
+        if (!ai.active) ai.run(prompt.id, prompt.label);
+        break;
+      }
       default:
         return;
     }
@@ -354,7 +425,17 @@
   }
 
   function onScroll(e) {
-    if (current && e.target !== host) hide();
+    if (current && !current.pinned && e.target !== host) hide();
+  }
+
+  function onBlur() {
+    if (!current?.pinned) hide(); // e.g. a link in the answer opened a tab
+  }
+
+  // A pinned popup closes on a click anywhere else (closed shadow root: clicks inside
+  // are retargeted to the host).
+  function onPointerDown(e) {
+    if (current?.pinned && e.target !== host) hide();
   }
 
   function onMouseOut(e) {
@@ -367,7 +448,8 @@
     document.removeEventListener('keydown', onKeyDown, true);
     document.removeEventListener('mouseout', onMouseOut, true);
     window.removeEventListener('scroll', onScroll, true);
-    window.removeEventListener('blur', hide);
+    window.removeEventListener('blur', onBlur);
+    document.removeEventListener('pointerdown', onPointerDown, true);
     host?.remove();
   }
 
@@ -375,5 +457,6 @@
   document.addEventListener('keydown', onKeyDown, true);
   document.addEventListener('mouseout', onMouseOut, { capture: true, passive: true });
   window.addEventListener('scroll', onScroll, { capture: true, passive: true });
-  window.addEventListener('blur', hide);
+  window.addEventListener('blur', onBlur);
+  document.addEventListener('pointerdown', onPointerDown, true);
 })();
