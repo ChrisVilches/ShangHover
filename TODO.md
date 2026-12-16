@@ -22,7 +22,7 @@ Things from the first iteration that were blocked, skipped or only partly verifi
 
 ### Not tested in a real browser
 The e2e smoke test (`tests/e2e/smoke.mjs`) only covers hovering, the popup appearing and
-closing on `Esc`, and English text not triggering it. These have only been tested by hand
+closing on `Esc`, English text not triggering it, and popup placement. These have only been tested by hand
 or by reading the code:
 - [ ] Popup keys `C` (copy), `D` (toggle breakdown), `T` (swap script order).
 - [ ] Global commands `Alt+Shift+Z` (toggle, badge shows "off") and `Alt+Shift+X`.
@@ -47,6 +47,16 @@ or by reading the code:
       target in this environment. The extension logged no errors, so this looks like a
       Chrome/puppeteer issue, but it hasn't been confirmed. The smoke test reports
       screenshot failures without failing the run.
+- [ ] `tests/e2e/tts.mjs` (live Soniox) fails "key removed" and "no speak buttons after
+      removal": the status line still shows the earlier "Played…" message. Other checks
+      (replay from cache, error for a failing request) fail intermittently too. Seen
+      before and after the settings-errors-in-alerts change, so it isn't caused by it.
+      Probably a race between the play status and the remove click; not investigated.
+- [ ] The **Popup position** checks in `smoke.mjs` (`far`, `spaced`) run only in Chrome:
+      they write settings through the service worker, which the Firefox setup can't reach.
+      Their window heights are tuned to `fixture.html` and the popup's 70vh cap, so
+      changing either can make them test a different branch. The scrolling fallback
+      (popup capped to the roomier side) has no test.
 
 ### Known limitations that may be solvable
 - [ ] Text inside `<input>`/`<textarea>` isn't looked up (see §5).
@@ -57,6 +67,15 @@ or by reading the code:
 - [ ] Ideographic description characters (⿰⿱…) are hidden because many fonts render them
       as boxes, so the component *layout* (left/right, top/bottom) is lost. Consider
       describing the layout in words ("left: 氵, right: 又").
+- [ ] Popup placement edge cases (`position()` / `keepInView()` in `content/content.js`,
+      listed in docs/features.md "Known limitations"):
+      - A pinned popup growing with an AI answer is moved up by `keepInView()` and can
+        cover the word. Could shrink it with `max-height` (scrolling) instead, or move it
+        to the side with more room.
+      - The beside-the-word fallback is bottom-aligned (`clampedTop`). Aligning it to the
+        word's line, clamped to the window, would cover fewer nearby lines.
+      - The last fallback (tiny window) covers the word. Could cap the height to the
+        roomier side even under 120 px.
 - [ ] Speak buttons send only the characters, so entries with the same characters but
       different readings (行 *xíng* / *háng*, 了 *le* / *liǎo*) play the same audio and
       share one cached clip (see §3).

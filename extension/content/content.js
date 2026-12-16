@@ -245,6 +245,7 @@
   }
 
   // Moves the popup up when it has grown past the bottom of the viewport.
+  // TODO: this can cover the word (and ignores popupPosition); see TODO.md.
   function keepInView() {
     if (!popupEl) return;
     const vh = document.documentElement.clientHeight || innerHeight;
@@ -294,6 +295,7 @@
     else if (Math.max(slackBelow, slackAbove) >= gap) {
       top = slackBelow >= slackAbove ? vh - margin - pr.height : margin;
     } else if (beside != null) {
+      // TODO: bottom-aligned, so it can cover lines near the word on that side.
       left = beside;
       top = clampedTop;
     } else if (Math.max(roomBelow, roomAbove) >= 120) {

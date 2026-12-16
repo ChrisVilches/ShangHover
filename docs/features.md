@@ -194,3 +194,19 @@ sentence can be hovered.
 - The word highlight needs the CSS Custom Highlight API (Chrome 105+, Firefox 140+). On
   older browsers the popup still works without the highlight.
 - Words split across block elements (separate paragraphs or table cells) are not joined.
+- Popup placement keeps the hovered word uncovered, with these exceptions:
+  - In a very small window (no room above, below or beside the word, and under 120 px
+    above and below) the popup is pinned to the bottom of the window and can cover it.
+  - When the popup goes beside the word (no room above or below), it is aligned to the
+    bottom of the window and can cover the lines just above or below the word on that
+    side.
+  - A pinned popup that grows (an AI answer streaming in) moves up to stay in the
+    window and can then cover the word, in every **Popup position** mode.
+  - **Opposite side of the window** falls back to **Next to the word** when the window is
+    too narrow to keep the popup clear of the word. It still covers text in the other
+    half of the window.
+  - **Near the word, leaving nearby lines visible** shrinks the gap to 6 px near a window
+    edge, so the nearby lines can then be covered.
+- Settings errors (an invalid key, models that can't be loaded) are shown in a native
+  alert, which blocks the settings page until dismissed. Errors in the hover popup stay
+  inline.
