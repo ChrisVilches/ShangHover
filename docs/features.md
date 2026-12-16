@@ -58,6 +58,57 @@ breakdown, and on toolbar search results, and `S` reads the matched word aloud.
   web pages and content scripts, validated with Soniox before it is saved, and never
   displayed again (only `••••` plus its last 4 characters).
 
+## AI prompts (OpenAI-compatible)
+
+Optional. It's off until a provider is set up in **Settings → AI prompts**. After that, a
+row of small ✨ prompt links appears at the bottom of every popup. Clicking one asks an
+LLM about the hovered word and streams the answer into the popup as formatted Markdown.
+
+- **Providers**: OpenAI (default, `https://api.openai.com/v1`), DeepSeek
+  (`https://api.deepseek.com/v1`, models `deepseek-chat` / `deepseek-reasoner`), or
+  **Custom**, which is any server exposing `POST {base URL}/chat/completions` (OpenRouter, Groq,
+  Ollama `http://localhost:11434/v1`, LM Studio, vLLM, …). Each provider keeps its own
+  key, so switching back and forth doesn't lose keys. Custom servers work without a key.
+  The model field suggests models, and **Check & load models** lists the ones the key can use
+  (`GET {base}/models`). An empty model field means the provider's default.
+- **Default prompts** that work as soon as a key is saved: *Explain* (meaning in this
+  sentence, nuance, register, translation), *Examples* (3 sentences with pinyin and
+  translation), *Usage* (collocations, grammar patterns, common mistakes), *Similar
+  words* (near-synonyms and how they differ), and *Memory aid* (components and a mnemonic).
+- **Prompt editor**: rename, rewrite, reorder, delete or add prompts, and **Restore
+  default prompts** at any time. Placeholders: `{word}`, `{pinyin}`, `{definitions}`
+  (the CC-CEDICT senses, as grounding), `{sentence}` (the sentence around the hovered
+  word, found by scanning to `。！？；!?` within the block) and `{language}`. Prompts that
+  haven't been edited follow future improvements to the defaults (settings store only the
+  differences from the defaults). The prompts can be tried in the settings preview.
+- A fixed system prompt asks for concise Markdown in the chosen **answer language**
+  (default English), with pinyin after Chinese. Temperature (default 0.3) and max answer
+  length (default 800 tokens) are configurable. A cut-off answer says so.
+- **Pinning**: asking pins the popup, so it stays open while the pointer moves, other
+  words are hovered or the page scrolls. `Esc`, the panel's `×` or a click outside closes it.
+  `A` asks the first prompt.
+- **Markdown**: headings, paragraphs, **bold**, *italic*, ~~strike~~, `code`, quotes,
+  bullet/numbered lists (nested), code blocks, rules, tables and http(s) links. It is
+  rendered with a small built-in parser that only creates DOM nodes (no HTML is
+  inserted), and unfinished markup is shown as-is while the answer streams in.
+- **Caching**: each answer is stored on the device (IndexedDB), keyed by a SHA-256 hash of
+  the full request (base URL, model, temperature, max tokens, final prompt), so the
+  prompt and page sentence themselves aren't stored. Asking again is instant and free, and
+  shows "cached · regenerate". Up to 5 MB, least recently used first. Settings shows the
+  size and has a *Clear* button.
+- **Compatibility**: requests carry only portable fields. When a model rejects
+  `max_tokens` (newer OpenAI models want `max_completion_tokens`) or a non-default
+  `temperature`, the request is retried with the field adjusted. Servers that ignore
+  `stream` are handled. Reasoning output (`reasoning_content`) is not shown; "Thinking…" is
+  shown instead.
+- **Errors** appear in the answer panel: rejected key (401/403), no credit (402),
+  unknown model or endpoint (404), rate limit (429, retried once), server errors,
+  network/CORS failures (with a hint about `OLLAMA_ORIGINS` for local servers),
+  timeouts and empty answers.
+- **Privacy**: the word, its dictionary senses and the surrounding sentence are sent to
+  the configured provider only when a prompt is clicked. Keys are stored like the
+  Soniox key (see [architecture.md](architecture.md#api-key-storage)).
+
 ### Popup keyboard shortcuts
 
 Active while a popup is visible and focus is not in a text field:
@@ -69,6 +120,7 @@ Active while a popup is visible and focus is not in a text field:
 | `D` | Toggle the character breakdown (this page only) |
 | `T` | Swap simplified/traditional order (this page only) |
 | `S` | Read the matched word aloud (when text-to-speech is set up) |
+| `A` | Ask AI with the first prompt (when AI prompts are set up) |
 
 Global commands (rebindable in the browser's extension shortcut settings):
 

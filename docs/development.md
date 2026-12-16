@@ -22,9 +22,12 @@
 |---|---|
 | `tests/pinyin.test.mjs` | tone mark placement, ü handling, zhuyin conversion, search normalisation |
 | `tests/dictionary.test.mjs` | binary search edge cases, a sample of every ~1000th key, longest match, traditional input, HSK data, character breakdown, search |
-| `tests/settings.test.mjs` | site pattern syntax (domains, wildcards, globs, regexes, comments) |
+| `tests/settings.test.mjs` | site pattern syntax (domains, wildcards, globs, regexes, comments), prompt templates, default prompts, AI endpoint resolution |
+| `tests/markdown.test.mjs` | Markdown parser: emphasis, code spans, unclosed markers while streaming, link safety, headings, nested quotes and lists, fences, tables |
+| `tests/ai.test.mjs` | chat request body, SSE parsing across chunk boundaries, reasoning ignored, truncation, JSON fallback, retries for `max_tokens`/`temperature`/429, error mapping, abort, model listing |
 | `tests/tts.test.mjs` | Soniox request body, `[calm]` tag + trailing 。, speed clamping, error mapping (401/400/402/429/5xx, network, timeout, empty audio), voice listing |
 | `tests/e2e/smoke.mjs` | real Chrome + Firefox: hover over simplified, traditional and ruby text, check the popup appears, and that it closes on `Esc` and doesn't open on English |
+| `tests/e2e/ai.mjs` | real Chrome + a **fake OpenAI-compatible server** on localhost (`npm run test:e2e:ai`, nothing billed): links hidden without a provider, key check and masked storage, streamed Markdown in the preview, cache and regenerate, in-page popup pinning, `{sentence}`, `A` key, Esc / click outside, prompt editor and restore defaults, 404 error. The host permission prompt is stubbed (headless Chrome can't answer it). |
 | `tests/e2e/tts.mjs` | real Chrome + the **real Soniox API** (needs `SONIOX_API_KEY`, makes a few tiny billed requests, run with `npm run test:e2e:tts`): no key means no buttons, invalid key rejected, key absent from `chrome.storage`/DOM and encrypted in IndexedDB, playback, replay from cache, 400 error shown, `S` key on a real page, key removal |
 
 The e2e test loads the **packaged** builds in `dist/`. Branded Google Chrome only allows
@@ -105,3 +108,25 @@ errors, and the smoke test reports screenshot failures without failing the run.
    fixed: the install handler could skip opening Settings if another step failed.
    Firefox can't be driven for this test (see TODO.md). The Firefox hover smoke test
    still passes with the new background modules.
+
+## Build log (third iteration: AI prompts)
+
+1. Spec from TODO.md §1, simplified at the user's request: user-defined prompts shown as
+   small links at the bottom of the popup instead of one fixed explanation. Decisions
+   made with the user: asking pins the popup, answers are cached, and providers are a
+   preset (OpenAI / DeepSeek / custom) with one key per provider.
+2. Markdown renderer first (`shared/markdown.js`), split into a pure parser (unit-tested
+   in Node) and a DOM builder that never touches `innerHTML`.
+3. Settings: provider presets, five default prompts aimed at average learners, template
+   placeholders, and an `aiAvailable` flag mirroring `ttsAvailable`.
+4. Background: chat client with SSE streaming and adaptive retries (newer OpenAI models
+   reject `max_tokens` and custom temperatures), an IndexedDB answer cache keyed by a
+   SHA-256 of the whole request (so prompts and page sentences aren't stored), a
+   streaming port per request, and per-provider key messages. `cacheKey()` moved to
+   `background/hash.js` and is shared with the audio cache.
+5. Popup: prompt bar, answer panel, pinning, sentence collection, `A` key. Settings: the
+   provider/key/model section and a prompt editor. The preview's links work too.
+6. Verified with `tests/e2e/ai.mjs` against a fake server (36 checks). Found and fixed:
+   `[hidden]` overridden by `.row { display: flex }` on the settings page. Learned that
+   `chrome.permissions.request` never settles in headless Chrome, so the test stubs it.
+   Not yet verified against the real OpenAI/DeepSeek APIs or in Firefox (see TODO.md).

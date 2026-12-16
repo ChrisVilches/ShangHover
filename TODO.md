@@ -67,73 +67,52 @@ or by reading the code:
 
 These are needed by several features below.
 
-- [ ] **Popup action bar.** Speak buttons (🔊 / `S`) already exist per entry. Add ☆
-      favourite and ✨ ask AI (`F`, `A`). Clicks are handled by delegation
-      as in `shared/tts-client.js`.
-- [ ] **Hover context.** Have `collectText()` also return the surrounding sentence (scan
-      backwards/forwards to `。！？；\n` within the block). The AI and favourites
-      features use it.
+- [ ] **Popup action bar.** Speak buttons (🔊 / `S`) and the ✨ AI prompt bar (`A`) exist.
+      Still to add: ☆ favourite (`F`). Clicks are handled by delegation as in
+      `shared/tts-client.js` / `shared/ai-client.js`.
+- [x] **Hover context**: `collectSentence()` in `content/content.js` (scans to
+      `。！？；!?` within the block, ~150 chars each way). Reuse it for favourites.
 - [x] **Secrets storage**: `background/secrets.js` (encrypted, extension-origin
-      IndexedDB, masked hints only). Reuse it for the AI provider key with a new secret name.
-- [x] **IndexedDB helper**: `background/idb.js`. Add `aiCache` and `favorites` stores by
-      bumping `DB_VERSION` and extending `onupgradeneeded`.
-- [ ] **Optional host permissions.** Add `optional_host_permissions: ["https://*/*"]` and
-      request the specific API origin with `chrome.permissions.request()` when the user saves
-      a provider (call it straight from the click handler, before any `await`).
-- [ ] Settings page sections: *AI*, *Speech*, *Favourites*.
+      IndexedDB, masked hints only). AI keys use `aiKey:<provider>`.
+- [x] **IndexedDB helper**: `background/idb.js` (version 2 added `aiCache`). Add a
+      `favorites` store by bumping `DB_VERSION` and extending `onupgradeneeded`.
+- [x] **Optional host permissions**: requested for the provider's origin from the
+      settings page when a key is saved or models are checked.
+- [x] Settings page sections: *AI prompts*, *Text-to-speech*. Still to add: *Favourites*.
 - [ ] Add `CHROMEWEBSTORE.md` (listing copy, permission justifications, privacy
       disclosures) before the first store submission, since the AI/TTS features send user
       text to third parties.
 
-## 1. AI explanations (OpenAI-compatible APIs)
+## 1. AI prompts (OpenAI-compatible APIs): ✅ implemented
 
-Dictionaries miss context-dependent meanings, slang, names and grammar. Let the user ask an
-LLM about the hovered word in context.
+Done as user-editable prompts, which replace the single fixed explanation planned here.
+Small ✨ links at the bottom of the popup, five default prompts, OpenAI / DeepSeek / custom
+providers with one key each, SSE streaming over a port, a safe Markdown renderer,
+pinning, an IndexedDB answer cache keyed by a request hash, and error mapping. See
+[docs/features.md](docs/features.md#ai-prompts-openai-compatible) and
+[docs/architecture.md](docs/architecture.md#ai-prompt-flow).
 
-### Provider configuration
-| Setting | Notes |
-|---|---|
-| Provider preset | `OpenAI`, `DeepSeek`, `Custom (OpenAI-compatible)` |
-| Base URL | Prefilled: `https://api.openai.com/v1`, `https://api.deepseek.com/v1` (DeepSeek also accepts `https://api.deepseek.com`). Custom: any server exposing `POST {base}/chat/completions` (OpenRouter, Ollama `http://localhost:11434/v1`, LM Studio, vLLM, Groq, …). |
-| API key | Optional for local servers. Sent as `Authorization: Bearer <key>`. |
-| Model | Free text with suggestions per preset: DeepSeek `deepseek-chat`, `deepseek-reasoner`. OpenAI: list from `GET {base}/models` when available. |
-| Explanation language | Default English; any language name. |
-| Temperature / max tokens | Defaults 0.3 / 600. |
-| Auto mode | Off (button only) / on for every popup (costly, so off by default). |
-
-### Request
-- Sent from the **background** (avoids page CSP, keeps the key out of pages), using
-  `fetch` with `stream: true` and an SSE parser. Fall back to non-streaming if the server
-  rejects `stream`.
-- Only portable fields: `model`, `messages`, `temperature`, `max_tokens`, `stream`. Don't
-  send `response_format`, since not every compatible server supports it. Ask for Markdown
-  with fixed headings and parse leniently.
-- `deepseek-reasoner` returns `reasoning_content`. Ignore it (or show it collapsed) and
-  render only `content`.
-- Prompt (versioned constant `PROMPT_VERSION`): word, pinyin, CC-CEDICT senses as
-  grounding, the surrounding sentence, and instructions to give: the meaning *in this
-  context*, nuance/register, 2 example sentences with pinyin and translation, and
-  common collocations.
-- Streamed back to the content script over a `chrome.runtime.connect` port, and rendered
-  progressively in an "AI" section of the popup (Markdown → DOM with a tiny safe subset:
-  headings, lists, bold, code. No raw HTML).
-
-### Caching (to limit token spend)
-- Key: `SHA-256(baseURL | model | PROMPT_VERSION | language | mode | text | contextHash)`.
-  `contextHash` is empty when the "use context" setting is off, so word-only explanations
-  are shared across pages. With it on, the sentence is part of the key.
-- Store `{ key, text, model, createdAt, lastUsedAt, promptTokens, completionTokens }` in
-  IndexedDB `aiCache`.
-- LRU eviction above a configurable size (default 20 MB). Optional TTL (default never).
-- Settings show cache entry count, size, total tokens spent and saved (summed from
-  `usage`), with "Clear cache" and "Export cache".
-- A cached answer is shown instantly with a "cached · regenerate" link.
-- Coalesce in-flight requests: identical keys share one request.
-
-### Errors
-401 → "check API key". 404 model → "model not found". 429 → retry once with backoff, then
-show the message. Network/CORS → explain that the base URL must allow extension origins
-(local servers may need e.g. `OLLAMA_ORIGINS=*`).
+Remaining:
+- [ ] **Verify against the real APIs by hand**: an OpenAI key (default model
+      `gpt-4.1-mini`, check it's still offered and update `AI_PROVIDERS` suggestions if
+      not) and a DeepSeek key with `deepseek-chat` and `deepseek-reasoner` ("Thinking…"
+      then the answer). Also check the host permission prompt on *Save key* (headless
+      Chrome can't show it, so `tests/e2e/ai.mjs` stubs it) and a local Ollama server.
+- [ ] **Verify in Firefox by hand**: streaming over the port from the event page,
+      `optional_host_permissions` prompt, pinning. Firefox can't drive extension pages
+      for the e2e test (see §3).
+- [ ] Optional: "Auto mode" (run the first prompt for every popup). Off by default
+      because it spends tokens on every hover.
+- [ ] Optional: per-prompt model override (cheap model for examples, reasoning model
+      for grammar).
+- [ ] Optional: show token usage (`usage` is parsed but unused) and totals in settings;
+      cache export.
+- [ ] Optional: coalesce identical in-flight requests across tabs (clicking the same
+      prompt twice in one popup is already ignored).
+- [ ] Optional: a follow-up question box under the answer (multi-turn).
+- [ ] Edited prompts live in the synced settings object (8 KB per item in
+      `storage.sync`). If users hit the limit, move `aiPrompts` to its own sync key or
+      to `storage.local`.
 
 ## 2. AI for selected sentences
 

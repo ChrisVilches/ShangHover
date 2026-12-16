@@ -13,6 +13,7 @@ dictionary entries in a popup. It ships with its dictionaries and works fully of
   (minimal/normal/full) plus individual toggles, appearance, live preview
 - Toolbar popup: on/off switch, disable on current site, search by Chinese, pinyin or English
 - Optional text-to-speech with your own [Soniox](https://soniox.com) key: speaker buttons and `S`, a calm teacher-like voice by default, clips cached locally so repeats aren't billed, key stored encrypted
+- Optional AI prompts with your own OpenAI, DeepSeek or any OpenAI-compatible key (Ollama, OpenRouter, …): small ✨ links at the bottom of the popup ask about the word in its sentence (explain, examples, usage, similar words, memory aid, or your own prompts), with streamed Markdown answers that are cached locally
 
 ## Install
 
@@ -31,12 +32,13 @@ under the extension's *Permissions* tab.
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests (pinyin, dictionary lookups, settings/patterns) |
+| `npm test` | Unit tests (pinyin, dictionary lookups, settings/patterns, Markdown, AI client, TTS client) |
 | `npm run build:data` | Re-download sources and rebuild `extension/data/` (`-- --refresh` forces a download) |
 | `npm run build:icons` | Regenerate `extension/icons/` |
 | `npm run package` | Build `dist/shanghover-<version>-{chrome,firefox}.zip` |
 | `npm run test:e2e` | Load the packaged extension in real Chrome/Firefox and hover test text (needs `npm install` and `npm run package` first) |
 | `npm run test:e2e:tts` | Text-to-speech test in Chrome against the real Soniox API (needs `SONIOX_API_KEY`; makes a few tiny billed requests) |
+| `npm run test:e2e:ai` | AI prompts test in Chrome against a fake OpenAI-compatible server (nothing billed) |
 
 ## Documentation
 
@@ -44,7 +46,7 @@ under the extension's *Permissions* tab.
 - [docs/architecture.md](docs/architecture.md): components, message flow, design decisions
 - [docs/data-format.md](docs/data-format.md): bundled data files and the lookup algorithm
 - [docs/development.md](docs/development.md): dev workflow, testing, and a log of how this was built
-- [TODO.md](TODO.md): specification for planned features (AI explanations, TTS, favourites, …)
+- [TODO.md](TODO.md): specification for planned features (sentence explanations, favourites, …)
 
 ## Data licenses
 
