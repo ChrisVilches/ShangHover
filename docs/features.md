@@ -38,6 +38,11 @@ breakdown, and on toolbar search results, and `S` reads the matched word aloud.
 - A full stop `。` is appended when the text doesn't end in punctuation. Without it,
   Soniox tends to run a lone character on into invented syllables.
 - The simplified form is always sent, since Soniox reads simplified Chinese.
+- **Known limitation, polyphones**: only the characters are sent, not the entry's pinyin,
+  so Soniox chooses the reading. Entries with the same characters but different readings
+  (行 *xíng* / *háng*, 了 *le* / *liǎo*, 长 *cháng* / *zhǎng*) play the same audio, which
+  may not match the pinyin shown, and share one cached clip. The per-character buttons
+  in the breakdown behave the same way.
 - **Caching**: each clip is stored on the device (IndexedDB, keyed by model + voice +
   speed + exact input text), so replaying a word never calls Soniox again. Simultaneous
   requests for the same clip share one call. The cache keeps the most recently played

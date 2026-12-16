@@ -57,6 +57,9 @@ or by reading the code:
 - [ ] Ideographic description characters (⿰⿱…) are hidden because many fonts render them
       as boxes, so the component *layout* (left/right, top/bottom) is lost. Consider
       describing the layout in words ("left: 氵, right: 又").
+- [ ] Speak buttons send only the characters, so entries with the same characters but
+      different readings (行 *xíng* / *háng*, 了 *le* / *liǎo*) play the same audio and
+      share one cached clip (see §3).
 
 ---
 
@@ -146,6 +149,13 @@ Sentences and phrases aren't in dictionaries (except idioms/chengyu), but LLMs e
   2. Word-by-word segmentation with pinyin and short glosses: segment locally with the
      greedy dictionary lookup first, so this part is instant and free, then let the LLM
      correct the segmentation and add grammar notes
+     - Unlike the hover popup, which lists every CC-CEDICT reading, this pinyin is chosen
+       from context, so it has the polyphone problems the zh web app already solved
+       (还 huán/hái, 得 de/dé/děi, 地 de/dì). Port `readWords` from
+       `~/dev/zh/server/src/readings.ts`, its `READING_OVERRIDES` (`readingOverrides.ts`)
+       and its test sentences (`readings.cases.ts`) instead of starting over. They depend
+       on pinyin-pro, so check the bundle size, or have the LLM correct the readings
+       along with the segmentation.
   3. Grammar points / sentence patterns, idioms, cultural notes
 - Same provider, caching (`mode = "sentence"`) and streaming as §1. Limit selection
   length (default 500 chars) with a warning above it.
@@ -174,6 +184,16 @@ Remaining:
 - [ ] Optional: keep the provider behind an interface so others can be added (OpenAI
       `/audio/speech`, Azure, …).
 - [ ] Optional: cache export/import, or a "pre-generate audio for favourites" action.
+- [ ] **Polyphone readings.** The speak buttons send `entry.simp` only
+      (`shared/render.js`, `content/content.js`), so Soniox decides how 行, 了, 长, 还, 得 …
+      are read. The cache key (model + voice + speed + text, `background/background.js`)
+      also gives every reading of a word the same clip.
+      1. Check whether Soniox accepts a pronunciation hint (pinyin, phonemes or an inline
+         tag). If it does, send the entry's pinyin with the text and add the pinyin to the
+         cache key.
+      2. If it doesn't, this can't be fixed reliably. Show the button only once per set
+         of entries with the same characters (or mark it "reading chosen by the voice"),
+         and also add the limitation to "Known limitations" in docs/features.md.
 
 ## 4. Favourites
 
