@@ -166,6 +166,51 @@ form.addEventListener('change', (e) => {
   }
 });
 
+// Chrome filters a datalist by the field's text, so a filled field only suggests its own
+// value. Empty the field while it has focus so every suggestion shows; the old value
+// stays visible as the placeholder and comes back unless something new was chosen. An
+// empty value is kept only when cleared on purpose (Backspace/Delete, or typing and
+// erasing), since empty means "default" or "none" for some of these fields.
+function showAllSuggestions(input) {
+  let saved = null;
+  let placeholder = '';
+  let cleared = false;
+  const restore = () => {
+    input.placeholder = placeholder;
+    if (!input.value && !cleared) input.value = saved;
+    saved = null;
+  };
+  input.addEventListener('focus', () => {
+    if (!input.value) return;
+    saved = input.value;
+    placeholder = input.placeholder;
+    cleared = false;
+    input.placeholder = saved;
+    input.value = '';
+  });
+  input.addEventListener('input', () => {
+    if (saved !== null && !input.value) cleared = true;
+  });
+  input.addEventListener('keydown', (e) => {
+    if (saved === null) return;
+    if ((e.key === 'Backspace' || e.key === 'Delete') && !input.value) cleared = true;
+    if (e.key === 'Escape') {
+      cleared = false;
+      input.value = '';
+      restore();
+    }
+  });
+  input.addEventListener('blur', () => {
+    if (saved === null) return;
+    const clear = cleared && !input.value;
+    restore();
+    // Backspace in an already empty field changes nothing, so no change event fires.
+    if (clear) input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
+for (const input of form.querySelectorAll('input[list]')) showAllSuggestions(input);
+
 form.addEventListener('click', async (e) => {
   const preset = e.target.closest('[data-preset]')?.dataset.preset;
   if (preset) {

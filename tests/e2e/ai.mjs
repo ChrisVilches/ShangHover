@@ -6,7 +6,7 @@
 //
 // Checks: links hidden until a provider is usable; key check and storage for a custom
 // server; streaming Markdown answer in the settings preview; caching (same click, reopen,
-// regenerate); the in-page popup pins while answering, sends the sentence, survives
+// regenerate); suggestion fields show every option on focus; the in-page popup pins while answering, sends the sentence, survives
 // hovering elsewhere and closes on Esc; HTTP errors show in the popup.
 import puppeteer from 'puppeteer-core';
 import http from 'node:http';
@@ -210,6 +210,38 @@ try {
   const stored = await opt.evaluate(async () => JSON.stringify(await chrome.storage.local.get(null)) + JSON.stringify(await chrome.storage.sync.get(null)));
   check('key absent from chrome.storage', !stored.includes('good-key'));
   check('model suggestions loaded', (await opt.$$eval('#aiModels option', (o) => o.map((x) => x.value))).join() === 'fake-1,fake-2');
+
+  // Focusing a suggestion field empties it so every suggestion shows, and restores the
+  // value unless a new one was chosen or it was cleared on purpose.
+  const model = () => opt.$eval('input[name="aiModel"]', (el) => ({ value: el.value, placeholder: el.placeholder }));
+  const storedModel = () => opt.evaluate(async () => (await ZhSettings.load()).aiModel);
+  const blur = () => opt.click('#aiStatus');
+  await opt.click('input[name="aiModel"]');
+  let m = await model();
+  check('focused suggestion field is emptied, value shown as placeholder', m.value === '' && m.placeholder === 'fake-1', JSON.stringify(m));
+  await blur();
+  await sleep(300);
+  m = await model();
+  check('blur without a choice restores the value and placeholder', m.value === 'fake-1' && m.placeholder !== 'fake-1' && (await storedModel()) === 'fake-1', JSON.stringify(m));
+  await opt.click('input[name="aiModel"]');
+  await opt.keyboard.press('Escape');
+  check('Esc restores the value', (await model()).value === 'fake-1');
+  await blur();
+  await opt.click('input[name="aiModel"]');
+  await opt.keyboard.type('fake-2');
+  await blur();
+  await sleep(300);
+  check('typed value is saved', (await storedModel()) === 'fake-2');
+  await opt.click('input[name="aiModel"]');
+  await opt.keyboard.press('Backspace');
+  await blur();
+  await sleep(300);
+  check('Backspace then blur clears the value', (await model()).value === '' && (await storedModel()) === '');
+  await opt.click('input[name="aiModel"]');
+  await opt.keyboard.type('fake-1');
+  await blur();
+  await sleep(300);
+  check('empty field focuses as usual and saves a typed value', (await storedModel()) === 'fake-1');
 
   // Ask in the preview: streams and renders Markdown.
   const before = requests.length;
