@@ -1,6 +1,55 @@
 // Settings schema, defaults and site-blocklist matching. Plain script exposing
 // globalThis.ZhSettings (usable from content scripts, pages and ES modules).
 (() => {
+  // OpenAI-compatible providers. `models` are suggestions; the first is the default.
+  const AI_PROVIDERS = {
+    openai: { label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', models: ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o-mini', 'gpt-4o'] },
+    deepseek: { label: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', models: ['deepseek-chat', 'deepseek-reasoner'] },
+    custom: { label: 'Custom (OpenAI-compatible)', baseUrl: '', models: [] },
+  };
+
+  // Prompts shown as links at the bottom of the popup. Placeholders are filled by
+  // fillTemplate(): {word} {pinyin} {definitions} {sentence} {language}.
+  const DEFAULT_PROMPTS = [
+    {
+      id: 'explain',
+      label: 'Explain',
+      template:
+        'Explain what {word} ({pinyin}) means in this sentence:\n\n> {sentence}\n\n' +
+        'Dictionary senses: {definitions}\n\n' +
+        'Give the meaning in this context, its nuance and register (casual, formal, written…), ' +
+        'and a natural translation of the sentence.',
+    },
+    {
+      id: 'examples',
+      label: 'Examples',
+      template:
+        'Give 3 short, natural example sentences using {word} ({pinyin}), from simple to ' +
+        'intermediate. For each: the sentence, pinyin, and a translation. Bold {word} in each sentence.',
+    },
+    {
+      id: 'usage',
+      label: 'Usage',
+      template:
+        'How is {word} ({pinyin}) used? Cover common collocations, grammar patterns it appears in, ' +
+        'and mistakes learners often make with it. Keep it brief.',
+    },
+    {
+      id: 'similar',
+      label: 'Similar words',
+      template:
+        'List words similar to {word} ({pinyin}) that learners confuse it with, and explain the ' +
+        'differences with one short example each. A small table is fine.',
+    },
+    {
+      id: 'memory',
+      label: 'Memory aid',
+      template:
+        'Help me remember {word} ({pinyin}): break down its characters and their components, ' +
+        'and suggest a short, vivid mnemonic linking the form to the meaning and the sound.',
+    },
+  ];
+
   const DEFAULTS = {
     enabled: true,
     // 'hover' = look up on plain hover; otherwise the named modifier key must be held.
@@ -40,6 +89,17 @@
     ttsVoice: 'Haoran', // Soniox voice; Haoran has "textbook enunciation and a placid, even keel"
     ttsSpeed: 0.85, // 0.7–1.3; slightly slow, like a teacher
     ttsStyle: 'calm', // inline audio tag, e.g. calm, warm, serious; '' disables it
+
+    // --- AI prompts (OpenAI-compatible chat completions) ---
+    // Only active once the provider is usable (see aiAvailable below). Keys are kept by
+    // the background in background/secrets.js, one per provider.
+    aiProvider: 'openai', // key of AI_PROVIDERS
+    aiBaseUrl: '', // custom provider only; presets use their fixed URL
+    aiModel: '', // '' = the provider's first suggested model
+    aiLanguage: 'English', // language the answers are written in
+    aiTemperature: 0.3,
+    aiMaxTokens: 800,
+    aiPrompts: DEFAULT_PROMPTS,
 
     // --- Appearance ---
     theme: 'auto', // 'auto' | 'light' | 'dark'
@@ -114,6 +174,33 @@
     });
   }
 
+  // --- AI availability ---------------------------------------------------------
+  // Same idea as ttsAvailable: a non-secret flag the background keeps in sync with the
+  // stored key and provider settings, so pages know whether to show the prompt links.
+
+  async function loadAiAvailable() {
+    return Boolean((await globalThis.chrome?.storage?.local?.get('aiAvailable'))?.aiAvailable);
+  }
+
+  function onAiAvailableChange(fn) {
+    globalThis.chrome?.storage?.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes.aiAvailable) fn(Boolean(changes.aiAvailable.newValue));
+    });
+  }
+
+  // Resolved { provider, baseUrl, model } for settings `s`.
+  function aiEndpoint(s) {
+    const provider = s.aiProvider in AI_PROVIDERS ? s.aiProvider : 'openai';
+    const preset = AI_PROVIDERS[provider];
+    const baseUrl = (provider === 'custom' ? s.aiBaseUrl : preset.baseUrl).trim().replace(/\/+$/, '');
+    return { provider, baseUrl, model: s.aiModel.trim() || preset.models[0] || '' };
+  }
+
+  // Replaces {name} placeholders with vars[name]; unknown placeholders are kept as-is.
+  function fillTemplate(template, vars) {
+    return String(template).replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(vars, k) ? String(vars[k] ?? '') : m));
+  }
+
   // Pattern syntax:
   //   /regex/flags        regular expression tested against the full URL
   //   example.com         that host and all of its subdomains
@@ -169,5 +256,6 @@
   globalThis.ZhSettings = {
     DEFAULTS, PRESETS, load, save, reset, onChange, compilePattern, isPatternValid, isUrlDisabled,
     loadTtsAvailable, onTtsAvailableChange,
+    AI_PROVIDERS, DEFAULT_PROMPTS, loadAiAvailable, onAiAvailableChange, aiEndpoint, fillTemplate,
   };
 })();
