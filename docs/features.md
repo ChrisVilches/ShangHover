@@ -90,7 +90,9 @@ LLM about the hovered word and streams the answer into the popup as formatted Ma
   differences from the defaults). The prompts can be tried in the settings preview.
 - A fixed system prompt asks for concise Markdown in the chosen **answer language**
   (default English), with pinyin after Chinese. Temperature (default 0.3) and max answer
-  length (default 800 tokens) are configurable. A cut-off answer says so.
+  length (default 800 tokens) are configurable. A cut-off answer says so. While an answer
+  is on its way the prompt links are disabled, so extra clicks don't start (and bill)
+  more requests; closing the panel cancels it.
 - **Pinning**: asking pins the popup, so it stays open while the pointer moves, other
   words are hovered or the page scrolls. `Esc`, the panel's `×` or a click outside closes it.
   `A` asks the first prompt.

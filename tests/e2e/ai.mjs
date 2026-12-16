@@ -249,7 +249,10 @@ try {
   await sleep(250);
   const streaming = await opt.$eval('#preview .ai-answer', (el) => el.getAttribute('aria-busy')).catch(() => null);
   check('answer panel shows while streaming', streaming === 'true');
+  check('prompts are disabled while answering', await opt.$$eval('#preview .ai-prompt', (b) => b.every((x) => x.disabled)));
+  await opt.click('#preview .ai-prompt[data-ai-prompt="usage"]'); // ignored: no second request
   const done = await waitFor(() => opt.$eval('#preview .ai-answer', (el) => (el.getAttribute('aria-busy') ? null : el.innerHTML)));
+  check('prompts are enabled again when done', await opt.$$eval('#preview .ai-prompt', (b) => b.every((x) => !x.disabled)));
   check('markdown heading', /<h2>Meaning<\/h2>/.test(done ?? ''));
   check('markdown bold/italic', /<strong>学习<\/strong>/.test(done ?? '') && /<em>to study<\/em>/.test(done ?? ''));
   check('markdown list + quote', /<ul><li>one<\/li><li>two<\/li><\/ul>/.test(done ?? '') && /<blockquote>/.test(done ?? ''));

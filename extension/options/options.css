@@ -22,6 +22,7 @@
 }
 
 * { box-sizing: border-box; }
+:root { --gutter: clamp(12px, 4vw, 24px); }
 [hidden] { display: none !important; }
 body {
   margin: 0;
@@ -43,7 +44,7 @@ code, kbd {
   gap: 16px;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 40px 24px 16px;
+  padding: 40px var(--gutter) 16px;
 }
 h1 { margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 12px; }
 .logo {
@@ -58,9 +59,10 @@ h1 { margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 12px
   gap: 32px;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 16px 24px 40px;
+  padding: 16px var(--gutter) 40px;
 }
-@media (width < 860px) {
+/* Below this the settings column gets too narrow for label + control rows. */
+@media (width < 1000px) {
   .layout { grid-template-columns: 1fr; }
   .preview-pane { order: -1; }
 }
@@ -69,17 +71,25 @@ h1 { margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 12px
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 26px 30px;
+  padding: clamp(16px, 4vw, 26px) clamp(14px, 4vw, 30px);
   margin-bottom: 28px;
 }
+.settings > section, .preview-pane { container-type: inline-size; }
 .sticky { position: sticky; top: 24px; }
 h2 { margin: 0 0 18px; font-size: 1.1rem; }
 h3 { margin: 30px 0 10px; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
-.row { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 0; }
 .row > select { min-width: 0; max-width: 100%; }
 .row > span:first-child:not(:only-child) { min-width: 200px; }
+.row.switch { flex-wrap: nowrap; }
 .row.switch > span { min-width: 0 !important; }
+/* Narrow sections: put each label on its own line above its control. */
+@container (width < 520px) {
+  .row > span:first-child:not(:only-child) { flex-basis: 100%; min-width: 0; }
+  .row > span:first-child:empty { display: none; }
+  .indent { padding-left: 16px; }
+}
 .row.disabled { opacity: 0.5; }
 .indent { padding-left: 30px; }
 .unit { color: var(--muted); font-size: 0.85em; }
@@ -94,10 +104,10 @@ input[type="text"], input[type="url"], input[type="number"], input[type="passwor
   border-radius: 8px;
   padding: 7px 10px;
 }
-input[type="url"] { flex: 1; min-width: 200px; }
+input[type="url"] { flex: 1; min-width: min(200px, 100%); }
 textarea { display: block; width: 100%; margin-bottom: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
 input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
-input[type="range"] { accent-color: var(--accent); width: 180px; }
+input[type="range"] { accent-color: var(--accent); width: 180px; max-width: 100%; }
 
 button {
   font: inherit;
@@ -126,10 +136,10 @@ button.danger { color: var(--accent); }
 .preview .zh-popup { max-width: none; max-height: none; }
 .sample-text { font-size: 1.15rem; line-height: 1.8; color: var(--muted); margin: 20px 0 0; }
 
-.about { max-width: 1180px; margin: 0 auto; padding: 8px 24px 48px; color: var(--muted); font-size: 0.9em; line-height: 1.6; }
+.about { max-width: 1180px; margin: 0 auto; padding: 8px var(--gutter) 48px; color: var(--muted); font-size: 0.9em; line-height: 1.6; }
 .about h2 { color: var(--fg); }
 
-#tts input[type="password"], #tts input[name="ttsVoice"], #tts input[name="ttsStyle"] { flex: 1; min-width: 160px; max-width: 360px; }
+#tts input[type="password"], #tts input[name="ttsVoice"], #tts input[name="ttsStyle"] { flex: 1; min-width: min(160px, 100%); max-width: 360px; }
 .key-state { font-weight: 600; }
 .key-state.on { color: var(--ok); }
 .key-state.off { color: var(--muted); }
@@ -139,9 +149,9 @@ button.danger { color: var(--accent); }
 #tts .tts-error { color: var(--accent); margin: 12px 0; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-#ai input[type="password"], #ai input[name="aiBaseUrl"], #ai input[name="aiModel"], #ai input[name="aiLanguage"] { flex: 1; min-width: 160px; max-width: 360px; }
+#ai input[type="password"], #ai input[name="aiBaseUrl"], #ai input[name="aiModel"], #ai input[name="aiLanguage"] { flex: 1; min-width: min(160px, 100%); max-width: 360px; }
 .ai-mark { color: #7b4fd6; }
-.prompt-list { display: grid; gap: 12px; margin-bottom: 4px; }
+.prompt-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 4px; }
 .prompt { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 4px; background: var(--bg); }
 .prompt-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .prompt-head input { flex: 1; min-width: 0; font-weight: 600; background: var(--card) !important; }

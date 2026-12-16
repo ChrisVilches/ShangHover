@@ -7,6 +7,8 @@
     thinking: 'Thinking…',
   };
 
+  const isBusy = (state) => state?.status === 'loading' || state?.status === 'thinking' || state?.status === 'streaming';
+
   // Variables for prompt templates from a lookup result and the surrounding sentence.
   function varsFor(result, sentence) {
     const group = result?.groups?.[0];
@@ -45,7 +47,7 @@
 
     function panel() {
       const { h } = ZhRender;
-      const busy = state.status === 'loading' || state.status === 'thinking' || state.status === 'streaming';
+      const busy = isBusy(state);
       const body = h('div', { class: `ai-body md${state.status === 'streaming' ? ' streaming' : ''}` });
       if (state.text) body.append(ZhMarkdown.render(state.text));
       const meta = [];
@@ -68,8 +70,12 @@
     function update() {
       frame = 0;
       if (!root?.isConnected) return;
+      // While a request runs every prompt is disabled, so another click can't start (and
+      // bill) a second request.
+      const busy = isBusy(state);
       for (const b of root.querySelectorAll('[data-ai-prompt]')) {
         b.setAttribute('aria-pressed', String(b.dataset.aiPrompt === state?.promptId));
+        b.disabled = busy;
       }
       const old = root.querySelector('.ai-answer');
       if (!state) {
@@ -149,8 +155,10 @@
       if (target.hasAttribute('data-ai-close')) onClose();
       else if (target.hasAttribute('data-ai-regenerate')) {
         if (state) run(state.promptId, state.label, { regenerate: true });
+      } else if (isBusy(state)) {
+        // A request is in progress: it has to finish (or be closed) before another starts.
       } else if (state?.promptId === target.dataset.aiPrompt && state.status !== 'error') {
-        // Same prompt again: keep the answer (or the request in progress).
+        // Same prompt again: keep the answer.
       } else {
         run(target.dataset.aiPrompt, target.dataset.aiLabel);
       }

@@ -170,6 +170,9 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .ai-prompt:hover .sparkle { opacity: 1; transform: rotate(18deg) scale(1.15); }
 .ai-prompt[aria-pressed="true"] .sparkle { opacity: 1; }
 .ai-prompt:focus-visible { outline: 2px solid var(--ai); }
+.ai-prompt:disabled { cursor: default; }
+.ai-prompt:disabled:not([aria-pressed="true"]) { opacity: 0.45; color: var(--muted); background: none; }
+.ai-prompt:disabled .sparkle { transform: none; }
 
 .ai-answer {
   margin-top: 8px; padding: 6px 10px 8px; border-radius: 8px; background: var(--ai-bg);
