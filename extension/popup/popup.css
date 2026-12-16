@@ -10,6 +10,7 @@
   :root { --bg: #23211e; --fg: #ece7de; --muted: #a39d93; --line: #3b3833; --accent: #ff8a80; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   width: 420px;
   max-height: 580px;

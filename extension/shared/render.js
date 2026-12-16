@@ -105,6 +105,13 @@
     return { meanings, classifiers };
   }
 
+  // Components of an Ideographic Description Sequence such as "⿱⺍冖子". The IDS
+  // operators (U+2FF0–U+2FFF) and the "？" placeholder for unknown parts are dropped
+  // because many fonts lack glyphs for them.
+  function componentsOf(ids) {
+    return [...ids].filter((ch) => !/[⿰-⿿？?]/.test(ch));
+  }
+
   function badgesEl(entry, s) {
     const b = [];
     const info = entry.hsk;
@@ -168,8 +175,9 @@
       facts.push(h('span', { class: 'fact' }, h('span', { class: 'label', text: 'Radical' }),
         h('span', { lang: 'zh', text: main.radical }), main.radicalNumber ? ` (#${main.radicalNumber})` : null));
     }
-    if (s.charDecomposition && main?.decomposition) {
-      facts.push(h('span', { class: 'fact' }, h('span', { class: 'label', text: 'Parts' }), h('span', { lang: 'zh', text: main.decomposition })));
+    const parts = s.charDecomposition && main?.decomposition ? componentsOf(main.decomposition) : [];
+    if (parts.length) {
+      facts.push(h('span', { class: 'fact' }, h('span', { class: 'label', text: 'Parts' }), h('span', { lang: 'zh', text: parts.join(' + ') })));
     }
     if (s.charVariants && main) {
       const v = [];
@@ -230,8 +238,10 @@
         result.chars.map((c) => charEl(c, s, isSingle))));
     }
 
-    if (s.showSubwords && rest.length) {
-      const groups = rest.slice(0, s.maxSubwords);
+    // Single characters are already covered by the character breakdown when it is shown.
+    const subwords = s.showCharacters && result.chars?.length ? rest.filter((g) => [...g.word].length > 1) : rest;
+    if (s.showSubwords && subwords.length) {
+      const groups = subwords.slice(0, s.maxSubwords);
       root.append(h('section', { class: 'subwords' },
         h('div', { class: 'section-title', text: 'Also contains' }),
         groups.flatMap((g) => g.entries.slice(0, 2).map((e) => entryEl(e, s, { compact: true })))));

@@ -99,6 +99,5 @@ queryEl.addEventListener('input', () => {
     // no tab access (e.g. browser pages)
   }
   renderState();
-  // Prefill with the page selection when it is short Chinese text.
   chrome.runtime.sendMessage({ type: 'warmup' }).catch(() => {});
 })();
