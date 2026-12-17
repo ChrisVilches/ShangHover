@@ -121,10 +121,25 @@ async function syncAiAvailable() {
 
 const clip = (value, max) => String(value ?? '').slice(0, max);
 
+// Longest earlier answer sent back in a follow-up (8000 tokens is the most an answer can have).
+const MAX_ANSWER = 40000;
+
+// Earlier answers of a thread as sent by the content script, or null if they don't fit.
+function threadTurns(turns) {
+  if (turns === undefined) return [];
+  if (!Array.isArray(turns) || turns.length > ZhSettings.MAX_FOLLOWUPS) return null;
+  const valid = turns.every((t, i) => typeof t?.text === 'string' && t.text.trim() && t.text.length <= MAX_ANSWER &&
+    (i === 0 || (typeof t.question === 'string' && t.question.trim() && t.question.length <= ZhSettings.MAX_QUESTION)));
+  return valid ? turns.map((t, i) => ({ question: i ? t.question : '', text: t.text })) : null;
+}
+
 // Answers one prompt over a port named 'ai' (one port per request). The content script
-// sends { promptId, vars, question, regenerate } (question only for the "Ask" link) and receives
-//   { type: 'thinking' }* { type: 'delta', text }* then { type: 'done', cached, truncated }
+// sends { promptId, vars, question, regenerate } (question only for the "Ask" link), plus
+// { turns, followUp } for a follow-up question: the thread's answers so far and the new
+// question. It receives
+//   { type: 'thinking' }* { type: 'delta', text }* then { type: 'done', cached, truncated, thread }
 //   or { type: 'error', error, code }.
+// `thread` lists the follow-ups restored from the cache after a cached answer.
 // Disconnecting the port (popup closed) aborts the request.
 async function runAi(port, message) {
   const ctrl = new AbortController();
@@ -151,6 +166,10 @@ async function runAi(port, message) {
     // Part of the messages, so each question gets its own cached answer.
     const question = ask ? clip(message.question, ZhSettings.MAX_QUESTION).trim() : '';
     if (ask && !question) throw new AiError('Type a question first.', { code: 'config' });
+    const turns = threadTurns(message.turns);
+    if (!turns) throw new AiError('This conversation is too long to continue. Start a new one.', { code: 'config' });
+    const followUp = turns.length ? clip(message.followUp, ZhSettings.MAX_QUESTION).trim() : '';
+    if (turns.length && !followUp) throw new AiError('Type a question first.', { code: 'config' });
     const { provider, baseUrl, model } = ZhSettings.aiEndpoint(settings);
     const apiKey = await getSecret(aiKeyName(provider));
     if (!apiKey && provider !== 'custom') {
@@ -164,15 +183,21 @@ async function runAi(port, message) {
       sentence: clip(v.sentence, 400),
       language: settings.aiLanguage || 'English',
     };
-    const messages = buildMessages(prompt.template, vars, question);
+    const messages = buildMessages(prompt.template, vars, question, turns, followUp);
     const temperature = settings.aiTemperature;
     const maxTokens = settings.aiMaxTokens;
-    const key = await cacheKey([baseUrl, model, temperature, maxTokens, messages]);
+    // The whole transcript is hashed, so a follow-up's answer is only reused after the
+    // same earlier answers.
+    const keyFor = (msgs) => cacheKey([baseUrl, model, temperature, maxTokens, msgs]);
+    const key = await keyFor(messages);
     if (!message.regenerate) {
       const hit = await aiCache.get(key).catch(() => null);
       if (hit) {
         post({ type: 'delta', text: hit.text });
-        post({ type: 'done', cached: true, truncated: hit.truncated });
+        const thread = await aiCache.thread(key, [...messages, { role: 'assistant', content: hit.text }], {
+          keyFor, max: ZhSettings.MAX_FOLLOWUPS - turns.length,
+        }).catch(() => []);
+        post({ type: 'done', cached: true, truncated: hit.truncated, thread });
         return;
       }
     }
@@ -190,9 +215,11 @@ async function runAi(port, message) {
         post({ type: 'thinking' });
       },
     });
-    aiCache.put(key, { text: result.text, model, truncated: result.truncated })
+    // The request the previous answer was for: without that answer and the follow-up.
+    const parent = turns.length ? await keyFor(messages.slice(0, -2)) : null;
+    aiCache.put(key, { text: result.text, model, truncated: result.truncated, parent, question: followUp })
       .catch((err) => console.warn('[zh-hover] AI cache write failed', err));
-    post({ type: 'done', cached: false, truncated: result.truncated });
+    post({ type: 'done', cached: false, truncated: result.truncated, thread: [] });
   } catch (err) {
     if (err.code === 'aborted') return;
     console.warn('[zh-hover] AI request failed:', err.message);

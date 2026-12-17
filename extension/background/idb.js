@@ -2,7 +2,7 @@
 // Content scripts run with the page's origin, so they can never open this database.
 
 const DB_NAME = 'zh-hover';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbPromise = null;
 
@@ -19,10 +19,13 @@ export function openDb() {
       }
       // ttsAudio: { key, audio: ArrayBuffer }
       if (!db.objectStoreNames.contains('ttsAudio')) db.createObjectStore('ttsAudio', { keyPath: 'key' });
-      // aiCache: { key, text, model, size, createdAt, lastUsedAt } (added in version 2)
+      // aiCache: { key, text, model, truncated, parent, question, size, createdAt, lastUsedAt }
+      // (added in version 2; `parent` and `question`, for follow-up questions, in version 3)
       if (!db.objectStoreNames.contains('aiCache')) {
         db.createObjectStore('aiCache', { keyPath: 'key' }).createIndex('lastUsedAt', 'lastUsedAt');
       }
+      const aiCache = req.transaction.objectStore('aiCache');
+      if (!aiCache.indexNames.contains('parent')) aiCache.createIndex('parent', 'parent');
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

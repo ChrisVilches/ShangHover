@@ -21,13 +21,21 @@ export class AiError extends Error {
 
 // [system, user] messages for a prompt template and the hovered word's variables. The
 // reader's own `question` (the "Ask" link) follows the filled template as written.
-export function buildMessages(template, vars, question = '') {
+// In a thread, `turns` are the answers so far ([{ question, text }], the first one's
+// question unused) and `followUp` is the next question, both sent as written.
+export function buildMessages(template, vars, question = '', turns = [], followUp = '') {
   const fill = globalThis.ZhSettings.fillTemplate;
   const prompt = [fill(template, vars), question].filter((s) => s.trim()).join('\n\n');
-  return [
+  const messages = [
     { role: 'system', content: fill(SYSTEM_PROMPT, vars) },
     { role: 'user', content: prompt },
   ];
+  turns.forEach((t, i) => {
+    if (i) messages.push({ role: 'user', content: t.question });
+    messages.push({ role: 'assistant', content: t.text });
+  });
+  if (followUp) messages.push({ role: 'user', content: followUp });
+  return messages;
 }
 
 const hostOf = (url) => {

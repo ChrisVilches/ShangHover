@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../extension/shared/settings.js';
 import { streamChat, listModels, buildMessages, httpError } from '../extension/background/ai.js';
+import * as aiCache from '../extension/background/ai-cache.js';
 
 const BASE = 'https://api.example.com/v1';
 const MESSAGES = [{ role: 'user', content: 'hi' }];
@@ -39,6 +40,51 @@ test('buildMessages adds the reader\'s question after the template, as written',
   assert.equal(fill('Studying {word}.', 'why {word}?'), 'Studying 学习.\n\nwhy {word}?');
   assert.equal(fill('', 'why?'), 'why?');
   assert.equal(fill('Explain {word}', ''), 'Explain 学习');
+});
+
+test('buildMessages continues a thread with the answers and the follow-up, as written', () => {
+  const turns = [{ question: 'ignored', text: 'A1' }, { question: 'Q2 {word}', text: 'A2' }];
+  const messages = buildMessages('Explain {word}', { word: '学习' }, '', turns, 'Q3');
+  assert.deepEqual(messages.slice(1).map((m) => [m.role, m.content]), [
+    ['user', 'Explain 学习'], ['assistant', 'A1'], ['user', 'Q2 {word}'], ['assistant', 'A2'], ['user', 'Q3'],
+  ]);
+});
+
+// A cache of rows { key, parent, question, text, lastUsedAt } where each key is the
+// transcript itself, as aiCache.thread() sees it.
+function threadCache(rows) {
+  const keyFor = async (msgs) => JSON.stringify(msgs);
+  const children = async (key) => rows.filter((r) => r.parent === key);
+  return { keyFor, children };
+}
+
+test('thread restores the most recently used follow-ups that match the transcript', async () => {
+  const root = [{ role: 'user', content: 'Explain' }];
+  const key = JSON.stringify(root);
+  const withA1 = [...root, { role: 'assistant', content: 'A1' }];
+  const q2 = [...withA1, { role: 'user', content: 'Q2' }];
+  const q2b = [...withA1, { role: 'user', content: 'Q2b' }];
+  const q3 = [...q2, { role: 'assistant', content: 'A2' }, { role: 'user', content: 'Q3' }];
+  const rows = [
+    { key: JSON.stringify(q2b), parent: key, question: 'Q2b', text: 'A2b', lastUsedAt: 1 },
+    { key: JSON.stringify(q2), parent: key, question: 'Q2', text: 'A2', lastUsedAt: 2 },
+    { key: JSON.stringify(q3), parent: JSON.stringify(q2), question: 'Q3', text: 'A3', truncated: true, lastUsedAt: 3 },
+  ];
+  const opts = { ...threadCache(rows), max: 5 };
+  assert.deepEqual(await aiCache.thread(key, withA1, opts), [
+    { question: 'Q2', text: 'A2', truncated: undefined },
+    { question: 'Q3', text: 'A3', truncated: true },
+  ]);
+  assert.equal((await aiCache.thread(key, withA1, { ...opts, max: 1 })).length, 1);
+});
+
+test('thread skips follow-ups to an answer that was regenerated since', async () => {
+  const root = [{ role: 'user', content: 'Explain' }];
+  const key = JSON.stringify(root);
+  const oldQ2 = [...root, { role: 'assistant', content: 'old A1' }, { role: 'user', content: 'Q2' }];
+  const rows = [{ key: JSON.stringify(oldQ2), parent: key, question: 'Q2', text: 'A2', lastUsedAt: 1 }];
+  const restored = await aiCache.thread(key, [...root, { role: 'assistant', content: 'new A1' }], { ...threadCache(rows), max: 5 });
+  assert.deepEqual(restored, []);
 });
 
 test('streams deltas, sends portable fields, ignores reasoning', async () => {

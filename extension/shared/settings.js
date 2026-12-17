@@ -213,9 +213,11 @@
     return { provider, baseUrl, model: s.aiModel.trim() || preset.models[0] || '' };
   }
 
-  // Prompt id of the "Ask" link (not in aiPrompts) and the longest question it sends.
+  // Prompt id of the "Ask" link (not in aiPrompts), the longest question it (or a
+  // follow-up) sends, and the most follow-up questions in one thread.
   const ASK_ID = 'ask';
   const MAX_QUESTION = 500;
+  const MAX_FOLLOWUPS = 5;
 
   // Replaces {name} placeholders with vars[name]; unknown placeholders are kept as-is.
   function fillTemplate(template, vars) {
@@ -278,6 +280,6 @@
     DEFAULTS, PRESETS, load, save, reset, onChange, compilePattern, isPatternValid, isUrlDisabled,
     loadTtsAvailable, onTtsAvailableChange,
     AI_PROVIDERS, DEFAULT_PROMPTS, loadAiAvailable, onAiAvailableChange, aiEndpoint, fillTemplate,
-    ASK_ID, MAX_QUESTION,
+    ASK_ID, MAX_QUESTION, MAX_FOLLOWUPS,
   };
 })();
