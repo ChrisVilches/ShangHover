@@ -68,6 +68,8 @@ const style = document.createElement('style');
 style.textContent = ZhPopupCSS;
 document.head.append(style);
 
+form.elements.theme.append(...ZhThemes.map(({ id, label }) => new Option(label, id)));
+
 function showStatus(text) {
   statusEl.textContent = text;
   clearTimeout(statusTimer);

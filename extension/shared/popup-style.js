@@ -1,21 +1,72 @@
 // Stylesheet for the dictionary popup, kept as a string so it can be injected into the
-// in-page shadow root without exposing web_accessible_resources. Exposes globalThis.ZhPopupCSS.
-globalThis.ZhPopupCSS = `
+// in-page shadow root without exposing web_accessible_resources. Exposes globalThis.ZhPopupCSS
+// and globalThis.ZhThemes (id + label of each colour theme, for the options page).
+(() => {
+  // Colour themes, listed in this order on the options page. A theme's colours fill the
+  // tokens used by the stylesheet; any token it leaves out comes from LIGHT or DARK,
+  // whichever matches its scheme. 'auto' (Match system) switches between LIGHT and DARK.
+  // To add a theme, add an entry to THEMES.
+  const LIGHT = {
+    'bg': '#fffdf8', 'fg': '#1f1d1a', 'muted': '#6f6a62', 'line': '#e6e0d4', 'border': '#e6e0d4',
+    'accent': '#b3261e', 'diff-line': '#2a8a8a', 'badge-bg': '#efe9dd', 'ai': '#7b4fd6', 'ai-bg': '#f7f3fd',
+    'tone1': '#d7263d', 'tone2': '#e08a00', 'tone3': '#2e9e44', 'tone4': '#1f6fd1', 'tone5': '#8a8580',
+    'hsk-low-bg': '#d9f2dd', 'hsk-low-fg': '#1d5e2a', 'hsk-mid-bg': '#dbe9fb', 'hsk-mid-fg': '#194c8a',
+    'hsk-high-bg': '#f8e4c8', 'hsk-high-fg': '#7a4a0c', 'hsk-adv-bg': '#f6d6d6', 'hsk-adv-fg': '#7d1f1f',
+  };
+  const DARK = {
+    'bg': '#23211e', 'fg': '#ece7de', 'muted': '#a39d93', 'line': '#3b3833', 'border': '#3b3833',
+    'accent': '#ff8a80', 'diff-line': '#5cc4c4', 'badge-bg': '#34312c', 'ai': '#b79cff', 'ai-bg': '#2a2632',
+    'tone1': '#ff6b7a', 'tone2': '#ffb347', 'tone3': '#6ad37f', 'tone4': '#6fb1ff', 'tone5': '#a39d93',
+    'hsk-low-bg': '#1f3d27', 'hsk-low-fg': '#9be3ab', 'hsk-mid-bg': '#1d3350', 'hsk-mid-fg': '#a9cdf7',
+    'hsk-high-bg': '#4a3416', 'hsk-high-fg': '#f5c98a', 'hsk-adv-bg': '#4d2222', 'hsk-adv-fg': '#f3a9a9',
+  };
+  const THEMES = [
+    { id: 'light', label: 'Light', scheme: 'light', colors: LIGHT },
+    { id: 'dark', label: 'Dark', scheme: 'dark', colors: DARK },
+    {
+      id: 'sepia', label: 'Sepia', scheme: 'light',
+      colors: {
+        'bg': '#f4ecd8', 'fg': '#3b2f1e', 'muted': '#76674f', 'line': '#ddd0b3', 'border': '#c9b68f',
+        'accent': '#a4471d', 'diff-line': '#2f7a6e', 'badge-bg': '#e8dcc0', 'ai': '#6d4bb3', 'ai-bg': '#ede3d6',
+        'tone1': '#c0392b', 'tone2': '#b06d00', 'tone3': '#2e7d32', 'tone4': '#1f5fa8', 'tone5': '#857860',
+      },
+    },
+    {
+      id: 'slate', label: 'Slate (blue-grey)', scheme: 'dark',
+      colors: {
+        'bg': '#2b3442', 'fg': '#e3e8ef', 'muted': '#a3aebd', 'line': '#3e4a5b', 'border': '#5a6a80',
+        'accent': '#ff9e7a', 'diff-line': '#6fd0c4', 'badge-bg': '#36414f', 'ai': '#b9a4ff', 'ai-bg': '#333a52',
+        'tone1': '#ff7a85', 'tone2': '#ffc163', 'tone3': '#7ddc8f', 'tone4': '#7ab8ff', 'tone5': '#a3aebd',
+      },
+    },
+    {
+      id: 'forest', label: 'Forest (dark green)', scheme: 'dark',
+      colors: {
+        'bg': '#1e2b24', 'fg': '#e4ede6', 'muted': '#9db0a3', 'line': '#34473b', 'border': '#4f6b5a',
+        'accent': '#ffab76', 'diff-line': '#7fd6c8', 'badge-bg': '#2a3b31', 'ai': '#c3a8ff', 'ai-bg': '#2b3333',
+        'tone1': '#ff7b84', 'tone2': '#ffc061', 'tone3': '#9be07a', 'tone4': '#7cbcff', 'tone5': '#9db0a3',
+      },
+    },
+    {
+      id: 'contrast', label: 'High contrast', scheme: 'dark',
+      colors: {
+        'bg': '#000000', 'fg': '#ffffff', 'muted': '#c4c4c4', 'line': '#4a4a4a', 'border': '#ffd400',
+        'accent': '#ffd400', 'diff-line': '#00e5ff', 'badge-bg': '#1f1f1f', 'ai': '#d0a8ff', 'ai-bg': '#1a1226',
+        'tone1': '#ff5c6c', 'tone2': '#ffb000', 'tone3': '#4cff7a', 'tone4': '#4db2ff', 'tone5': '#bdbdbd',
+      },
+    },
+  ];
+
+  const tokens = (colors, scheme) => Object.entries({ ...(scheme === 'dark' ? DARK : LIGHT), ...colors })
+    .map(([name, value]) => `--${name}: ${value};`).join(' ');
+  const themeRules = THEMES.map((t) =>
+    `.zh-popup[data-theme="${t.id}"] { ${tokens(t.colors, t.scheme)} color-scheme: ${t.scheme}; }`).join('\n');
+
+  globalThis.ZhThemes = THEMES.map(({ id, label }) => ({ id, label }));
+
+  globalThis.ZhPopupCSS = `
 .zh-popup {
-  --bg: #fffdf8;
-  --fg: #1f1d1a;
-  --muted: #6f6a62;
-  --line: #e6e0d4;
-  --accent: #b3261e;
-  --diff-line: #2a8a8a;
-  --badge-bg: #efe9dd;
-  --ai: #7b4fd6;
-  --ai-bg: #f7f3fd;
-  --tone1: #d7263d;
-  --tone2: #e08a00;
-  --tone3: #2e9e44;
-  --tone4: #1f6fd1;
-  --tone5: #8a8580;
+  ${tokens(LIGHT, 'light')}
   --shadow: 0 10px 30px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.12);
   --cjk: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --cjk-tc: "Noto Sans CJK TC", "Source Han Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -31,7 +82,7 @@ globalThis.ZhPopupCSS = `
   padding: 10px 12px;
   background: var(--bg);
   color: var(--fg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: var(--shadow);
   font: var(--font-size, 14px)/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -39,21 +90,11 @@ globalThis.ZhPopupCSS = `
   color-scheme: light;
 }
 .zh-popup * { box-sizing: border-box; }
-.zh-popup.list { max-width: none; max-height: none; box-shadow: none; border: 0; padding: 0; background: transparent; }
+.zh-popup.list { max-width: none; max-height: none; box-shadow: none; border: 0; padding: 2px 10px; }
 
+${themeRules}
 @media (prefers-color-scheme: dark) {
-  .zh-popup[data-theme="auto"] {
-    --bg: #23211e; --fg: #ece7de; --muted: #a39d93; --line: #3b3833; --accent: #ff8a80;
-    --diff-line: #5cc4c4; --badge-bg: #34312c; --ai: #b79cff; --ai-bg: #2a2632;
-    --tone1: #ff6b7a; --tone2: #ffb347; --tone3: #6ad37f; --tone4: #6fb1ff; --tone5: #a39d93;
-    color-scheme: dark;
-  }
-}
-.zh-popup[data-theme="dark"] {
-  --bg: #23211e; --fg: #ece7de; --muted: #a39d93; --line: #3b3833; --accent: #ff8a80;
-  --diff-line: #5cc4c4; --badge-bg: #34312c; --ai: #b79cff; --ai-bg: #2a2632;
-  --tone1: #ff6b7a; --tone2: #ffb347; --tone3: #6ad37f; --tone4: #6fb1ff; --tone5: #a39d93;
-  color-scheme: dark;
+  .zh-popup[data-theme="auto"] { ${tokens(DARK, 'dark')} color-scheme: dark; }
 }
 
 [lang="zh"], [lang="zh-Hans"] { font-family: var(--cjk); }
@@ -87,10 +128,10 @@ globalThis.ZhPopupCSS = `
   color: var(--muted); white-space: nowrap;
 }
 .badge.hsk { color: var(--fg); font-weight: 600; }
-.badge.hsk1, .badge.hsk2 { background: #d9f2dd; color: #1d5e2a; }
-.badge.hsk3, .badge.hsk4 { background: #dbe9fb; color: #194c8a; }
-.badge.hsk5, .badge.hsk6 { background: #f8e4c8; color: #7a4a0c; }
-.badge.hsk7 { background: #f6d6d6; color: #7d1f1f; }
+.badge.hsk1, .badge.hsk2 { background: var(--hsk-low-bg); color: var(--hsk-low-fg); }
+.badge.hsk3, .badge.hsk4 { background: var(--hsk-mid-bg); color: var(--hsk-mid-fg); }
+.badge.hsk5, .badge.hsk6 { background: var(--hsk-high-bg); color: var(--hsk-high-fg); }
+.badge.hsk7 { background: var(--hsk-adv-bg); color: var(--hsk-adv-fg); }
 
 .defs { margin: 4px 0 0; padding-left: 1.4em; }
 .defs li { margin: 1px 0; }
@@ -222,3 +263,4 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .md th, .md td { border: 1px solid var(--line); padding: 2px 6px; vertical-align: top; }
 .md th { background: var(--badge-bg); font-weight: 700; text-align: left; }
 `;
+})();

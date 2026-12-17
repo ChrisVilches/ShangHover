@@ -187,7 +187,8 @@ values that differ from the defaults are stored. Presets:
 - **Normal** (default): everything except the Unihan definition.
 - **Full**: everything, all entries, more sub-words.
 
-Individual toggles cover every section listed above, plus theme (system/light/dark),
+Individual toggles cover every section listed above, plus theme (match system, light, dark, sepia, slate,
+forest or high contrast),
 text size, headword size, popup width and popup position. The options page groups its
 settings into tabs (General, Popup content, Appearance, AI, Speech, About). The selected
 tab is kept in the URL hash (`#general`, `#popup`, `#appearance`, `#ai-prompts`, `#speech`,

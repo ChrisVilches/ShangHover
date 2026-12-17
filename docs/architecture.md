@@ -23,7 +23,7 @@ extension/
 │   ├── pinyin.js            ZhPinyin: tone marks / numbers / zhuyin, search normalisation
 │   ├── settings.js          ZhSettings: defaults, presets, storage, site pattern matching
 │   ├── render.js            ZhRender: builds the popup DOM from a lookup result
-│   ├── popup-style.js       ZhPopupCSS: popup stylesheet as a string
+│   ├── popup-style.js       ZhPopupCSS, ZhThemes: popup stylesheet and colour themes
 │   ├── tts-client.js        ZhTts: speak buttons, progress state and inline errors
 │   ├── markdown.js          ZhMarkdown: safe Markdown → DOM for AI answers
 │   └── ai-client.js         ZhAi: prompt links, answer panel, streaming over a port

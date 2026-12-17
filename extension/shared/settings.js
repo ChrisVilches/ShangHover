@@ -102,7 +102,7 @@
     aiPrompts: DEFAULT_PROMPTS,
 
     // --- Appearance ---
-    theme: 'auto', // 'auto' | 'light' | 'dark'
+    theme: 'auto', // 'auto' or the id of a theme in shared/popup-style.js
     fontSize: 14,
     hanziScale: 1.8, // headword size relative to fontSize
     popupMaxWidth: 440,
