@@ -174,6 +174,8 @@ const browser = await puppeteer.launch({
 });
 try {
   const sw = await browser.waitForTarget((t) => t.type() === 'service_worker', { timeout: 10000 });
+  const swLogs = [];
+  (await sw.worker()).on('console', (m) => swLogs.push(m.text()));
   const base = `chrome-extension://${new URL(sw.url()).host}/`;
   const opt = await browser.newPage();
   const errors = [];
@@ -393,6 +395,7 @@ try {
   const asked = await waitFor(() => opt.$eval('#preview .ai-answer', (el) => (el.getAttribute('aria-busy') || el.matches('.ai-compose') ? null : el.innerHTML)));
   const askContent = requests.at(-1)?.body.messages[1].content ?? '';
   check('question sent after the context', requests.length === beforeAsk + 1 && /^I'm studying the word 学习/.test(askContent) && askContent.endsWith('My question:\n\nwhy 学 here?'), JSON.stringify(askContent.slice(-50)));
+  check('filled-in prompt logged in the service worker', swLogs.some((t) => t.includes('[zh-hover] AI request') && t.includes('--- user ---\n' + askContent)));
   check('answer shows the question', /class="ai-question">why 学 here\?</.test(asked ?? ''));
   await opt.click('#preview [data-ai-ask]');
   await waitFor(async () => (await opt.$$('#preview .ai-input')).length || null);

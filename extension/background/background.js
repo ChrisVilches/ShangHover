@@ -176,6 +176,9 @@ async function runAi(port, message) {
         return;
       }
     }
+    // For debugging: the filled-in prompt exactly as sent, in the service worker's console.
+    console.log(`[zh-hover] AI request to ${baseUrl} (model ${model}, temperature ${temperature}, max tokens ${maxTokens})` +
+      messages.map((m) => `\n\n--- ${m.role} ---\n${m.content}`).join(''));
     // Posting keeps the Chrome service worker alive while a reasoning model thinks.
     let lastThinking = 0;
     const result = await streamChat({
