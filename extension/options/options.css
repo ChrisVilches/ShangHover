@@ -6,6 +6,9 @@
   --line: #e2dbcd;
   --accent: #b3261e;
   --ok: #2e7d32;
+  --tip-bg: #2b2824;
+  --tip-fg: #f6f2ea;
+  --tip-line: transparent;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -17,6 +20,9 @@
     --line: #3b3833;
     --accent: #ff8a80;
     --ok: #81c784;
+    --tip-bg: #0e0d0c;
+    --tip-fg: #ece7de;
+    --tip-line: #3b3833;
     color-scheme: dark;
   }
 }
@@ -228,13 +234,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   margin: 0;
   max-width: min(300px, calc(100vw - 16px));
   padding: 8px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--tip-line);
   border-radius: 8px;
-  background: var(--card);
-  color: var(--fg);
+  background: var(--tip-bg);
+  color: var(--tip-fg);
   font-size: 0.85rem;
   line-height: 1.5;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
   opacity: 1;
   transition: opacity 0.12s;
 }
