@@ -33,6 +33,7 @@ const which = (cmd) => {
 
 const ANSWER = ['## Meaning\n\n', '**学习** (xuéxí) means ', '*to study*.\n\n', '- one\n', '- two\n\n', '> 我们一起学习。'];
 const requests = [];
+let answerSuffix = ''; // appended to answers, to tell a regenerated answer from the old one
 const fixture = fs.readFileSync(new URL('./fixture.html', import.meta.url));
 
 const server = http.createServer(async (req, res) => {
@@ -59,7 +60,7 @@ const server = http.createServer(async (req, res) => {
     if (!authed) return json(401, { error: { message: 'Incorrect API key provided.' } });
     if (body.model === 'missing') return json(404, { error: { message: 'The model `missing` does not exist.' } });
     res.writeHead(200, { ...cors, 'content-type': 'text/event-stream' });
-    for (const piece of ANSWER) {
+    for (const piece of answerSuffix ? [...ANSWER, answerSuffix] : ANSWER) {
       res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: piece } }] })}\n\n`);
       await sleep(120);
     }
@@ -295,6 +296,50 @@ try {
   check('regenerate makes a new request', requests.length === before + 2);
   const cacheInfo = await opt.evaluate(() => chrome.runtime.sendMessage({ type: 'ai-cache-stats' }));
   check('cache holds the answer', cacheInfo?.count === 1, JSON.stringify(cacheInfo));
+
+  // Follow-ups: the transcript is sent, cached as a thread and restored on reopening.
+  const idle = () => waitFor(() => opt.$eval('#preview .ai-answer', (el) => (el.getAttribute('aria-busy') ? null : true)));
+  const turnCount = () => opt.$$eval('#preview .ai-turn', (t) => t.length);
+  const reopenExplain = async () => {
+    await opt.$eval('#sample', (el) => { el.value = '学习'; el.dispatchEvent(new Event('input')); });
+    await waitFor(async () => ((await opt.$$('#preview .ai-answer')).length ? null : true));
+    await waitFor(async () => (await opt.$$('#preview .ai-prompt')).length || null);
+    await opt.click('#preview .ai-prompt[data-ai-prompt="explain"]');
+    await idle();
+    await sleep(200);
+  };
+  const askFollowUp = async (text) => {
+    await opt.click('#preview .ai-follow .ai-input');
+    await opt.keyboard.type(text);
+    await opt.keyboard.press('Enter');
+    await sleep(100);
+    await idle();
+  };
+  const beforeFollow = requests.length;
+  await askFollowUp('more examples?');
+  const followReq = requests.at(-1)?.body.messages ?? [];
+  check('follow-up sends the transcript', requests.length === beforeFollow + 1 &&
+    followReq.map((m) => m.role).join() === 'system,user,assistant,user' &&
+    followReq[2].content === ANSWER.join('') && followReq[3].content === 'more examples?', followReq.map((m) => m.role).join());
+  check('follow-up shows as a second turn', (await turnCount()) === 2 &&
+    (await opt.$$eval('#preview .ai-turn .ai-question', (q) => q.map((x) => x.textContent))).join() === 'more examples?');
+  await shot(opt, 'preview-follow-up');
+  await reopenExplain();
+  check('reopening restores the thread from the cache', (await turnCount()) === 2 && requests.length === beforeFollow + 1,
+    `${await turnCount()} turns, ${requests.length - beforeFollow} requests`);
+  check('restored turns are marked cached', (await opt.$$eval('#preview .ai-meta', (m) => m.map((x) => /cached/.test(x.textContent)))).join() === 'true,true');
+  answerSuffix = '\n\nv2';
+  await opt.click('#preview [data-ai-regenerate="0"]');
+  await idle();
+  check('regenerating the first answer drops the follow-up', (await turnCount()) === 1 && requests.length === beforeFollow + 2);
+  await reopenExplain();
+  check('a follow-up to the old answer is not restored', (await turnCount()) === 1 && requests.length === beforeFollow + 2);
+  await askFollowUp('more examples?');
+  check('the same follow-up after a new answer is a new request', requests.length === beforeFollow + 3 &&
+    requests.at(-1).body.messages[2].content.endsWith('v2'));
+  answerSuffix = '';
+  const threadInfo = await opt.evaluate(() => chrome.runtime.sendMessage({ type: 'ai-cache-stats' }));
+  check('cache holds the answer and both follow-ups', threadInfo?.count === 3, JSON.stringify(threadInfo));
 
   // In-page popup: pins while answering and sends the surrounding sentence.
   const page = await browser.newPage();

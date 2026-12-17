@@ -229,7 +229,9 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .ai-head { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; font-size: 0.8em; color: var(--muted); }
 .ai-head .sparkle { color: var(--ai); }
 .ai-title { font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg); }
-.ai-meta { flex: 1; }
+.ai-spacer { flex: 1; }
+.ai-turn + .ai-turn { margin-top: 16px; padding-top: 4px; border-top: 1px dashed var(--line); }
+.ai-meta { margin-top: 10px; font-size: 0.8em; color: var(--muted); text-align: right; }
 .ai-link, .ai-close { all: unset; cursor: pointer; color: var(--muted); }
 .ai-link { text-decoration: underline; text-underline-offset: 2px; }
 .ai-link:hover, .ai-close:hover, .ai-link:focus-visible, .ai-close:focus-visible { color: var(--accent); }
@@ -273,6 +275,9 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .ai-input:focus { border-color: var(--ai); }
 .ai-compose-foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.8em; color: var(--muted); }
 .ai-hint { flex: 1; }
+.ai-follow { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.ai-follow .ai-input { flex: 1; min-height: 0; margin: 0; padding: 5px 10px; }
+.ai-follow .ai-send { padding: 4px 12px; }
 .ai-send {
   all: unset; padding: 2px 12px; border-radius: 999px; background: var(--ai); color: var(--bg);
   font-weight: 600; cursor: pointer;
