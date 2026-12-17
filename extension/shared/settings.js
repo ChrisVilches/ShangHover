@@ -62,7 +62,7 @@
     disabledPatterns: [],
 
     // --- Popup content ---
-    // Which script(s) to show for headwords: 'both' | 'both-if-different' | 'simplified' | 'traditional'
+    // Which script(s) to show for headwords: 'both' (only when they differ) | 'simplified' | 'traditional'
     scriptMode: 'both',
     primaryScript: 'simplified',
     pinyinStyle: 'marks', // 'marks' | 'numbers' | 'zhuyin' | 'marks+zhuyin' (stacked) | 'marks+zhuyin-inline' (side by side)
@@ -128,7 +128,7 @@
   // Detail presets applied from the options page / toolbar popup.
   const PRESETS = {
     minimal: {
-      scriptMode: 'both-if-different', showSubwords: false, maxEntries: 2, maxDefinitions: 3,
+      scriptMode: 'both', showSubwords: false, maxEntries: 2, maxDefinitions: 3,
       showClassifiers: false, showHsk: false, showFrequency: false, showPartOfSpeech: false, showCharacters: false,
     },
     normal: {
@@ -149,6 +149,8 @@
 
   async function load() {
     const stored = (await storage()?.get('settings'))?.settings ?? {};
+    // 'both-if-different' was merged into 'both', which now hides identical forms.
+    if (stored.scriptMode === 'both-if-different') delete stored.scriptMode;
     return { ...DEFAULTS, ...stored };
   }
 

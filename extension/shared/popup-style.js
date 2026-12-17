@@ -79,7 +79,7 @@
   max-height: min(70vh, 640px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 10px 12px;
+  padding: 16px 18px;
   background: var(--bg);
   color: var(--fg);
   border: 1px solid var(--border);
@@ -106,13 +106,13 @@ ${themeRules}
 [lang="zh"], [lang="zh-Hans"] { font-family: var(--cjk); }
 [lang="zh-Hant"] { font-family: var(--cjk-tc); }
 
-.entry { padding: 4px 0 6px; }
-.entry + .entry { border-top: 1px dashed var(--line); padding-top: 8px; }
+.entry { padding: 2px 0 8px; }
+.entry + .entry { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 12px; }
 .entry-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.reading-line { display: inline-flex; align-items: center; gap: 4px; }
 .hw { font-size: calc(var(--font-size, 14px) * var(--hanzi-scale, 1.8)); line-height: 1.15; white-space: nowrap; }
 .hw.small { font-size: calc(var(--font-size, 14px) * 1.25); }
 .hw .sep { color: var(--line); margin: 0 2px; font-family: var(--cjk); }
-.hw .same { color: var(--muted); }
 .hw .diff { text-decoration: underline dotted var(--diff-line) 2px; text-underline-offset: 0.18em; }
 .hw .trad { font-family: var(--cjk-tc); }
 .hw .simp { font-family: var(--cjk); }
@@ -129,7 +129,8 @@ ${themeRules}
 .tone4 { color: var(--tone4); }
 .tone5 { color: var(--tone5); }
 
-.badges { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.entry.compact .badges { margin-top: 4px; }
 .badge {
   font-size: 0.75em; padding: 1px 6px; border-radius: 999px; background: var(--badge-bg);
   color: var(--muted); white-space: nowrap;
@@ -140,26 +141,27 @@ ${themeRules}
 .badge.hsk5, .badge.hsk6 { background: var(--hsk-high-bg); color: var(--hsk-high-fg); }
 .badge.hsk7 { background: var(--hsk-adv-bg); color: var(--hsk-adv-fg); }
 
-.defs { margin: 4px 0 0; padding-left: 1.4em; }
-.defs li { margin: 1px 0; }
+.defs { margin: 10px 0 0; padding-left: 1.4em; }
+.defs li { margin: 4px 0; }
 .defs li.more, .more { list-style: none; color: var(--muted); font-size: 0.85em; }
-.defs-inline { margin-top: 3px; }
-.entry.compact { padding: 3px 0; }
+.defs-inline { margin-top: 8px; }
+.entry.compact { padding: 6px 0; }
+.entry.compact .defs-inline { margin-top: 4px; }
 .entry.compact .defs-inline { color: var(--muted); }
 .ref { font-family: var(--cjk); }
 
-.classifiers { margin-top: 4px; font-size: 0.92em; }
+.classifiers { margin-top: 8px; font-size: 0.92em; }
 .label {
   display: inline-block; margin-right: 6px; font-size: 0.72em; letter-spacing: 0.04em;
   text-transform: uppercase; color: var(--muted); font-weight: 600;
 }
 
-section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+section.chars, section.subwords { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .section-title {
   font-size: 0.72em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
-  font-weight: 700; margin-bottom: 4px;
+  font-weight: 700; margin-bottom: 8px;
 }
-.char { display: flex; gap: 10px; padding: 4px 0; }
+.char { display: flex; gap: 12px; padding: 8px 0; }
 .char + .char { border-top: 1px dashed var(--line); }
 .glyphs { display: flex; align-items: center; gap: 2px; min-width: 2.6em; }
 .glyph { font-size: calc(var(--font-size, 14px) * 2); line-height: 1.1; }
@@ -167,9 +169,10 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .glyph-arrow { color: var(--muted); font-size: 0.8em; }
 .char-body { flex: 1; min-width: 0; font-size: 0.92em; }
 .reading-defs { color: var(--fg); }
-.facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 2px; }
+.facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 4px; }
 .fact { white-space: nowrap; }
-.etym, .unihan { margin-top: 2px; color: var(--muted); }
+.etym, .unihan { margin-top: 4px; color: var(--muted); }
+.reading + .reading { margin-top: 2px; }
 .empty { color: var(--muted); padding: 4px; }
 
 .speak {
@@ -206,7 +209,7 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .sparkle { width: 1em; height: 1em; fill: currentColor; flex: none; }
 
 .ai-bar {
-  display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 8px -4px 0; padding-top: 6px;
+  display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 14px -4px 0; padding-top: 10px;
   border-top: 1px solid var(--line); font-size: 0.78em;
 }
 .ai-prompt {

@@ -98,17 +98,16 @@
       a.map((ch, i) => h('span', { class: ch !== b[i] ? 'diff' : null, text: ch })));
   }
 
+  // Both scripts are shown only when they differ.
   function headwordEl(entry, s, cls = 'hw') {
-    const same = entry.simp === entry.trad;
     const simp = () => scriptSpan(entry.simp, entry.trad, 'zh-Hans', 'simp');
     const trad = () => scriptSpan(entry.trad, entry.simp, 'zh-Hant', 'trad');
     let parts;
     if (s.scriptMode === 'simplified') parts = [simp()];
     else if (s.scriptMode === 'traditional') parts = [trad()];
-    else if (same && s.scriptMode === 'both-if-different') parts = [s.primaryScript === 'traditional' ? trad() : simp()];
+    else if (entry.simp === entry.trad) parts = [s.primaryScript === 'traditional' ? trad() : simp()];
     else {
       parts = s.primaryScript === 'traditional' ? [trad(), simp()] : [simp(), trad()];
-      if (same) parts[1].classList.add('same');
       parts.splice(1, 0, h('span', { class: 'sep', text: '｜' }));
     }
     return h('span', { class: cls }, parts);
@@ -174,18 +173,17 @@
       const names = [...new Set(info.pos.map((p) => POS[p] ?? p))];
       b.push(h('span', { class: 'badge pos', text: names.join(', ') }));
     }
-    return b.length ? h('span', { class: 'badges' }, b) : null;
+    return b.length ? h('div', { class: 'badges' }, b) : null;
   }
 
   function entryEl(entry, s, { compact = false } = {}) {
     const { meanings, classifiers } = splitDefs(entry.defs);
     const shown = s.maxDefinitions > 0 ? meanings.slice(0, s.maxDefinitions) : meanings;
     const more = meanings.length - shown.length;
+    // The speak button is centred on the pinyin; the pair sits on the headword's baseline.
     const head = h('div', { class: 'entry-head' },
       headwordEl(entry, s, compact ? 'hw small' : 'hw'),
-      pinyinEl(entry.pinyin, s),
-      speakButton(entry.simp, s),
-      badgesEl(entry, s));
+      h('span', { class: 'reading-line' }, pinyinEl(entry.pinyin, s), speakButton(entry.simp, s)));
     let defs = null;
     if (s.showDefinitions && shown.length) {
       defs = compact || shown.length === 1
@@ -196,7 +194,7 @@
       ? h('div', { class: 'classifiers' }, h('span', { class: 'label', text: 'Measure word' }),
         classifiers.flatMap((c, i) => [i ? ', ' : null, ...richText(c, s)]))
       : null;
-    return h('div', { class: compact ? 'entry compact' : 'entry' }, head, defs, cl);
+    return h('div', { class: compact ? 'entry compact' : 'entry' }, head, badgesEl(entry, s), defs, cl);
   }
 
   function charEl(c, s, isSingle) {
