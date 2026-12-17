@@ -226,7 +226,7 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
   margin-top: 10px; padding: 10px 14px 14px; border-radius: 10px; background: var(--ai-bg);
   border: 1px solid var(--line); font-size: 0.95em;
 }
-.ai-head { display: flex; align-items: center; gap: 6px; font-size: 0.8em; color: var(--muted); }
+.ai-head { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; font-size: 0.8em; color: var(--muted); }
 .ai-head .sparkle { color: var(--ai); }
 .ai-title { font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg); }
 .ai-meta { flex: 1; }
