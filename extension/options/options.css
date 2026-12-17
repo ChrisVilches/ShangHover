@@ -241,7 +241,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   font-size: 0.85rem;
   line-height: 1.5;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
-  opacity: 1;
-  transition: opacity 0.12s;
+  /* Fades in and out. Keeping display and the top layer (overlay) through the fade-out
+     needs allow-discrete; browsers without it hide the tip at once. */
+  opacity: 0;
+  transition: opacity 0.15s, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
 }
+.tip:popover-open { opacity: 1; }
 @starting-style { .tip:popover-open { opacity: 0; } }
