@@ -167,7 +167,7 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .glyph-arrow { color: var(--muted); font-size: 0.8em; }
 .char-body { flex: 1; min-width: 0; font-size: 0.92em; }
 .reading-defs { color: var(--fg); }
-.facts { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; }
+.facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 2px; }
 .fact { white-space: nowrap; }
 .etym, .unihan { margin-top: 2px; color: var(--muted); }
 .empty { color: var(--muted); padding: 4px; }
