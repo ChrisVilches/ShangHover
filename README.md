@@ -20,7 +20,10 @@ dictionary entries in a popup. It ships with its dictionaries and works fully of
 The repository contains the built extension in `extension/`, so no build step is needed.
 
 **Chrome / Edge / Brave:** open `chrome://extensions`, enable *Developer mode*, click
-*Load unpacked* and select the `extension/` folder.
+*Load unpacked* and select the `extension/` folder. Chrome will list a harmless
+"'background.scripts' requires manifest version of 2 or lower" warning: the shared
+manifest also carries Firefox's background key. To avoid it, run `npm run package`
+and load `dist/chrome/` instead, which has the Firefox-only keys stripped.
 
 **Firefox (128+):** open `about:debugging#/runtime/this-firefox`, click *Load Temporary
 Add-on…* and select `extension/manifest.json`. For a permanent install, the zip from
