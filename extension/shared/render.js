@@ -254,10 +254,12 @@
 
   // result: { groups: [{ word, entries }], chars: [...] } from Dictionary#lookupDetailed
   function render(result, s) {
-    const root = h('div', { class: 'zh-popup', 'data-theme': s.theme });
+    const root = h('div', { class: s.popupTranslucent ? 'zh-popup translucent' : 'zh-popup', 'data-theme': s.theme });
     root.style.setProperty('--font-size', `${s.fontSize}px`);
     root.style.setProperty('--hanzi-scale', s.hanziScale);
     root.style.setProperty('--max-width', `${s.popupMaxWidth}px`);
+    root.style.setProperty('--bg-opacity', `${s.popupOpacity}%`);
+    root.style.setProperty('--blur', `${s.popupBlur}px`);
     if (!result.groups.length) {
       root.append(h('div', { class: 'empty', text: 'No dictionary entry found.' }));
       return root;

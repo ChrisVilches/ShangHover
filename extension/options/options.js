@@ -61,6 +61,7 @@ const savesOnChange = (el) => el.tagName === 'TEXTAREA' || el.type === 'number' 
 function formatOutput(name, value) {
   if (name === 'hanziScale' || name === 'ttsSpeed') return `${value}×`;
   if (name === 'aiTemperature') return `${value}`;
+  if (name === 'popupOpacity') return `${value}%`;
   return `${value}px`;
 }
 
@@ -118,6 +119,8 @@ function updateDependents() {
   toggle('maxDefinitions', settings.showDefinitions);
   toggle('hskVersion', settings.showHsk);
   toggle('maxSubwords', settings.showSubwords);
+  toggle('popupOpacity', settings.popupTranslucent);
+  toggle('popupBlur', settings.popupTranslucent);
   toggle('primaryScript', settings.scriptMode !== 'simplified' && settings.scriptMode !== 'traditional');
   for (const k of ['charReadings', 'charStrokes', 'charRadical', 'charDecomposition', 'charEtymology', 'charVariants', 'charUnihanDefinition']) {
     toggle(k, settings.showCharacters);

@@ -106,6 +106,10 @@
     fontSize: 14,
     hanziScale: 1.8, // headword size relative to fontSize
     popupMaxWidth: 440,
+    // See-through popup background; the page behind it is blurred by popupBlur px.
+    popupTranslucent: false,
+    popupOpacity: 80, // background opacity in %, when translucent
+    popupBlur: 12,
     // 'near' = under/over the word; 'spaced' = the same with about two lines of gap;
     // 'far' = the opposite side of the window. The last two keep the words around the
     // pointer uncovered.
