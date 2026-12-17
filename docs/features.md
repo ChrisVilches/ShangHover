@@ -18,7 +18,7 @@ The popup shows, depending on settings:
 
 | Section | Content |
 |---|---|
-| Headword | Simplified and traditional forms side by side (`学习｜學習`). Characters that differ between the two scripts are highlighted. When both forms are identical the second is dimmed, or hidden with "both, only when different". |
+| Headword | Simplified and traditional forms side by side (`学习｜學習`). Characters that differ between the two scripts get a dotted teal underline (distinct from the amber on-page highlight of the hovered word). When both forms are identical the second is dimmed, or hidden with "both, only when different". |
 | Pronunciation | Pinyin with tone marks, tone numbers, Zhuyin/Bopomofo, or pinyin + Zhuyin. Syllables are coloured by tone (1 red, 2 orange, 3 green, 4 blue, neutral grey). |
 | Badges | HSK level (HSK 3.0 levels 1–6 and 7–9, HSK 2.0 levels 1–6, or both), frequency rank, part(s) of speech. |
 | Definitions | All CC-CEDICT senses as a numbered list, or capped by a per-entry limit. Cross-references such as `傳統\|传统[chuan2 tong3]` are rewritten to the preferred script with formatted pinyin. |

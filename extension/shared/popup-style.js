@@ -7,7 +7,7 @@ globalThis.ZhPopupCSS = `
   --muted: #6f6a62;
   --line: #e6e0d4;
   --accent: #b3261e;
-  --diff-bg: #fde7c7;
+  --diff-line: #2a8a8a;
   --badge-bg: #efe9dd;
   --ai: #7b4fd6;
   --ai-bg: #f7f3fd;
@@ -44,14 +44,14 @@ globalThis.ZhPopupCSS = `
 @media (prefers-color-scheme: dark) {
   .zh-popup[data-theme="auto"] {
     --bg: #23211e; --fg: #ece7de; --muted: #a39d93; --line: #3b3833; --accent: #ff8a80;
-    --diff-bg: #5a4320; --badge-bg: #34312c; --ai: #b79cff; --ai-bg: #2a2632;
+    --diff-line: #5cc4c4; --badge-bg: #34312c; --ai: #b79cff; --ai-bg: #2a2632;
     --tone1: #ff6b7a; --tone2: #ffb347; --tone3: #6ad37f; --tone4: #6fb1ff; --tone5: #a39d93;
     color-scheme: dark;
   }
 }
 .zh-popup[data-theme="dark"] {
   --bg: #23211e; --fg: #ece7de; --muted: #a39d93; --line: #3b3833; --accent: #ff8a80;
-  --diff-bg: #5a4320; --badge-bg: #34312c; --ai: #b79cff; --ai-bg: #2a2632;
+  --diff-line: #5cc4c4; --badge-bg: #34312c; --ai: #b79cff; --ai-bg: #2a2632;
   --tone1: #ff6b7a; --tone2: #ffb347; --tone3: #6ad37f; --tone4: #6fb1ff; --tone5: #a39d93;
   color-scheme: dark;
 }
@@ -66,7 +66,7 @@ globalThis.ZhPopupCSS = `
 .hw.small { font-size: calc(var(--font-size, 14px) * 1.25); }
 .hw .sep { color: var(--line); margin: 0 2px; font-family: var(--cjk); }
 .hw .same { color: var(--muted); }
-.hw .diff { background: var(--diff-bg); border-radius: 3px; }
+.hw .diff { text-decoration: underline dotted var(--diff-line) 2px; text-underline-offset: 0.18em; }
 .hw .trad { font-family: var(--cjk-tc); }
 .hw .simp { font-family: var(--cjk); }
 
