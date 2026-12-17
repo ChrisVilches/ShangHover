@@ -49,7 +49,8 @@ breakdown, and on toolbar search results, and `S` reads the matched word aloud.
   so Soniox chooses the reading. Entries with the same characters but different readings
   (行 *xíng* / *háng*, 了 *le* / *liǎo*, 长 *cháng* / *zhǎng*) play the same audio, which
   may not match the pinyin shown, and share one cached clip. The per-character buttons
-  in the breakdown behave the same way.
+  in the breakdown behave the same way. Soniox has no way to request a reading; see
+  [Known limitations](#known-limitations).
 - **Caching**: each clip is stored on the device (IndexedDB, keyed by model + voice +
   speed + exact input text), so replaying a word never calls Soniox again. Simultaneous
   requests for the same clip share one call. The cache keeps the most recently played
@@ -221,3 +222,10 @@ sentence can be hovered.
   placeholder text and comes back on blur or `Esc`. To clear a field on purpose, press
   Backspace or Delete. This is deliberate: the settings page is rarely opened (often just
   once during setup), so a dependency or a custom combobox isn't worth it.
+- Text-to-speech can't choose between readings of a polyphone. Soniox picks the reading
+  itself, so entries with the same characters but different pinyin (免 *miǎn* / *wèn*,
+  行 *xíng* / *háng*, 了 *le* / *liǎo*) play the same clip, which may not match the
+  pinyin shown. Soniox's API has no field for pinyin, phonemes, SSML or a pronunciation
+  dictionary. Sending the pinyin (`wèn`, `wen4`) or bopomofo (`ㄨㄣˋ`) as the text was
+  tried and was very unreliable. Caching per pinyin wouldn't help either, because
+  Soniox would still get the same characters and produce the same audio.

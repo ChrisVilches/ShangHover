@@ -182,16 +182,16 @@ Remaining:
 - [ ] Optional: keep the provider behind an interface so others can be added (OpenAI
       `/audio/speech`, Azure, …).
 - [ ] Optional: cache export/import, or a "pre-generate audio for favourites" action.
-- [ ] **Polyphone readings.** The speak buttons send `entry.simp` only
-      (`shared/render.js`, `content/content.js`), so Soniox decides how 行, 了, 长, 还, 得 …
-      are read. The cache key (model + voice + speed + text, `background/background.js`)
-      also gives every reading of a word the same clip.
-      1. Check whether Soniox accepts a pronunciation hint (pinyin, phonemes or an inline
-         tag). If it does, send the entry's pinyin with the text and add the pinyin to the
-         cache key.
-      2. If it doesn't, this can't be fixed reliably. Show the button only once per set
-         of entries with the same characters (or mark it "reading chosen by the voice"),
-         and also add the limitation to "Known limitations" in docs/features.md.
+- [x] **Polyphone readings: won't fix, documented** in "Known limitations" in
+      docs/features.md. The speak buttons send `entry.simp` only, so Soniox decides how
+      免, 行, 了, 长 … are read. Checked in December 2026:
+      - `tts-rt-v2` accepts no pronunciation hint (no pinyin, phoneme, SSML or lexicon
+        field; inline tags only control delivery).
+      - Sending pinyin (`wèn`, `wen4`) or bopomofo (`ㄨㄣˋ`) as the text gave unreliable
+        audio.
+      - Adding the pinyin to the cache key alone would only store identical clips twice.
+      - Not tried: swapping in an unambiguous homophone (免 *wèn* → 问) for the less
+        common readings.
 
 ## 4. Favourites
 
