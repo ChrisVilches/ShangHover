@@ -192,6 +192,17 @@ Remaining:
       - Adding the pinyin to the cache key alone would only store identical clips twice.
       - Not tried: swapping in an unambiguous homophone (免 *wèn* → 问) for the less
         common readings.
+- [ ] **Speak words and phrases, not lone characters.** A polyphone is mostly misread
+      when it is sent on its own. Inside a word or phrase the voice has context
+      (银行 *yínháng* vs 行走 *xíngzǒu*). Steer text-to-speech towards words and phrases:
+      - Remove the per-character speak buttons in the breakdown, or limit them to
+        characters with a single reading.
+      - When the hovered match is a single character, prefer speaking a longer
+        dictionary match or the surrounding phrase from the page (e.g. for `S`).
+      - Add the planned "Read sentence" button (above), which always has context.
+      - For a single-character entry with several readings, show its speak button only
+        on the first (most common) reading, or label the audio "reading chosen by the
+        voice".
 
 ## 4. Favourites
 

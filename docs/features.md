@@ -232,3 +232,8 @@ script runs on the options page too, so the sample sentence can be hovered.
   dictionary. Sending the pinyin (`wèn`, `wen4`) or bopomofo (`ㄨㄣˋ`) as the text was
   tried and was very unreliable. Caching per pinyin wouldn't help either, because
   Soniox would still get the same characters and produce the same audio.
+  The problem is mostly with **stand-alone characters**. In a word or phrase the voice
+  has context and usually picks the right reading (银行 *yínháng*, 行走 *xíngzǒu*). The
+  planned mitigation is to speak words and phrases wherever possible and to avoid
+  reading single characters on their own (see TODO.md). Rare readings that only exist as
+  a single character, like 免 *wèn*, stay unfixable.
