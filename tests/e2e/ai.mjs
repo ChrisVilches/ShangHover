@@ -143,6 +143,23 @@ function charPoint(page, selector, index) {
   }, selector, index);
 }
 
+// How far the popup is scrolled from its bottom, in pixels, and whether it scrolls at all.
+async function popupScroll(cdp) {
+  const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
+  const find = (n) => (n.localName === 'shang-hover' ? n : (n.children ?? []).map(find).find(Boolean) ?? null);
+  const shadow = find(root)?.shadowRoots?.[0];
+  if (!shadow) return null;
+  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: shadow.nodeId, selector: '.zh-popup' });
+  if (!nodeId) return null;
+  const { object } = await cdp.send('DOM.resolveNode', { nodeId });
+  const { result } = await cdp.send('Runtime.callFunctionOn', {
+    objectId: object.objectId,
+    returnByValue: true,
+    functionDeclaration: 'function () { return { scrolls: this.scrollHeight > this.clientHeight, fromBottom: this.scrollHeight - this.scrollTop - this.clientHeight }; }',
+  });
+  return result.value;
+}
+
 const popupVisible = (page) => page.evaluate(() => {
   const host = document.querySelector('shang-hover');
   return !!host && getComputedStyle(host).display !== 'none';
@@ -314,7 +331,9 @@ try {
   await sleep(300);
   check('Esc closes the pinned popup', !(await popupVisible(page)));
 
-  // The A key runs the first prompt (Explain, which includes {sentence}).
+  // The A key runs the first prompt (Explain, which includes {sentence}). A short window
+  // makes the answer overflow the popup, which should follow it to the end.
+  await page.setViewport({ width: 1200, height: 320 });
   await page.mouse.move(p.x, p.y);
   await page.mouse.move(p.x + 1, p.y);
   await waitFor(() => popupVisible(page));
@@ -323,6 +342,9 @@ try {
     const a = await popupQuery(cdp, '.ai-answer');
     return a && !a.html.includes('aria-busy') ? a : null;
   });
+  const scroll = await popupScroll(cdp);
+  check('popup follows the streamed answer', scroll?.scrolls && scroll.fromBottom <= 1, JSON.stringify(scroll));
+  await page.setViewport({ width: 1200, height: 900 });
   const explainReq = requests.at(-1);
   check('A key asks the first prompt with the sentence', /我们一起学习中文吧。/.test(explainReq?.body.messages[1].content ?? ''), explainReq?.body.messages[1].content.split('\n')[2]);
   await page.mouse.click(5, 880);

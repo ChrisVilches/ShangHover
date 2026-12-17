@@ -82,10 +82,15 @@
         old?.remove();
         return;
       }
+      // Follow the answer as it grows while the popup is scrolled to the bottom; once the
+      // reader scrolls up, leave them there. (Scroll anchoring can't do this: the panel is
+      // replaced wholesale, so its anchor node is often the one removed.)
+      const follow = root.scrollHeight - root.scrollTop - root.clientHeight <= 16;
       const el = panel();
       if (old) old.replaceWith(el);
       else root.querySelector('.ai-bar')?.before(el);
       onUpdate();
+      if (follow) root.scrollTop = root.scrollHeight;
     }
 
     const scheduleUpdate = () => {
