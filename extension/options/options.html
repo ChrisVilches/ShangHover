@@ -42,7 +42,7 @@
           </select>
         </label>
         <label class="row">
-          <span>Hover delay</span>
+          <span data-tip="How long the pointer has to rest on Chinese text before the popup opens. Raise it if the popup shows up while you're just moving the mouse across a page.">Hover delay</span>
           <input type="number" name="hoverDelay" min="0" max="2000" step="10"> <span class="unit">ms</span>
         </label>
         <label class="row switch">
@@ -73,7 +73,7 @@
       <section>
         <h2>Popup content</h2>
         <div class="row presets">
-          <span>Detail level</span>
+          <span data-tip="Shortcuts that set many of the options below at once. You can still fine-tune any of them afterwards.">Detail level</span>
           <button type="button" data-preset="minimal">Minimal</button>
           <button type="button" data-preset="normal">Normal</button>
           <button type="button" data-preset="full">Full</button>
@@ -90,7 +90,7 @@
           </select>
         </label>
         <label class="row">
-          <span>Show first</span>
+          <span data-tip="When both simplified and traditional characters are shown, which of the two comes first in the headword.">Show first</span>
           <select name="primaryScript">
             <option value="simplified">Simplified</option>
             <option value="traditional">Traditional</option>
@@ -111,41 +111,41 @@
         <h3>Entries</h3>
         <label class="row switch"><input type="checkbox" name="showDefinitions"><span>Show definitions</span></label>
         <label class="row">
-          <span>Definitions per entry</span>
+          <span data-tip="How many meanings to list for each dictionary entry. Common characters like 打 can have a dozen or more. 0 shows them all.">Definitions per entry</span>
           <input type="number" name="maxDefinitions" min="0" max="50"> <span class="unit">0 = all</span>
         </label>
         <label class="row">
-          <span>Entries for the matched word</span>
+          <span data-tip="A word can have several dictionary entries, one per pronunciation or usage (行 is read xíng or háng). This caps how many are shown; the rest are summed up as “+N more entries”. 0 shows them all.">Entries for the matched word</span>
           <input type="number" name="maxEntries" min="0" max="50"> <span class="unit">0 = all</span>
         </label>
-        <label class="row switch"><input type="checkbox" name="showClassifiers"><span>Show measure words</span></label>
+        <label class="row switch"><input type="checkbox" name="showClassifiers"><span data-tip="The classifiers used when counting the word, like 本 in 一本书 (one book).">Show measure words</span></label>
         <label class="row switch"><input type="checkbox" name="showHsk"><span>Show HSK level</span></label>
         <label class="row">
-          <span>HSK version</span>
+          <span data-tip="HSK is the official Chinese proficiency exam. HSK 3.0 (2021) replaced the older HSK 2.0 word lists, and a word can sit at different levels in each. Pick the one you study with.">HSK version</span>
           <select name="hskVersion">
             <option value="3">HSK 3.0 (levels 1–9)</option>
             <option value="2">HSK 2.0 (levels 1–6)</option>
             <option value="both">Both</option>
           </select>
         </label>
-        <label class="row switch"><input type="checkbox" name="showFrequency"><span>Show word frequency rank</span></label>
+        <label class="row switch"><input type="checkbox" name="showFrequency"><span data-tip="The word's place in a list of words ordered by how common they are, shown as a badge like #120. Lower numbers are more common.">Show word frequency rank</span></label>
         <label class="row switch"><input type="checkbox" name="showPartOfSpeech"><span>Show part of speech</span></label>
-        <label class="row switch"><input type="checkbox" name="showSubwords"><span>Show shorter words starting at the same character</span></label>
+        <label class="row switch"><input type="checkbox" name="showSubwords"><span data-tip="The popup shows the longest word that starts at the hovered character. This also lists the shorter words inside it under “Also contains”: hovering 图书馆 (library) also shows 图书 (books). Single characters are left out while the character breakdown is on.">Show shorter words starting at the same character</span></label>
         <label class="row">
-          <span>Max shorter words</span>
+          <span data-tip="The most shorter words to list under “Also contains” (see the option above). Each one shows up to two of its dictionary entries.">Max shorter words</span>
           <input type="number" name="maxSubwords" min="1" max="20">
         </label>
 
         <h3>Character breakdown</h3>
         <label class="row switch"><input type="checkbox" name="showCharacters"><span>Show character breakdown</span></label>
         <div class="indent">
-          <label class="row switch"><input type="checkbox" name="charReadings"><span>Readings and meanings of each character</span></label>
+          <label class="row switch"><input type="checkbox" name="charReadings"><span data-tip="For words of two or more characters, the pronunciations and meanings each character has on its own.">Readings and meanings of each character</span></label>
           <label class="row switch"><input type="checkbox" name="charStrokes"><span>Stroke count</span></label>
-          <label class="row switch"><input type="checkbox" name="charRadical"><span>Radical</span></label>
-          <label class="row switch"><input type="checkbox" name="charDecomposition"><span>Component decomposition</span></label>
-          <label class="row switch"><input type="checkbox" name="charEtymology"><span>Etymology (semantic/phonetic components)</span></label>
-          <label class="row switch"><input type="checkbox" name="charVariants"><span>Variant characters</span></label>
-          <label class="row switch"><input type="checkbox" name="charUnihanDefinition"><span>Unihan definition</span></label>
+          <label class="row switch"><input type="checkbox" name="charRadical"><span data-tip="The component a character is filed under in dictionaries, with its number among the 214 Kangxi radicals. For 妈 it is 女 (#38).">Radical</span></label>
+          <label class="row switch"><input type="checkbox" name="charDecomposition"><span data-tip="The parts a character is built from, e.g. 好 = 女 + 子.">Component decomposition</span></label>
+          <label class="row switch"><input type="checkbox" name="charEtymology"><span data-tip="How the character was formed. Most characters combine a part that hints at the meaning with one that hints at the sound: 妈 is 女 (woman, meaning) + 马 (mǎ, sound).">Etymology (semantic/phonetic components)</span></label>
+          <label class="row switch"><input type="checkbox" name="charVariants"><span data-tip="Other forms of the same character, such as its traditional form while only simplified is shown, or the other way round.">Variant characters</span></label>
+          <label class="row switch"><input type="checkbox" name="charUnihanDefinition"><span data-tip="A short English gloss for the character on its own, from the Unicode Unihan database. Often more literal than the dictionary entries.">Unihan definition</span></label>
         </div>
       </section>
       </div>
@@ -165,7 +165,7 @@
           <input type="range" name="fontSize" min="11" max="22" step="1"> <output data-for="fontSize"></output>
         </label>
         <label class="row">
-          <span>Headword size</span>
+          <span data-tip="Size of the large Chinese characters at the top of the popup, as a multiple of the text size.">Headword size</span>
           <input type="range" name="hanziScale" min="1.2" max="3" step="0.1"> <output data-for="hanziScale"></output>
         </label>
         <label class="row">
@@ -252,11 +252,11 @@
           <option value="Simplified Chinese"></option>
         </datalist>
         <label class="row">
-          <span>Creativity</span>
+          <span data-tip="The model's temperature. Low values give consistent, literal answers; higher values give more varied wording but can drift. Some reasoning models ignore it.">Creativity</span>
           <input type="range" name="aiTemperature" min="0" max="1.5" step="0.1"> <output data-for="aiTemperature"></output>
         </label>
         <label class="row">
-          <span>Max answer length</span>
+          <span data-tip="The most the model may write in one answer. A token is roughly ¾ of an English word or about one Chinese character. Answers that reach the limit are cut off.">Max answer length</span>
           <input type="number" name="aiMaxTokens" min="100" max="8000" step="100"> <span class="unit">tokens</span>
         </label>
 
@@ -400,6 +400,7 @@
   <script src="../shared/tts-client.js"></script>
   <script src="../shared/markdown.js"></script>
   <script src="../shared/ai-client.js"></script>
+  <script src="tooltip.js"></script>
   <script src="options.js"></script>
   <!-- The content script also runs here so the sample sentence can be hovered. -->
   <script src="../content/content.js"></script>
