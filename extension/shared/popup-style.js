@@ -7,14 +7,14 @@
   // whichever matches its scheme. 'auto' (Match system) switches between LIGHT and DARK.
   // To add a theme, add an entry to THEMES.
   const LIGHT = {
-    'bg': '#fffdf8', 'fg': '#1f1d1a', 'muted': '#6f6a62', 'line': '#e6e0d4', 'border': '#e6e0d4',
+    'bg': '#fffdf8', 'fg': '#1f1d1a', 'muted': '#6f6a62', 'line': '#e6e0d4', 'border': '#e6e0d4', 'scrollbar': '#948e84',
     'accent': '#b3261e', 'diff-line': '#2a8a8a', 'badge-bg': '#efe9dd', 'ai': '#7b4fd6', 'ai-bg': '#f7f3fd',
     'tone1': '#d7263d', 'tone2': '#e08a00', 'tone3': '#2e9e44', 'tone4': '#1f6fd1', 'tone5': '#8a8580',
     'hsk-low-bg': '#d9f2dd', 'hsk-low-fg': '#1d5e2a', 'hsk-mid-bg': '#dbe9fb', 'hsk-mid-fg': '#194c8a',
     'hsk-high-bg': '#f8e4c8', 'hsk-high-fg': '#7a4a0c', 'hsk-adv-bg': '#f6d6d6', 'hsk-adv-fg': '#7d1f1f',
   };
   const DARK = {
-    'bg': '#23211e', 'fg': '#ece7de', 'muted': '#a39d93', 'line': '#3b3833', 'border': '#3b3833',
+    'bg': '#23211e', 'fg': '#ece7de', 'muted': '#a39d93', 'line': '#3b3833', 'border': '#3b3833', 'scrollbar': '#726d64',
     'accent': '#ff8a80', 'diff-line': '#5cc4c4', 'badge-bg': '#34312c', 'ai': '#b79cff', 'ai-bg': '#2a2632',
     'tone1': '#ff6b7a', 'tone2': '#ffb347', 'tone3': '#6ad37f', 'tone4': '#6fb1ff', 'tone5': '#a39d93',
     'hsk-low-bg': '#1f3d27', 'hsk-low-fg': '#9be3ab', 'hsk-mid-bg': '#1d3350', 'hsk-mid-fg': '#a9cdf7',
@@ -26,7 +26,7 @@
     {
       id: 'sepia', label: 'Sepia', scheme: 'light',
       colors: {
-        'bg': '#f4ecd8', 'fg': '#3b2f1e', 'muted': '#76674f', 'line': '#ddd0b3', 'border': '#c9b68f',
+        'bg': '#f4ecd8', 'fg': '#3b2f1e', 'muted': '#76674f', 'line': '#ddd0b3', 'border': '#c9b68f', 'scrollbar': '#8c7c62',
         'accent': '#a4471d', 'diff-line': '#2f7a6e', 'badge-bg': '#e8dcc0', 'ai': '#6d4bb3', 'ai-bg': '#ede3d6',
         'tone1': '#c0392b', 'tone2': '#b06d00', 'tone3': '#2e7d32', 'tone4': '#1f5fa8', 'tone5': '#857860',
       },
@@ -34,7 +34,7 @@
     {
       id: 'slate', label: 'Slate (blue-grey)', scheme: 'dark',
       colors: {
-        'bg': '#2b3442', 'fg': '#e3e8ef', 'muted': '#a3aebd', 'line': '#3e4a5b', 'border': '#5a6a80',
+        'bg': '#2b3442', 'fg': '#e3e8ef', 'muted': '#a3aebd', 'line': '#3e4a5b', 'border': '#5a6a80', 'scrollbar': '#74839a',
         'accent': '#ff9e7a', 'diff-line': '#6fd0c4', 'badge-bg': '#36414f', 'ai': '#b9a4ff', 'ai-bg': '#333a52',
         'tone1': '#ff7a85', 'tone2': '#ffc163', 'tone3': '#7ddc8f', 'tone4': '#7ab8ff', 'tone5': '#a3aebd',
       },
@@ -42,7 +42,7 @@
     {
       id: 'forest', label: 'Forest (dark green)', scheme: 'dark',
       colors: {
-        'bg': '#1e2b24', 'fg': '#e4ede6', 'muted': '#9db0a3', 'line': '#34473b', 'border': '#4f6b5a',
+        'bg': '#1e2b24', 'fg': '#e4ede6', 'muted': '#9db0a3', 'line': '#34473b', 'border': '#4f6b5a', 'scrollbar': '#668071',
         'accent': '#ffab76', 'diff-line': '#7fd6c8', 'badge-bg': '#2a3b31', 'ai': '#c3a8ff', 'ai-bg': '#2b3333',
         'tone1': '#ff7b84', 'tone2': '#ffc061', 'tone3': '#9be07a', 'tone4': '#7cbcff', 'tone5': '#9db0a3',
       },
@@ -50,7 +50,7 @@
     {
       id: 'contrast', label: 'High contrast', scheme: 'dark',
       colors: {
-        'bg': '#000000', 'fg': '#ffffff', 'muted': '#c4c4c4', 'line': '#4a4a4a', 'border': '#ffd400',
+        'bg': '#000000', 'fg': '#ffffff', 'muted': '#c4c4c4', 'line': '#4a4a4a', 'border': '#ffd400', 'scrollbar': '#ffd400',
         'accent': '#ffd400', 'diff-line': '#00e5ff', 'badge-bg': '#1f1f1f', 'ai': '#d0a8ff', 'ai-bg': '#1a1226',
         'tone1': '#ff5c6c', 'tone2': '#ffb000', 'tone3': '#4cff7a', 'tone4': '#4db2ff', 'tone5': '#bdbdbd',
       },
@@ -79,6 +79,7 @@
   max-height: min(70vh, 640px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-color: var(--scrollbar) transparent;
   padding: 16px 18px;
   background: var(--bg);
   color: var(--fg);
