@@ -1,62 +1,171 @@
-# ShangHover
+<p align="center">
+  <img src="extension/icons/icon-128.png" width="96" height="96" alt="ShangHover icon">
+</p>
 
-A Chrome/Firefox (Manifest V3) extension: hover over Chinese text on any page to see
-dictionary entries in a popup. It ships with its dictionaries and works fully offline.
+<h1 align="center">ShangHover</h1>
 
-- Pinyin (tone marks, tone numbers or Zhuyin) with tone colours
-- Simplified and traditional headwords side by side, with differing characters highlighted
-- Numbered definitions, measure words, HSK level (2.0/3.0), frequency rank, part of speech
-- Character breakdown: per-character readings, stroke counts (simplified/traditional),
-  radical, components, etymology (semantic + phonetic parts), variants
-- Shorter words starting at the same character
-- Options page: disable on sites (domains, globs or regexes), detail presets
-  (minimal/normal/full) plus individual toggles, appearance, live preview
-- Toolbar popup: on/off switch, disable on current site, search by Chinese, pinyin or English
-- Optional text-to-speech with your own [Soniox](https://soniox.com) key: speaker buttons and `S`, a calm teacher-like voice by default, clips cached locally so repeats aren't billed, key stored encrypted
-- Optional AI prompts with your own OpenAI, DeepSeek or any OpenAI-compatible key (Ollama, OpenRouter, …): small ✨ links at the bottom of the popup ask about the word in its sentence (explain, examples, usage, similar words, memory aid, or your own prompts), with streamed Markdown answers that are cached locally
+<p align="center">
+  <b>Hover over Chinese on any web page and get a full dictionary entry.</b><br>
+  Offline, fast and free. You can add AI explanations and natural speech with your own keys.
+</p>
+
+<p align="center">
+  Chrome · Edge · Brave · Firefox 128+ &nbsp;|&nbsp; Manifest V3 &nbsp;|&nbsp; MIT
+</p>
+
+---
+
+## Why ShangHover?
+
+- **Everything works offline.** CC-CEDICT, Unihan, Make Me a Hanzi and the HSK lists are
+  bundled. Lookups never leave your machine.
+- **It shows more than a gloss.** You get readings, tone colours, HSK levels, frequency,
+  measure words, every reading of a polyphone and a breakdown of each character with its
+  etymology.
+- **Simplified and traditional are equal.** Both forms are shown side by side, and the
+  characters that differ are marked.
+- **The extras are optional and use your own keys.** Add an LLM to explain a word *in the
+  sentence you found it in* and ask follow-up questions, or add Soniox for a calm,
+  teacher-like voice. Both are off until you set them up, and both cache their results
+  locally so you aren't billed twice.
+
+## Features
+
+### 🔍 Hover popup
+
+- Finds the **longest dictionary word** under the pointer, even across `<b>`, `<a>` and
+  `<span>`, and highlights it on the page
+- **Pinyin** with tone marks, tone numbers, **Zhuyin**, or both, coloured by tone
+- **Simplified｜traditional** headwords, with the characters that differ underlined
+- Numbered definitions, **measure words**, **HSK 2.0 / 3.0** levels, frequency rank, part of speech
+- Every reading of a polyphone (了 *le* / *liǎo*), with common readings first
+- **Character breakdown**: readings, stroke counts, radical, components, etymology
+  (semantic and phonetic parts) and variants
+- **Also contains**: shorter words that start at the same character
+- Works in iframes, ruby text, modal dialogs and fullscreen elements (Popover API top layer)
+- Three placement modes: next to the word, next to it with the nearby lines left visible,
+  or on the opposite side of the window
+
+### ✨ AI prompts (optional, bring your own key)
+
+- **OpenAI, DeepSeek, or any OpenAI-compatible server** (Ollama, OpenRouter, Groq,
+  LM Studio, vLLM, …)
+- One click on *Explain*, *Examples*, *Usage*, *Similar words* or *Memory aid*, or **Ask**
+  your own question. Every prompt gets the word, its definitions and the sentence from the
+  page
+- **Follow-up questions** under each answer (up to 5 per thread), and *regenerate* on any
+  answer
+- Answers stream in as formatted Markdown. The popup stays pinned while you read
+- **Cached locally**: asking again is free and instant, and reopening an answer brings
+  back its follow-ups
+- Edit, reorder or add prompts with `{word}`, `{pinyin}`, `{definitions}`, `{sentence}`
+  and `{language}` placeholders
+
+### 🔊 Text-to-speech (optional, bring your own key)
+
+- [Soniox](https://soniox.com) voices, with a calm, textbook-style voice by default. Voice,
+  speed and delivery style can be changed
+- Speaker buttons on each entry, on each character and on search results, and `S` to play
+- Clips are cached on the device (up to 50 MB), so a repeat is never billed
+
+### ⌨️ Keyboard-friendly
+
+| Key | Action |
+|---|---|
+| `Esc` | Close the popup |
+| `C` | Copy the word |
+| `D` | Toggle the character breakdown |
+| `T` | Swap the simplified/traditional order |
+| `S` | Read the word aloud |
+| `A` | Ask AI with the first prompt |
+| `Alt+Shift+Z` | Turn hover lookups on/off |
+| `Alt+Shift+X` | Open the toolbar popup |
+
+The Ask box sits in an open shadow root, so keyboard-navigation extensions such as Vimium
+can focus it.
+
+### 🎨 Make it yours
+
+- **Detail presets** (minimal, normal, full), plus a toggle for every section
+- **Themes**: match system, light, dark, sepia, slate, forest or high contrast. Text and
+  headword size, popup width, rounded or square corners, and an optional translucent,
+  blurred background
+- **Trigger** on plain hover or only while a modifier key is held. The show and hide delays
+  can be changed
+- **Disable on sites** with domains, globs or regexes, or with one click from the toolbar
+- A **live preview** next to every settings tab
+- Settings sync across your browsers and only store the values that differ from the
+  defaults
+
+### 🧭 Toolbar popup
+
+An on/off switch, the current site's status, a preset switcher, and a **dictionary
+search** that accepts Chinese (`图书馆很大` is split into words), pinyin (`nihao`,
+`ni3 hao3`, `nǐ hǎo`) or English.
+
+### 🤝 Plays nicely with learning sites
+
+A page that has its own word popups can add `<meta name="shanghover">`. On such a page,
+ShangHover reports whether it is active through `<html data-shanghover>`, so the page can
+hide its own popups. The [zh web app](https://github.com/ChrisVilches/zh) uses this.
+
+## Privacy
+
+- Dictionary lookups are local. No analytics, no tracking.
+- The extension only makes network requests for the optional features, and only when you
+  use them: a prompt click (to your chosen LLM provider), a speaker button (to Soniox), or
+  checking a key or loading models or voices in Settings.
+- API keys are encrypted in the extension's private storage. They are never synced, can't
+  be reached by web pages, and are never displayed again after you save them.
 
 ## Install
 
-The repository contains the built extension in `extension/`, so no build step is needed.
+The built extension is committed in `extension/`, so no build step is needed.
 
-**Chrome / Edge / Brave:** open `chrome://extensions`, enable *Developer mode*, click
-*Load unpacked* and select the `extension/` folder. Chrome will list a harmless
-"'background.scripts' requires manifest version of 2 or lower" warning: the shared
-manifest also carries Firefox's background key. To avoid it, run `npm run package`
-and load `dist/chrome/` instead, which has the Firefox-only keys stripped.
+**Chrome / Edge / Brave**
 
-**Firefox (128+):** open `about:debugging#/runtime/this-firefox`, click *Load Temporary
-Add-on…* and select `extension/manifest.json`. For a permanent install, the zip from
-`npm run package` needs to be signed on addons.mozilla.org. If Firefox shows the
-extension as needing permission on a site, allow "Access your data for all websites"
-under the extension's *Permissions* tab.
+1. Open `chrome://extensions` and turn on *Developer mode*.
+2. Click *Load unpacked* and select the `extension/` folder.
 
-## Scripts
+Chrome shows a harmless "'background.scripts' requires manifest version of 2 or lower"
+warning, because the shared manifest also carries Firefox's background key. To avoid it,
+run `npm run package` and load `dist/chrome/` instead.
+
+**Firefox 128+**
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click *Load Temporary Add-on…* and select `extension/manifest.json`.
+
+A permanent install needs the zip from `npm run package` to be signed on
+addons.mozilla.org. If Firefox says the extension needs permission on a site, allow
+"Access your data for all websites" in the extension's *Permissions* tab.
+
+## Development
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests (pinyin, dictionary lookups, settings/patterns, Markdown, AI client, TTS client) |
-| `npm run build:data` | Re-download sources and rebuild `extension/data/` (`-- --refresh` forces a download) |
+| `npm test` | Unit tests (pinyin, dictionary lookups, settings and patterns, Markdown, AI client, TTS client) |
+| `npm run build:data` | Re-download the sources and rebuild `extension/data/` (`-- --refresh` forces a download) |
 | `npm run build:icons` | Regenerate `extension/icons/` |
 | `npm run package` | Build `dist/shanghover-<version>-{chrome,firefox}.zip` |
-| `npm run test:e2e` | Load the packaged extension in real Chrome/Firefox and hover test text (needs `npm install` and `npm run package` first) |
-| `npm run test:e2e:tts` | Text-to-speech test in Chrome against the real Soniox API (needs `SONIOX_API_KEY`; makes a few tiny billed requests) |
-| `npm run test:e2e:ai` | AI prompts test in Chrome against a fake OpenAI-compatible server (nothing billed) |
+| `npm run test:e2e` | Load the packaged extension in real Chrome and Firefox and hover test text (needs `npm install` and `npm run package` first) |
+| `npm run test:e2e:ai` | AI prompts in Chrome against a fake OpenAI-compatible server (nothing billed) |
+| `npm run test:e2e:tts` | Text-to-speech in Chrome against the real Soniox API (needs `SONIOX_API_KEY` and makes a few tiny billed requests) |
+
+All tests use `node:test`. Dependencies: Node only, plus `puppeteer-core` for the e2e tests.
 
 ## Documentation
 
-- [docs/features.md](docs/features.md): what is implemented and how to use it
-- [docs/architecture.md](docs/architecture.md): components, message flow, design decisions
-- [docs/data-format.md](docs/data-format.md): bundled data files and the lookup algorithm
-- [docs/development.md](docs/development.md): dev workflow, testing, and a log of how this was built
-- [TODO.md](TODO.md): specification for planned features (sentence explanations, favourites, …)
+- [docs/features.md](docs/features.md): every feature in detail, and the known limitations
+- [docs/architecture.md](docs/architecture.md): components, message flow and design decisions
+- [docs/data-format.md](docs/data-format.md): the bundled data files and the lookup algorithm
+- [docs/development.md](docs/development.md): the dev workflow, testing, and a log of how this was built
+- [TODO.md](TODO.md): the roadmap and the specs for planned features
 
 ## License
 
 Code: MIT, see [LICENSE](LICENSE).
 
-## Data licenses
-
-CC-CEDICT (CC BY-SA 4.0), Unicode Unihan (Unicode License v3), Make Me a Hanzi
-`dictionary.txt` (LGPL), complete-hsk-vocabulary (MIT). See
+Data: CC-CEDICT (CC BY-SA 4.0), Unicode Unihan (Unicode License v3), Make Me a Hanzi
+`dictionary.txt` (LGPL) and complete-hsk-vocabulary (MIT). See
 [extension/data/LICENSES.md](extension/data/LICENSES.md).
