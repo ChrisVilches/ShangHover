@@ -32,8 +32,18 @@
     if (activeHref !== location.href) {
       activeHref = location.href;
       active = settings.enabled && !ZhSettings.isUrlDisabled(location.href, settings.disabledPatterns);
+      announce();
     }
     return active;
+  }
+
+  // Pages that ask with <meta name="shanghover"> are told whether hover lookups are on
+  // for them (<html data-shanghover="active|inactive">), so they can hide their own word
+  // popups while ours are active (the zh web app does). Other pages are left untouched, so
+  // they can't tell from the DOM that the extension is installed.
+  const ANNOUNCE = !!document.querySelector('meta[name="shanghover"]');
+  function announce() {
+    if (ANNOUNCE) document.documentElement.dataset.shanghover = active ? 'active' : 'inactive';
   }
 
   function applySettings(s) {
@@ -483,6 +493,7 @@
 
   function teardown() {
     hide();
+    if (ANNOUNCE) delete document.documentElement.dataset.shanghover;
     document.removeEventListener('mousemove', onMouseMove, true);
     document.removeEventListener('keydown', onKeyDown, true);
     document.removeEventListener('mouseout', onMouseOut, true);

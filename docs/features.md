@@ -165,6 +165,19 @@ Invalid regexes are flagged and ignored. A "Test a URL" field shows whether a UR
 be disabled. The toolbar popup has a one-click **Disable on this site** button that adds
 or removes the current hostname. Single-page apps are re-checked when the URL changes.
 
+## Telling pages it's active
+
+A page that has its own word popups can hide them while ShangHover is active, so the
+two don't pop up together. The page opts in with `<meta name="shanghover">` in its HTML.
+On such pages the extension sets `<html data-shanghover="active">` when hover lookups are
+on for that URL, `"inactive"` when they are switched off or the site is disabled, and
+removes the attribute when the extension is removed or reloaded. Changes apply straight
+away. A page without the meta is never changed, so it can't tell from the DOM that the
+extension is installed.
+
+The [zh web app](https://github.com/ChrisVilches/zh) uses this: while ShangHover is
+active there, zh hides its own mouse tooltips and selection bar.
+
 ## Settings
 
 All settings sync across browsers signed in to the same account (`storage.sync`). Only

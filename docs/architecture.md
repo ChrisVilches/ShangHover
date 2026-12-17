@@ -122,6 +122,17 @@ The CSS Custom Highlight API (`CSS.highlights`) highlights the matched range wit
 touching the DOM or the user's selection (older extensions used the selection, which
 breaks copy/paste and editing).
 
+### Page handshake
+Pages with `<meta name="shanghover">` get `data-shanghover="active|inactive"` on
+`<html>` (see [features](features.md#telling-pages-its-active)). The attribute was picked
+over messages (`postMessage`, custom events) because it is state, not an event: the page
+can read it whenever it starts, whether that is before or after the content script ran
+(`document_idle`), and watch it with a `MutationObserver`. It is set in `isActive()`, so
+it updates whenever the active state is worked out again: on settings changes and on
+SPA URL changes, at the next mouse move. The meta is read once at startup. The opt-in
+keeps the extension from marking pages that didn't ask, so ordinary sites don't see it.
+It doesn't stop fingerprinting, though: any page can ship the meta and read the answer.
+
 ### Settings storage
 `storage.sync` holds only the values that differ from `DEFAULTS`, so changed defaults
 reach existing users and the sync quota stays small. Content scripts listen to

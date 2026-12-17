@@ -29,10 +29,12 @@ const which = (cmd) => {
 };
 
 const fixture = fs.readFileSync(new URL('./fixture.html', import.meta.url));
+// The same page opted in to the handshake (see "Pages that ask" in content/content.js).
+const handshake = fixture.toString().replace('<head>', '<head><meta name="shanghover">');
 const server = http
-  .createServer((_req, res) => {
+  .createServer((req, res) => {
     res.setHeader('content-type', 'text/html; charset=utf-8');
-    res.end(fixture);
+    res.end(req.url === '/handshake' ? handshake : fixture);
   })
   .listen(0);
 const URL_ = `http://localhost:${server.address().port}/`;
@@ -119,6 +121,19 @@ for (const name of browsers) {
       }
     }
 
+    // Only pages with <meta name="shanghover"> are told whether hover lookups are on.
+    const announced = (p) => p.evaluate(() => document.documentElement.dataset.shanghover ?? null);
+    const unmarked = (await announced(page)) === null;
+    if (!unmarked) failures++;
+    console.log(`${unmarked ? 'PASS' : 'FAIL'} ${name} page without the meta is not told about the extension`);
+    const hsPage = await browser.newPage();
+    await hsPage.goto(URL_ + 'handshake');
+    await sleep(1000);
+    const hsState = await announced(hsPage);
+    if (hsState !== 'active') failures++;
+    console.log(`${hsState === 'active' ? 'PASS' : 'FAIL'} ${name} page with the meta is told hover lookups are active (got ${hsState})`);
+    await page.bringToFront();
+
     // A popup taller than the room above and below the word must not cover the mouse.
     await page.keyboard.press('Escape');
     await page.setViewport({ width: 1000, height: 260 });
@@ -185,6 +200,13 @@ for (const name of browsers) {
         if (!ok) failures++;
         console.log(`${ok ? 'PASS' : 'FAIL'} ${name} spaced position at height ${height} (${g.beside ? 'beside' : `gap ${Math.round(g.gap)}`}, in view: ${g.inView}, covers mouse: ${g.covers})`);
       }
+
+      // Turning hover lookups off is announced to an opted-in page straight away.
+      await (await sw.worker()).evaluate(() => chrome.storage.sync.set({ settings: { enabled: false } }));
+      await sleep(300);
+      const offState = await announced(hsPage);
+      if (offState !== 'inactive') failures++;
+      console.log(`${offState === 'inactive' ? 'PASS' : 'FAIL'} ${name} turning lookups off is announced as inactive (got ${offState})`);
     }
   } finally {
     await browser.close();
