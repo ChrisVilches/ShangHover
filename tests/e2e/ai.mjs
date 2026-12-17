@@ -500,10 +500,14 @@ describe('AI prompts', { skip: !chromePath() && 'chrome not found' }, () => {
       assert.equal((await storedPrompts()).length, 6);
     });
 
-    test('edit prompt label', async () => {
-      await opt.$eval('#aiPrompts .prompt:last-child .prompt-label', (el) => { el.value = 'Tones'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    // The new label is focused and selected; Tab saves it and moves on without
+    // rebuilding the rows (which would drop focus to the page).
+    test('edit prompt label, Tab focuses the next control', async () => {
+      await opt.keyboard.type('Tones');
+      await opt.keyboard.press('Tab');
       await sleep(400);
       assert.equal((await storedPrompts()).at(-1).label, 'Tones');
+      assert.ok(await opt.evaluate(() => document.activeElement.matches('#aiPrompts .prompt:last-child [data-move="-1"]')));
     });
 
     test('preview shows the new prompt', async () => {

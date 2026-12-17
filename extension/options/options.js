@@ -623,8 +623,8 @@ function promptRow(p, i, count) {
 
 // Rebuilds the editor unless it already shows the stored prompts (so saving one field
 // doesn't steal focus from the next).
-function renderPrompts(force = false) {
-  if (!force && JSON.stringify(readPrompts()) === JSON.stringify(settings.aiPrompts)) return;
+function renderPrompts() {
+  if (JSON.stringify(readPrompts()) === JSON.stringify(settings.aiPrompts)) return;
   const list = settings.aiPrompts;
   aiPromptList.replaceChildren(...list.map((p, i) => promptRow(p, i, list.length)));
 }
@@ -632,14 +632,18 @@ function renderPrompts(force = false) {
 async function savePrompts(list) {
   try {
     await save({ aiPrompts: list });
-    renderPrompts(true);
+    renderPrompts();
   } catch (err) {
     // storage.sync limits one settings item to 8 KB.
     setAiStatus(`Couldn't save the prompts (${err.message}). Try shorter prompts.`, 'error');
   }
 }
 
-aiPromptList.addEventListener('change', () => savePrompts(readPrompts()));
+aiPromptList.addEventListener('change', (e) => {
+  // Show the label as saved (trimmed, or the fallback) without rebuilding the row.
+  if (e.target.matches('.prompt-label')) e.target.value = e.target.value.trim() || 'Prompt';
+  savePrompts(readPrompts());
+});
 aiPromptList.addEventListener('click', (e) => {
   const button = e.target.closest('button');
   if (!button) return;
