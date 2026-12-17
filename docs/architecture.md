@@ -163,12 +163,12 @@ Policies (`media-src`) can't block it, and no audio data passes through the page
 
 ```
  popup ✨ link / A key ─► ZhAi.run ─► chrome.runtime.connect({ name: 'ai' })
-   port.postMessage({ promptId, vars: { word, pinyin, definitions, sentence }, question })
+   port.postMessage({ promptId, vars: { word, pinyin, definitions, sentence }, question, turns?, followUp? })
                                            background runAi():
                                              settings + aiEndpoint() + getSecret('aiKey:<provider>')
-                                             messages = [system(language), fillTemplate(prompt) + question]
+                                             messages = [system(language), fillTemplate(prompt) + question, …turns, followUp]
                                              key = SHA-256([baseUrl, model, temperature, maxTokens, messages])
-                                             aiCache.get(key) ── hit ──► one delta + done{cached}
+                                             aiCache.get(key) ── hit ──► one delta + done{cached, thread}
                                                   └─ miss ─► streamChat(): POST {base}/chat/completions
                                                              (stream: true, SSE) ─► aiCache.put
    ◄── { type: 'thinking' }* { type: 'delta', text }* { type: 'done' } | { type: 'error' } ──
@@ -188,6 +188,19 @@ Policies (`media-src`) can't block it, and no audio data passes through the page
 - "Ask…" sends `promptId: 'ask'` with the typed `question` (clipped to 500 characters),
   appended to `aiAskTemplate`. Since it's part of the messages, each question has its own
   cache key.
+- **Follow-ups** send the thread so far as `turns: [{ question, text }]` (the answers
+  received, and the follow-up questions after the first) plus the new `followUp`. The
+  background appends them as assistant/user messages, rejecting more than 5 turns or
+  oversized answers. APIs are stateless, so every follow-up resends the transcript, but
+  only ever appended to, so providers' prompt caching applies to the repeated prefix.
+  - **Keys**: the cache key hashes the whole transcript, so a follow-up's answer is only
+    reused after the exact same earlier answers. The row also stores `parent` (the key of
+    the answer it follows, indexed) and `question`.
+  - **Restoring**: after a cache hit (not a regenerate), `aiCache.thread()` walks down
+    from the hit through `parent`, taking the most recently used child whose key equals
+    the hash of the transcript rebuilt from the rows above it. Regenerating rewrites an
+    answer under the same key, so the old answer's follow-ups no longer match and are
+    skipped (LRU evicts them). The restored turns arrive in `done.thread`.
 - The prompt list is part of the synced settings object. Unedited prompts aren't stored,
   so they follow the defaults. Edited prompts count toward `storage.sync`'s 8 KB
   per-item limit, and the settings page reports a failed save.

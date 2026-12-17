@@ -92,6 +92,10 @@ LLM about the hovered word and streams the answer into the popup as formatted Ma
   `{sentence}`) are shown as they will be sent, so a badly cut sentence can be spotted
   before asking. Each question gets its own cached answer. Clicking *Ask…* again reopens the box with the last
   question selected, to replace or refine it.
+- **Follow-ups**: under a finished answer, an *Ask a follow-up…* box continues the
+  conversation (any prompt, including *Ask…*), up to 5 follow-ups per thread. Each answer
+  has its own *regenerate* link; regenerating one drops the follow-ups after it, since
+  they replied to the old text. Clicking another prompt starts a new thread.
 - **Prompt editor**: rename, rewrite, reorder, delete or add prompts, and **Restore
   default prompts** at any time. Placeholders: `{word}`, `{pinyin}`, `{definitions}`
   (the CC-CEDICT senses, as grounding), `{sentence}` (the sentence around the hovered
@@ -113,8 +117,11 @@ LLM about the hovered word and streams the answer into the popup as formatted Ma
 - **Caching**: each answer is stored on the device (IndexedDB), keyed by a SHA-256 hash of
   the full request (base URL, model, temperature, max tokens, final prompt), so the
   prompt and page sentence themselves aren't stored. Asking again is instant and free, and
-  shows "cached · regenerate". Up to 5 MB, least recently used first. Settings shows the
-  size and has a *Clear* button.
+  shows "cached · regenerate". A follow-up's key covers the whole conversation before it,
+  so its answer is only reused after the same earlier answers. Follow-up questions are
+  stored with their answers, so reopening a cached answer brings back the follow-ups
+  asked last time, without new requests. Up to 5 MB, least recently used first. Settings
+  shows the size and has a *Clear* button.
 - **Compatibility**: requests carry only portable fields. When a model rejects
   `max_tokens` (newer OpenAI models want `max_completion_tokens`) or a non-default
   `temperature`, the request is retried with the field adjusted. Servers that ignore

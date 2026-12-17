@@ -128,7 +128,7 @@ Remaining:
       cache export.
 - [ ] Optional: coalesce identical in-flight requests across tabs (clicking the same
       prompt twice in one popup is already ignored).
-- [ ] Optional: a follow-up question box under the answer (multi-turn).
+- [x] A follow-up question box under the answer (multi-turn), cached per transcript.
 - [ ] Edited prompts live in the synced settings object (8 KB per item in
       `storage.sync`). If users hit the limit, move `aiPrompts` to its own sync key or
       to `storage.local`.
@@ -157,7 +157,8 @@ Sentences and phrases aren't in dictionaries (except idioms/chengyu), but LLMs e
   3. Grammar points / sentence patterns, idioms, cultural notes
 - Same provider, caching (`mode = "sentence"`) and streaming as §1. Limit selection
   length (default 500 chars) with a warning above it.
-- Optional follow-up question box (multi-turn, not cached, or cached per full transcript).
+- Follow-up question box, as in the popup (see "AI prompt flow" in
+  docs/architecture.md for how threads are cached).
 
 ## 3. Text-to-speech (Soniox): ✅ implemented
 
