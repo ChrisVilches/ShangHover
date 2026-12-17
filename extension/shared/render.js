@@ -79,6 +79,7 @@
           h('span', { class: s.toneColors && syl.tone ? `tone tone${syl.tone}` : 'tone', text: syl.text }),
         ]));
     if (s.pinyinStyle === 'marks+zhuyin') return h('span', { class: 'pinyin-pair' }, make('marks'), make('zhuyin'));
+    if (s.pinyinStyle === 'marks+zhuyin-inline') return h('span', { class: 'pinyin-pair inline' }, make('marks'), make('zhuyin'));
     return make(s.pinyinStyle);
   }
 

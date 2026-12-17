@@ -121,6 +121,7 @@ ${themeRules}
 .pinyin.zhuyin { font-family: var(--cjk-tc); }
 .pinyin-pair { display: inline-flex; flex-direction: column; line-height: 1.2; }
 .pinyin-pair .zhuyin { font-size: 0.9em; color: var(--muted); }
+.pinyin-pair.inline { flex-direction: row; align-items: baseline; gap: 0.6em; line-height: inherit; }
 .tone1 { color: var(--tone1); }
 .tone2 { color: var(--tone2); }
 .tone3 { color: var(--tone3); }

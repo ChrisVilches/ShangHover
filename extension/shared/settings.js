@@ -63,7 +63,7 @@
     // Which script(s) to show for headwords: 'both' | 'both-if-different' | 'simplified' | 'traditional'
     scriptMode: 'both',
     primaryScript: 'simplified',
-    pinyinStyle: 'marks', // 'marks' | 'numbers' | 'zhuyin' | 'marks+zhuyin'
+    pinyinStyle: 'marks', // 'marks' | 'numbers' | 'zhuyin' | 'marks+zhuyin' (stacked) | 'marks+zhuyin-inline' (side by side)
     toneColors: true,
     showDefinitions: true,
     maxDefinitions: 0, // 0 = all
