@@ -156,7 +156,9 @@ Global commands (rebindable in the browser's extension shortcut settings):
 
 Moving the pointer onto the popup keeps it open, so long popups can be scrolled. The
 popup closes when the pointer leaves the word and the popup, on scroll, on `Esc`, or when
-the window loses focus.
+the window loses focus. Leaving the word starts a separate, longer hide delay (400 ms by
+default), so the popup stays open while the pointer moves into it. Both delays are in the
+General settings.
 
 ## Disabling on sites
 
@@ -197,8 +199,8 @@ values that differ from the defaults are stored. Presets:
 - **Full**: everything, all entries, more sub-words.
 
 Individual toggles cover every section listed above, plus theme (match system, light,
-dark, sepia, slate, forest or high contrast), text size, headword size, popup width, an
-optional translucent background (opacity and blur of the page behind it) and popup
+dark, sepia, slate, forest or high contrast), text size, headword size, popup width,
+rounded or square corners, an optional translucent background (opacity and blur of the page behind it) and popup
 position. The options page groups its
 settings into tabs (General, Popup content, Appearance, AI, Speech, About). The selected
 tab is kept in the URL hash (`#general`, `#popup`, `#appearance`, `#ai-prompts`, `#speech`,

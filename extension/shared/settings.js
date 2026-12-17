@@ -54,7 +54,9 @@
     enabled: true,
     // 'hover' = look up on plain hover; otherwise the named modifier key must be held.
     trigger: 'hover',
-    hoverDelay: 40,
+    hoverDelay: 40, // ms the pointer rests on a word before the popup opens
+    // ms the popup stays after the pointer leaves the word, so the pointer can reach it.
+    hideDelay: 400,
     highlightWord: true,
     // One pattern per entry; see matchesPattern() for the syntax.
     disabledPatterns: [],
@@ -112,6 +114,7 @@
     fontSize: 14,
     hanziScale: 1.8, // headword size relative to fontSize
     popupMaxWidth: 440,
+    popupRounded: true, // false = square corners
     // See-through popup background; the page behind it is blurred by popupBlur px.
     popupTranslucent: false,
     popupOpacity: 80, // background opacity in %, when translucent

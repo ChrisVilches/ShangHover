@@ -9,7 +9,6 @@
   const MAX_CHARS = 20; // matches Dictionary#maxKeyLength
   const BLOCK = 'p,div,li,td,th,dd,dt,h1,h2,h3,h4,h5,h6,blockquote,pre,article,section,header,footer,nav,aside,main,figcaption,caption,label,button,summary,body';
   const HIGHLIGHT = 'zh-hover-word';
-  const HIDE_DELAY = 220;
 
   let settings = { ...ZhSettings.DEFAULTS };
   let activeHref = null;
@@ -346,7 +345,7 @@
     hideTimer = setTimeout(() => {
       hideTimer = 0;
       if (!overPopup) hide();
-    }, HIDE_DELAY);
+    }, settings.hideDelay);
   }
 
   function cancelHide() {

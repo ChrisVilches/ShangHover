@@ -42,8 +42,12 @@
           </select>
         </label>
         <label class="row">
-          <span data-tip="How long the pointer has to rest on Chinese text before the popup opens. Raise it if the popup shows up while you're just moving the mouse across a page.">Hover delay</span>
+          <span data-tip="How long the pointer has to rest on Chinese text before the popup opens. Raise it if the popup shows up while you're just moving the mouse across a page.">Show delay</span>
           <input type="number" name="hoverDelay" min="0" max="2000" step="10"> <span class="unit">ms</span>
+        </label>
+        <label class="row">
+          <span data-tip="How long the popup stays open after the pointer leaves the word. Raise it if the popup closes before you can move the pointer into it.">Hide delay</span>
+          <input type="number" name="hideDelay" min="0" max="5000" step="10"> <span class="unit">ms</span>
         </label>
         <label class="row switch">
           <input type="checkbox" name="highlightWord">
@@ -172,6 +176,7 @@
           <span>Popup max width</span>
           <input type="range" name="popupMaxWidth" min="280" max="720" step="20"> <output data-for="popupMaxWidth"></output>
         </label>
+        <label class="row switch"><input type="checkbox" name="popupRounded"><span>Rounded corners</span></label>
         <label class="row switch"><input type="checkbox" name="popupTranslucent"><span>Translucent background</span></label>
         <label class="row">
           <span>Background opacity</span>
