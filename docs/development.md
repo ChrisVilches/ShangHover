@@ -88,7 +88,7 @@ errors, and the smoke test reports screenshot failures without failing the run.
 
 ## Build log (second iteration: Soniox text-to-speech)
 
-1. Read how the zh web app (`/home/chris/dev/zh/server/src/tts.ts`) uses Soniox: the
+1. Read how a separate zh web app uses Soniox: the
    `@soniox/node` SDK with `tts-rt-v2`, voice Haoran, speed 0.85, an inline `[calm]`
    audio tag, a `。` appended so short inputs don't run on, and an on-disk cache.
 2. Read the SDK source to find the REST calls it wraps (`POST

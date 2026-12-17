@@ -48,6 +48,10 @@ under the extension's *Permissions* tab.
 - [docs/development.md](docs/development.md): dev workflow, testing, and a log of how this was built
 - [TODO.md](TODO.md): specification for planned features (sentence explanations, favourites, …)
 
+## License
+
+Code: MIT, see [LICENSE](LICENSE).
+
 ## Data licenses
 
 CC-CEDICT (CC BY-SA 4.0), Unicode Unihan (Unicode License v3), Make Me a Hanzi

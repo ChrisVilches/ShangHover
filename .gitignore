@@ -3,7 +3,19 @@ node_modules/
 dist/
 *.zip
 *.xpi
+*.crx
+*.pem
+*.log
 .DS_Store
+
+# Secrets and local environment
+.env
+.env.*
+
+# Editor and local agent settings
+.vscode/
+.idea/
+.claude/settings.local.json
 
 # Agent skills are installed from skills-lock.json, not committed.
 .agents/skills/
