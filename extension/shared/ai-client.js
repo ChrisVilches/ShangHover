@@ -122,7 +122,7 @@
     function followUpBox() {
       const { h } = ZhRender;
       if (state.turns.at(-1).status !== 'done') return null;
-      if (!canFollowUp()) return h('div', { class: 'ai-note', text: 'That\'s as long as a conversation gets. Use Ask… or a prompt to start a new one.' });
+      if (!canFollowUp()) return h('div', { class: 'ai-note', text: 'That\'s as long as a conversation gets. Use Ask or a prompt to start a new one.' });
       return h('div', { class: 'ai-follow' },
         h('textarea', {
           class: 'ai-input', rows: '1', maxlength: String(ZhSettings.MAX_QUESTION), 'aria-label': 'Follow-up question',

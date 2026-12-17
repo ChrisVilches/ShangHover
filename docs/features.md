@@ -83,17 +83,17 @@ LLM about the hovered word and streams the answer into the popup as formatted Ma
   sentence, nuance, register, translation), *Examples* (3 sentences with pinyin and
   translation), *Usage* (collocations, grammar patterns, common mistakes), *Similar
   words* (near-synonyms and how they differ), and *Memory aid* (components and a mnemonic).
-- **Ask…**: always the first link (it can be turned off, not moved or deleted). It opens a
+- **Ask**: always the first link (it can be turned off, not moved or deleted). It opens a
   box in the popup for your own question (`Enter` asks, `Shift+Enter` adds a line, `Esc`
   closes; the popup's key shortcuts are off while typing). The question is sent after an
   editable context template (default: "I'm studying the word {word} ({pinyin}), which I
   found in this sentence: … My question:"), so the model knows what it's about. Above the
   box, the word and the sentence picked up from the page (if the template uses
   `{sentence}`) are shown as they will be sent, so a badly cut sentence can be spotted
-  before asking. Each question gets its own cached answer. Clicking *Ask…* again reopens the box with the last
+  before asking. Each question gets its own cached answer. Clicking *Ask* again reopens the box with the last
   question selected, to replace or refine it.
 - **Follow-ups**: under a finished answer, an *Ask a follow-up…* box continues the
-  conversation (any prompt, including *Ask…*), up to 5 follow-ups per thread. Each answer
+  conversation (any prompt, including *Ask*), up to 5 follow-ups per thread. Each answer
   has its own *regenerate* link; regenerating one drops the follow-ups after it, since
   they replied to the old text. Clicking another prompt starts a new thread.
 - **Prompt editor**: rename, rewrite, reorder, delete or add prompts, and **Restore
@@ -109,7 +109,7 @@ LLM about the hovered word and streams the answer into the popup as formatted Ma
   more requests; closing the panel cancels it.
 - **Pinning**: asking pins the popup, so it stays open while the pointer moves, other
   words are hovered or the page scrolls. `Esc`, the panel's `×` or a click outside closes it.
-  `A` asks the first prompt of the list (the one after *Ask…*).
+  `A` asks the first prompt of the list (the one after *Ask*).
 - **Markdown**: headings, paragraphs, **bold**, *italic*, ~~strike~~, `code`, quotes,
   bullet/numbered lists (nested), code blocks, rules, tables and http(s) links. It is
   rendered with a small built-in parser that only creates DOM nodes (no HTML is

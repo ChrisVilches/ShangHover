@@ -69,7 +69,7 @@
         // The question box shows the sentence only when the template sends it.
         'data-ai-sentence': String(s.aiAskTemplate ?? '').includes('{sentence}'),
         title: 'Ask AI your own question about this word',
-      }, sparkle(), h('span', { text: 'Ask…' })) : null,
+      }, sparkle(), h('span', { text: 'Ask' })) : null,
       s.aiPrompts.map((p) => h('button', {
         type: 'button', class: 'ai-prompt', 'data-ai-prompt': p.id, 'data-ai-label': p.label, title: `Ask AI: ${p.label}`,
       }, sparkle(), h('span', { text: p.label }))));

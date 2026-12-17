@@ -185,7 +185,7 @@ Policies (`media-src`) can't block it, and no audio data passes through the page
 - `aiAvailable` (`chrome.storage.local`, like `ttsAvailable`) is true once the active
   provider has a key, or, for custom servers, once a base URL and model are set. The
   background recomputes it whenever settings or keys change.
-- "Ask…" sends `promptId: 'ask'` with the typed `question` (clipped to 500 characters),
+- "Ask" sends `promptId: 'ask'` with the typed `question` (clipped to 500 characters),
   appended to `aiAskTemplate`. Since it's part of the messages, each question has its own
   cache key.
 - **Follow-ups** send the thread so far as `turns: [{ question, text }]` (the answers
