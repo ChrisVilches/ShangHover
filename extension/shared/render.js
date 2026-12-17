@@ -1,5 +1,5 @@
 // Builds the dictionary popup DOM from a lookup result. Shared by the in-page popup
-// (rendered inside a closed shadow root) and the toolbar popup. Plain script exposing
+// (rendered inside a shadow root) and the toolbar popup. Plain script exposing
 // globalThis.ZhRender. All text is inserted with textContent; no HTML strings.
 (() => {
   const HAN_RUN = '[\\p{Script=Han}\\u3007\\u00b7\\uff0c·]+';

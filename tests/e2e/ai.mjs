@@ -98,8 +98,8 @@ async function shot(page, name) {
     .catch((e) => console.log(`  (screenshot failed: ${e.message.split('\n')[0]})`));
 }
 
-// The in-page popup lives in a closed shadow root, which page scripts can't read; the
-// DevTools protocol can (DOM.getDocument with pierce).
+// The in-page popup lives in a shadow root; the DevTools protocol reaches it with
+// DOM.getDocument and pierce.
 async function popupQuery(cdp, selector) {
   const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
   const find = (n) => {
@@ -416,6 +416,13 @@ try {
   await page.mouse.move(askLink.center.x, askLink.center.y, { steps: 8 });
   await page.mouse.click(askLink.center.x, askLink.center.y);
   await waitFor(() => popupQuery(cdp, '.ai-input'));
+  // Vimium's insert-mode check (mode_insert.js): follow activeElement through open shadow roots.
+  const deepActive = await page.evaluate(() => {
+    let el = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    return el?.className;
+  });
+  check('keyboard extensions can see the focused question box', deepActive === 'ai-input', deepActive);
   const typed = 'does it mean "study together" in this sentence?';
   await page.keyboard.type(typed);
   await page.keyboard.press('Enter');

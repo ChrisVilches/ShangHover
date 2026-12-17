@@ -205,7 +205,9 @@
     host.style.cssText =
       'all:initial;position:fixed;inset:auto;left:0;top:0;margin:0;padding:0;border:0;' +
       'background:transparent;overflow:visible;width:auto;height:auto;z-index:2147483647;display:none;';
-    shadow = host.attachShadow({ mode: 'closed' });
+    // Open, so keyboard extensions (Vimium…) can find a focused text field inside and
+    // let the keys through to it.
+    shadow = host.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
     style.textContent = ZhPopupCSS + '\n.zh-popup{position:relative}\n.zh-popup.flash{outline:2px solid var(--accent)}';
     shadow.append(style);
@@ -429,7 +431,7 @@
       lookupAt(mouse.x, mouse.y);
       return;
     }
-    // (The popup's question box is focused inside the closed shadow root.)
+    // (The popup's question box is focused inside the shadow root.)
     if (!current || e.ctrlKey || e.metaKey || e.altKey || isEditable(document.activeElement) || isEditable(shadow?.activeElement)) return;
     const word = current.result.groups[0]?.word;
     switch (e.key) {
@@ -482,7 +484,7 @@
     if (!current?.pinned) hide(); // e.g. a link in the answer opened a tab
   }
 
-  // A pinned popup closes on a click anywhere else (closed shadow root: clicks inside
+  // A pinned popup closes on a click anywhere else (shadow root: clicks inside
   // are retargeted to the host).
   function onPointerDown(e) {
     if (current?.pinned && e.target !== host) hide();

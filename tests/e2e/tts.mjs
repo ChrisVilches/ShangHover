@@ -183,7 +183,7 @@ for (const name of browsers) {
     await sleep(1000);
     check(`${name}: toolbar popup speak buttons`, (await pop.$$('#results [data-speak]')).length > 0);
 
-    // In-page popup: hover a word and press S. The popup lives in a closed shadow root,
+    // In-page popup: hover a word and press S. The popup lives in a shadow root,
     // so success is observed through the audio cache gaining a clip.
     const server = http.createServer((_req, res) => {
       res.setHeader('content-type', 'text/html; charset=utf-8');

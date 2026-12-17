@@ -106,8 +106,11 @@ Alternatives considered:
 - *Dictionary in the content script*: would load 13 MB into every tab.
 
 ### Popup isolation
-The popup is a `<shang-hover>` element appended to `<html>` with a **closed shadow
-root**, so page CSS can't restyle it and page scripts can't read it. The host has
+The popup is a `<shang-hover>` element appended to `<html>` with a **shadow root**, so
+page CSS can't restyle it. The root is open: keyboard extensions such as Vimium only
+know a text field has focus by walking `activeElement.shadowRoot`, and with a closed root
+they'd run their commands while you type in the AI question box. The trade-off is that
+page scripts can read the popup (the word and the AI answer), nothing secret. The host has
 `all: initial` and the `popover="manual"` attribute: `showPopover()` puts it in the top
 layer above modals and fullscreen elements, and a max `z-index` is the fallback. All
 dictionary text is inserted with `textContent`, never as HTML.
