@@ -100,6 +100,12 @@
     aiTemperature: 0.3,
     aiMaxTokens: 800,
     aiPrompts: DEFAULT_PROMPTS,
+    // The "Ask" link, always first in the prompt bar: the reader types a question, which
+    // is sent after this template (same placeholders as the prompts).
+    aiAsk: true,
+    aiAskTemplate:
+      "I'm studying the word {word} ({pinyin}), which I found in this sentence:\n\n> {sentence}\n\n" +
+      'Dictionary senses: {definitions}\n\nMy question:',
 
     // --- Appearance ---
     theme: 'auto', // 'auto' or the id of a theme in shared/popup-style.js
@@ -204,6 +210,10 @@
     return { provider, baseUrl, model: s.aiModel.trim() || preset.models[0] || '' };
   }
 
+  // Prompt id of the "Ask" link (not in aiPrompts) and the longest question it sends.
+  const ASK_ID = 'ask';
+  const MAX_QUESTION = 500;
+
   // Replaces {name} placeholders with vars[name]; unknown placeholders are kept as-is.
   function fillTemplate(template, vars) {
     return String(template).replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(vars, k) ? String(vars[k] ?? '') : m));
@@ -265,5 +275,6 @@
     DEFAULTS, PRESETS, load, save, reset, onChange, compilePattern, isPatternValid, isUrlDisabled,
     loadTtsAvailable, onTtsAvailableChange,
     AI_PROVIDERS, DEFAULT_PROMPTS, loadAiAvailable, onAiAvailableChange, aiEndpoint, fillTemplate,
+    ASK_ID, MAX_QUESTION,
   };
 })();

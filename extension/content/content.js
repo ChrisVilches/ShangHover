@@ -429,7 +429,8 @@
       lookupAt(mouse.x, mouse.y);
       return;
     }
-    if (!current || e.ctrlKey || e.metaKey || e.altKey || isEditable(document.activeElement)) return;
+    // (The popup's question box is focused inside the closed shadow root.)
+    if (!current || e.ctrlKey || e.metaKey || e.altKey || isEditable(document.activeElement) || isEditable(shadow?.activeElement)) return;
     const word = current.result.groups[0]?.word;
     switch (e.key) {
       case 'Escape':

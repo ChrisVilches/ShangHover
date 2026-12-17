@@ -34,6 +34,13 @@ test('buildMessages fills the system prompt language and the template', () => {
   assert.deepEqual(user, { role: 'user', content: 'Explain 学习' });
 });
 
+test('buildMessages adds the reader\'s question after the template, as written', () => {
+  const fill = (template, question) => buildMessages(template, { word: '学习' }, question)[1].content;
+  assert.equal(fill('Studying {word}.', 'why {word}?'), 'Studying 学习.\n\nwhy {word}?');
+  assert.equal(fill('', 'why?'), 'why?');
+  assert.equal(fill('Explain {word}', ''), 'Explain 学习');
+});
+
 test('streams deltas, sends portable fields, ignores reasoning', async () => {
   let seen;
   const all = delta('**学') + event({ choices: [{ delta: { reasoning_content: 'hmm' } }] }) + delta('习**') +

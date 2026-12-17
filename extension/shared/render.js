@@ -59,10 +59,15 @@
     return svg;
   }
 
-  // Prompt links at the bottom of the popup; ZhAi handles the clicks.
+  // Prompt links at the bottom of the popup, after "Ask" (a question typed by the
+  // reader); ZhAi handles the clicks.
   function aiBar(s) {
-    if (!s.aiAvailable || !s.aiPrompts?.length) return null;
+    if (!s.aiAvailable || !(s.aiAsk || s.aiPrompts?.length)) return null;
     return h('footer', { class: 'ai-bar' },
+      s.aiAsk ? h('button', {
+        type: 'button', class: 'ai-prompt', 'data-ai-prompt': ZhSettings.ASK_ID, 'data-ai-label': 'Ask', 'data-ai-ask': '',
+        title: 'Ask AI your own question about this word',
+      }, sparkle(), h('span', { text: 'Ask…' })) : null,
       s.aiPrompts.map((p) => h('button', {
         type: 'button', class: 'ai-prompt', 'data-ai-prompt': p.id, 'data-ai-label': p.label, title: `Ask AI: ${p.label}`,
       }, sparkle(), h('span', { text: p.label }))));

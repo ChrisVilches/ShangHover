@@ -210,6 +210,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .prompt textarea { background: var(--card); resize: vertical; min-height: 5.5em; }
 .prompt-head button { padding: 4px 10px; }
 .prompt-head button:disabled { visibility: hidden; }
+.prompt-ask { margin-bottom: 12px; }
+.prompt-ask .row { margin: 0 0 8px; }
+.prompt-ask textarea:disabled { opacity: 0.5; }
 #ai .row > button { white-space: nowrap; }
 
 /* Toggletips (tooltip.js): a "?" right after a label's text, opening a popover below it. */

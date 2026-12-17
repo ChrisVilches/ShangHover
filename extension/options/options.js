@@ -121,7 +121,8 @@ function updateDependents() {
   toggle('maxSubwords', settings.showSubwords);
   toggle('popupOpacity', settings.popupTranslucent);
   toggle('popupBlur', settings.popupTranslucent);
-  toggle('primaryScript', settings.scriptMode !== 'simplified' && settings.scriptMode !== 'traditional');
+  toggle('aiAskTemplate', settings.aiAsk);
+  toggle('primaryScript',settings.scriptMode !== 'simplified' && settings.scriptMode !== 'traditional');
   for (const k of ['charReadings', 'charStrokes', 'charRadical', 'charDecomposition', 'charEtymology', 'charVariants', 'charUnihanDefinition']) {
     toggle(k, settings.showCharacters);
   }
@@ -660,6 +661,8 @@ document.getElementById('aiPromptAdd').addEventListener('click', async () => {
 
 document.getElementById('aiPromptsReset').addEventListener('click', async () => {
   await savePrompts(ZhSettings.DEFAULT_PROMPTS);
+  await save({ aiAskTemplate: ZhSettings.DEFAULTS.aiAskTemplate });
+  writeControl(form.elements.aiAskTemplate, settings.aiAskTemplate);
   setAiStatus('Default prompts restored.', 'ok');
 });
 

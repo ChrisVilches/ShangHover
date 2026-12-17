@@ -160,10 +160,10 @@ Policies (`media-src`) can't block it, and no audio data passes through the page
 
 ```
  popup ✨ link / A key ─► ZhAi.run ─► chrome.runtime.connect({ name: 'ai' })
-   port.postMessage({ promptId, vars: { word, pinyin, definitions, sentence } })
+   port.postMessage({ promptId, vars: { word, pinyin, definitions, sentence }, question })
                                            background runAi():
                                              settings + aiEndpoint() + getSecret('aiKey:<provider>')
-                                             messages = [system(language), fillTemplate(prompt)]
+                                             messages = [system(language), fillTemplate(prompt) + question]
                                              key = SHA-256([baseUrl, model, temperature, maxTokens, messages])
                                              aiCache.get(key) ── hit ──► one delta + done{cached}
                                                   └─ miss ─► streamChat(): POST {base}/chat/completions
@@ -182,6 +182,9 @@ Policies (`media-src`) can't block it, and no audio data passes through the page
 - `aiAvailable` (`chrome.storage.local`, like `ttsAvailable`) is true once the active
   provider has a key, or, for custom servers, once a base URL and model are set. The
   background recomputes it whenever settings or keys change.
+- "Ask…" sends `promptId: 'ask'` with the typed `question` (clipped to 500 characters),
+  appended to `aiAskTemplate`. Since it's part of the messages, each question has its own
+  cache key.
 - The prompt list is part of the synced settings object. Unedited prompts aren't stored,
   so they follow the defaults. Edited prompts count toward `storage.sync`'s 8 KB
   per-item limit, and the settings page reports a failed save.

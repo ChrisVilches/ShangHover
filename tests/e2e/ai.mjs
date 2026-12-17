@@ -202,13 +202,13 @@ try {
   // and the fake server allows CORS anyway, so stub it. Verify the real prompt by hand.
   await opt.evaluate(() => { chrome.permissions.request = async () => true; });
 
-  // A custom server without a key is usable, so the links show (5 default prompts).
+  // A custom server without a key is usable, so the links show ("Ask" and the 5 default prompts).
   await opt.$eval('#sample', (el) => { el.value = '学习'; el.dispatchEvent(new Event('input')); });
   const links = await waitFor(async () => {
     const n = (await opt.$$('#preview .ai-bar .ai-prompt')).length;
     return n || null;
   });
-  check('custom server -> AI links in the preview', links === 5, `${links} links`);
+  check('custom server -> AI links in the preview', links === 6, `${links} links`);
 
   // Invalid key: custom servers save anyway but report the failed check.
   await opt.type('#aiKey', 'sk-wrong');
@@ -360,7 +360,7 @@ try {
   await opt.$eval('#aiPrompts .prompt:last-child .prompt-label', (el) => { el.value = 'Tones'; el.dispatchEvent(new Event('change', { bubbles: true })); });
   await sleep(400);
   check('edit prompt label', (await stored2()).at(-1).label === 'Tones');
-  await waitFor(async () => (await opt.$$('#preview .ai-prompt')).length === 6 || null);
+  await waitFor(async () => (await opt.$$('#preview .ai-prompt')).length === 7 || null);
   check('preview shows the new prompt', (await opt.$$eval('#preview .ai-prompt', (b) => b.map((x) => x.textContent))).includes('Tones'));
   await opt.click('#aiPrompts .prompt:first-child [data-remove]');
   await sleep(400);
@@ -372,6 +372,71 @@ try {
   await sleep(400);
   check('restore default prompts', JSON.stringify(await stored2()) === JSON.stringify(await opt.evaluate(() => ZhSettings.DEFAULT_PROMPTS)));
   check('defaults are not stored as a diff', !(await opt.evaluate(async () => 'aiPrompts' in ((await chrome.storage.sync.get('settings')).settings ?? {}))));
+
+  // Ask: the first link opens a box; the question is sent after the context template and
+  // cached per question.
+  const firstLink = () => opt.$eval('#preview .ai-prompt', (b) => b.dataset.aiPrompt);
+  await opt.$eval('#sample', (el) => { el.value = '学习'; el.dispatchEvent(new Event('input')); });
+  await waitFor(async () => (await opt.$$('#preview .ai-prompt')).length || null);
+  check('Ask is the first link', (await firstLink()) === 'ask');
+  const beforeAsk = requests.length;
+  await opt.click('#preview [data-ai-ask]');
+  await waitFor(async () => (await opt.$$('#preview .ai-input')).length || null);
+  check('Ask opens a focused question box', await opt.evaluate(() => document.activeElement?.matches('.ai-input')));
+  check('Ask is disabled while the box is empty', await opt.$eval('#preview [data-ai-send]', (b) => b.disabled));
+  await opt.keyboard.press('Enter');
+  await sleep(300);
+  check('Enter in an empty box sends nothing', requests.length === beforeAsk);
+  await opt.keyboard.type('why 学 here?');
+  await shot(opt, 'preview-ask');
+  await opt.keyboard.press('Enter');
+  const asked = await waitFor(() => opt.$eval('#preview .ai-answer', (el) => (el.getAttribute('aria-busy') || el.matches('.ai-compose') ? null : el.innerHTML)));
+  const askContent = requests.at(-1)?.body.messages[1].content ?? '';
+  check('question sent after the context', requests.length === beforeAsk + 1 && /^I'm studying the word 学习/.test(askContent) && askContent.endsWith('My question:\n\nwhy 学 here?'), JSON.stringify(askContent.slice(-50)));
+  check('answer shows the question', /class="ai-question">why 学 here\?</.test(asked ?? ''));
+  await opt.click('#preview [data-ai-ask]');
+  await waitFor(async () => (await opt.$$('#preview .ai-input')).length || null);
+  check('Ask again holds the last question', (await opt.$eval('#preview .ai-input', (el) => el.value)) === 'why 学 here?');
+  await opt.keyboard.type('what about 习?'); // replaces the selected question
+  await opt.click('#preview [data-ai-send]');
+  await waitFor(() => opt.$eval('#preview .ai-answer', (el) => (el.getAttribute('aria-busy') || el.matches('.ai-compose') ? null : true)));
+  check('another question is a new request', requests.length === beforeAsk + 2 && requests.at(-1).body.messages[1].content.endsWith('\n\nwhat about 习?'));
+  await opt.click('#preview [data-ai-ask]');
+  await opt.$eval('#preview .ai-input', (el) => { el.value = 'why 学 here?'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await opt.click('#preview [data-ai-send]');
+  const askCached = await waitFor(() => opt.$eval('#preview .ai-meta', (el) => (/cached/.test(el.textContent) ? true : null)));
+  check('the same question is served from the cache', Boolean(askCached) && requests.length === beforeAsk + 2);
+
+  // In the page, typing in the box doesn't trigger the popup's shortcuts (c, d, s, t…).
+  await page.bringToFront();
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.move(p.x + 1, p.y);
+  await waitFor(() => popupVisible(page));
+  const askLink = await waitFor(async () => (await popupQuery(cdp, '[data-ai-ask]'))?.center && popupQuery(cdp, '[data-ai-ask]'));
+  await page.mouse.move(askLink.center.x, askLink.center.y, { steps: 8 });
+  await page.mouse.click(askLink.center.x, askLink.center.y);
+  await waitFor(() => popupQuery(cdp, '.ai-input'));
+  const typed = 'does it mean "study together" in this sentence?';
+  await page.keyboard.type(typed);
+  await page.keyboard.press('Enter');
+  await waitFor(async () => {
+    const a = await popupQuery(cdp, '.ai-answer');
+    return a && !a.html.includes('aria-busy') && !a.html.includes('ai-compose') ? a : null;
+  });
+  const pageAsk = requests.at(-1)?.body.messages[1].content ?? '';
+  check('in-page question typed and sent intact, with the sentence', pageAsk.endsWith(`\n\n${typed}`) && pageAsk.includes('我们一起学习中文吧。'), JSON.stringify(pageAsk.slice(-60)));
+  await page.keyboard.press('Escape');
+  await sleep(300);
+  check('Esc closes the popup after asking', !(await popupVisible(page)));
+
+  // Ask can be turned off.
+  await opt.bringToFront();
+  await opt.click('input[name="aiAsk"]');
+  await sleep(400);
+  await waitFor(async () => ((await firstLink()) === 'explain') || null);
+  check('Ask off -> no Ask link, template disabled', (await firstLink()) === 'explain' && await opt.$eval('textarea[name="aiAskTemplate"]', (el) => el.disabled));
+  await opt.click('input[name="aiAsk"]');
+  await sleep(400);
 
   // Errors are shown in the popup.
   await opt.evaluate(() => ZhSettings.save({ aiModel: 'missing' }));

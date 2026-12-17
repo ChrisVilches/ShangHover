@@ -58,3 +58,9 @@ test('aiEndpoint resolves presets, custom URLs and default models', () => {
     { provider: 'custom', baseUrl: 'http://localhost:11434/v1', model: 'qwen3' });
   assert.equal(S.aiEndpoint({ ...base, aiProvider: 'bogus' }).provider, 'openai');
 });
+
+test('the Ask template uses known placeholders and its id is free', () => {
+  const known = new Set(['word', 'pinyin', 'definitions', 'sentence', 'language']);
+  for (const [, k] of S.DEFAULTS.aiAskTemplate.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(k), `{${k}}`);
+  assert.ok(!S.DEFAULT_PROMPTS.some((p) => p.id === S.ASK_ID));
+});

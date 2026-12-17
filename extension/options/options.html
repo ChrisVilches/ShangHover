@@ -266,6 +266,12 @@
           <code>{word}</code>, <code>{pinyin}</code>, <code>{definitions}</code> (the dictionary senses),
           <code>{sentence}</code> (the sentence around the word) and <code>{language}</code>. Try them in the preview.
         </p>
+        <div class="prompt prompt-ask">
+          <label class="row switch"><input type="checkbox" name="aiAsk"><span><b>Ask…</b>: always first, opens a box for your own question</span></label>
+          <textarea name="aiAskTemplate" rows="4" spellcheck="false" aria-label="Context sent before your question"></textarea>
+          <p class="hint">Sent first, with your question added after it, so the model knows what you're asking about.
+            Each question gets its own cached answer.</p>
+        </div>
         <div id="aiPrompts" class="prompt-list"></div>
         <div class="row">
           <button type="button" id="aiPromptAdd">Add prompt</button>

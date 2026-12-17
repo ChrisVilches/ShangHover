@@ -1,6 +1,7 @@
 // AI prompt links in the popup: sends the clicked prompt to the background over a port
-// and streams the Markdown answer into an answer panel above the prompt bar.
-// Plain script exposing globalThis.ZhAi. Depends on ZhRender (h) and ZhMarkdown.
+// and streams the Markdown answer into an answer panel above the prompt bar. "Ask" first
+// shows a box for the reader's question in the same panel.
+// Plain script exposing globalThis.ZhAi. Depends on ZhRender (h), ZhMarkdown and ZhSettings.
 (() => {
   const STATUS_TEXT = {
     loading: 'Asking…',
@@ -22,12 +23,16 @@
 
   // One controller per popup host. `getVars()` returns the template variables for the
   // current word; `onActivate()` runs when a prompt is clicked (the page pins the popup);
-  // `onClose()` handles the panel's close button; `onUpdate()` runs after the panel grows.
+  // `onClose()` handles the panel's close button and Esc in the question box; `onUpdate()`
+  // runs after the panel grows.
   function create({ getVars, onActivate = () => {}, onClose = () => {}, onUpdate = () => {} }) {
     let root = null;
-    let state = null; // { promptId, label, text, status, cached, truncated, error }
+    // { promptId, label, question, text, status, cached, truncated, error }; status 'input'
+    // is the question box, with the text typed so far in `draft`.
+    let state = null;
     let port = null;
     let frame = 0;
+    let focusInput = false; // focus the question box on the next update ('select' its text too)
 
     function disconnect() {
       try {
@@ -45,7 +50,30 @@
       state = null;
     }
 
+    function head(meta = []) {
+      const { h } = ZhRender;
+      return h('div', { class: 'ai-head' },
+        ZhRender.sparkle(),
+        h('span', { class: 'ai-title', text: state.label }),
+        h('span', { class: 'ai-meta' }, meta),
+        h('button', { type: 'button', class: 'ai-close', 'data-ai-close': '', title: 'Close (Esc)', 'aria-label': 'Close', text: '×' }));
+    }
+
+    function questionPanel() {
+      const { h } = ZhRender;
+      return h('section', { class: 'ai-answer ai-compose' },
+        head(),
+        h('textarea', {
+          class: 'ai-input', rows: '2', maxlength: String(ZhSettings.MAX_QUESTION), 'aria-label': 'Your question',
+          placeholder: 'What would you like to know about this word?', text: state.draft,
+        }),
+        h('div', { class: 'ai-compose-foot' },
+          h('span', { class: 'ai-hint', text: 'Enter to ask · Shift+Enter for a new line' }),
+          h('button', { type: 'button', class: 'ai-send', 'data-ai-send': '', disabled: !state.draft.trim(), text: 'Ask' })));
+    }
+
     function panel() {
+      if (state.status === 'input') return questionPanel();
       const { h } = ZhRender;
       const busy = isBusy(state);
       const body = h('div', { class: `ai-body md${state.status === 'streaming' ? ' streaming' : ''}` });
@@ -56,11 +84,8 @@
         meta.push(h('button', { type: 'button', class: 'ai-link', 'data-ai-regenerate': '', text: 'regenerate' }));
       }
       return h('section', { class: 'ai-answer', 'aria-live': 'polite', 'aria-busy': busy ? 'true' : null },
-        h('div', { class: 'ai-head' },
-          ZhRender.sparkle(),
-          h('span', { class: 'ai-title', text: state.label }),
-          h('span', { class: 'ai-meta' }, meta),
-          h('button', { type: 'button', class: 'ai-close', 'data-ai-close': '', title: 'Close (Esc)', 'aria-label': 'Close', text: '×' })),
+        head(meta),
+        state.question ? h('div', { class: 'ai-question', text: state.question }) : null,
         busy && !state.text ? h('div', { class: 'ai-status', text: STATUS_TEXT[state.status] ?? STATUS_TEXT.loading }) : null,
         body,
         state.truncated ? h('div', { class: 'ai-note', text: 'The answer was cut off. Raise "Max answer length" in the settings for longer answers.' }) : null,
@@ -91,6 +116,14 @@
       else root.querySelector('.ai-bar')?.before(el);
       onUpdate();
       if (follow) root.scrollTop = root.scrollHeight;
+      const input = el.querySelector('.ai-input');
+      if (input && focusInput) {
+        input.focus({ preventScroll: true });
+        // Just opened: a previous question is selected, easy to replace or edit.
+        if (focusInput === 'select') input.select();
+        else input.setSelectionRange(input.value.length, input.value.length);
+      }
+      focusInput = false;
     }
 
     const scheduleUpdate = () => {
@@ -105,15 +138,39 @@
       scheduleUpdate();
     }
 
-    function run(promptId, label, { regenerate = false } = {}) {
-      const vars = getVars();
-      if (!vars) return;
-      disconnect();
-      state = { promptId, label, text: '', status: 'loading', cached: false, truncated: false, error: '' };
+    // Shows a fresh panel for `state` and scrolls the popup to it.
+    function show() {
       onActivate();
       update();
       const answer = root?.querySelector('.ai-answer');
       if (answer) root.scrollTop = Math.max(0, answer.offsetTop - 8);
+    }
+
+    // Opens the question box for "Ask", holding the last question asked about this word.
+    function ask() {
+      if (!getVars()) return;
+      if (state?.status === 'input') {
+        root?.querySelector('.ai-input')?.focus({ preventScroll: true });
+        return;
+      }
+      const draft = state?.question ?? '';
+      disconnect();
+      state = { promptId: ZhSettings.ASK_ID, label: 'Ask', draft, status: 'input' };
+      focusInput = 'select';
+      show();
+    }
+
+    function send() {
+      const question = state?.status === 'input' ? state.draft.trim() : '';
+      if (question) run(state.promptId, state.label, { question });
+    }
+
+    function run(promptId, label, { regenerate = false, question = '' } = {}) {
+      const vars = getVars();
+      if (!vars) return;
+      disconnect();
+      state = { promptId, label, question, text: '', status: 'loading', cached: false, truncated: false, error: '' };
+      show();
       let p;
       try {
         p = chrome.runtime.connect({ name: 'ai' });
@@ -149,19 +206,22 @@
           fail('The connection to the extension was lost. Try again.', 'extension');
         }
       });
-      p.postMessage({ promptId, vars, regenerate });
+      p.postMessage({ promptId, vars, question, regenerate });
     }
 
     function onClick(e) {
-      const target = e.target.closest?.('[data-ai-prompt], [data-ai-regenerate], [data-ai-close]');
+      const target = e.target.closest?.('[data-ai-prompt], [data-ai-regenerate], [data-ai-close], [data-ai-send]');
       if (!target || !root?.contains(target)) return;
       e.preventDefault();
       e.stopPropagation();
       if (target.hasAttribute('data-ai-close')) onClose();
+      else if (target.hasAttribute('data-ai-send')) send();
       else if (target.hasAttribute('data-ai-regenerate')) {
-        if (state) run(state.promptId, state.label, { regenerate: true });
+        if (state) run(state.promptId, state.label, { regenerate: true, question: state.question });
       } else if (isBusy(state)) {
         // A request is in progress: it has to finish (or be closed) before another starts.
+      } else if (target.hasAttribute('data-ai-ask')) {
+        ask(); // also after an answer, to ask something else
       } else if (state?.promptId === target.dataset.aiPrompt && state.status !== 'error') {
         // Same prompt again: keep the answer.
       } else {
@@ -169,10 +229,37 @@
       }
     }
 
-    // Binds to a freshly rendered popup, restoring the answer panel if there is one.
+    function onInput(e) {
+      if (!e.target.matches?.('.ai-input') || state?.status !== 'input') return;
+      state.draft = e.target.value;
+      const button = root.querySelector('[data-ai-send]');
+      if (button) button.disabled = !state.draft.trim();
+    }
+
+    // Keys typed in the question box stay there: neither the popup's shortcuts nor the
+    // page's own see them.
+    function onKeyDown(e) {
+      if (!e.target.matches?.('.ai-input')) return;
+      e.stopPropagation();
+      if (e.isComposing || e.keyCode === 229) return; // IME composition (pinyin input)
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    }
+
+    // Binds to a freshly rendered popup, restoring the answer panel if there is one (and
+    // the question box's focus, if it had it).
     function attach(el) {
+      const input = root?.querySelector('.ai-input');
+      if (input && input.getRootNode().activeElement === input) focusInput = true;
       root = el;
       el.addEventListener('click', onClick);
+      el.addEventListener('input', onInput);
+      el.addEventListener('keydown', onKeyDown);
       if (state) update();
     }
 

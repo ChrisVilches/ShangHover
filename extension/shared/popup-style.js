@@ -236,6 +236,22 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .ai-status { margin-top: 6px; color: var(--muted); animation: zh-pulse 1.2s ease-in-out infinite; }
 .ai-note { margin-top: 6px; font-size: 0.85em; color: var(--muted); font-style: italic; }
 .ai-error { margin: 6px 0 0; }
+.ai-question { margin-top: 4px; font-size: 0.9em; color: var(--muted); font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-input {
+  all: unset; display: block; box-sizing: border-box; width: 100%; min-height: 2.8em; margin-top: 6px; padding: 4px 6px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg);
+  font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; resize: vertical; cursor: text;
+}
+.ai-input::placeholder { color: var(--muted); }
+.ai-input:focus { border-color: var(--ai); }
+.ai-compose-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.8em; color: var(--muted); }
+.ai-hint { flex: 1; }
+.ai-send {
+  all: unset; padding: 2px 12px; border-radius: 999px; background: var(--ai); color: var(--bg);
+  font-weight: 600; cursor: pointer;
+}
+.ai-send:focus-visible { outline: 2px solid var(--ai); outline-offset: 2px; }
+.ai-send:disabled { opacity: 0.45; cursor: default; }
 .ai-body.streaming > :last-child::after {
   content: ""; display: inline-block; width: 0.45em; height: 1em; margin-left: 2px; vertical-align: -0.12em;
   background: var(--ai); animation: zh-pulse 0.9s ease-in-out infinite;

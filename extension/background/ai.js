@@ -19,12 +19,14 @@ export class AiError extends Error {
   }
 }
 
-// [system, user] messages for a prompt template and the hovered word's variables.
-export function buildMessages(template, vars) {
+// [system, user] messages for a prompt template and the hovered word's variables. The
+// reader's own `question` (the "Ask" link) follows the filled template as written.
+export function buildMessages(template, vars, question = '') {
   const fill = globalThis.ZhSettings.fillTemplate;
+  const prompt = [fill(template, vars), question].filter((s) => s.trim()).join('\n\n');
   return [
     { role: 'system', content: fill(SYSTEM_PROMPT, vars) },
-    { role: 'user', content: fill(template, vars) },
+    { role: 'user', content: prompt },
   ];
 }
 

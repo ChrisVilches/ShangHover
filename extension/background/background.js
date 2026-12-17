@@ -122,7 +122,7 @@ async function syncAiAvailable() {
 const clip = (value, max) => String(value ?? '').slice(0, max);
 
 // Answers one prompt over a port named 'ai' (one port per request). The content script
-// sends { promptId, vars, regenerate } and receives
+// sends { promptId, vars, question, regenerate } (question only for the "Ask" link) and receives
 //   { type: 'thinking' }* { type: 'delta', text }* then { type: 'done', cached, truncated }
 //   or { type: 'error', error, code }.
 // Disconnecting the port (popup closed) aborts the request.
@@ -143,8 +143,14 @@ async function runAi(port, message) {
   };
   try {
     const settings = await ZhSettings.load();
-    const prompt = settings.aiPrompts.find((p) => p.id === message?.promptId);
+    const ask = message?.promptId === ZhSettings.ASK_ID;
+    const prompt = ask
+      ? settings.aiAsk && { template: settings.aiAskTemplate }
+      : settings.aiPrompts.find((p) => p.id === message?.promptId);
     if (!prompt) throw new AiError('This prompt no longer exists. Reopen the popup.', { code: 'config' });
+    // Part of the messages, so each question gets its own cached answer.
+    const question = ask ? clip(message.question, ZhSettings.MAX_QUESTION).trim() : '';
+    if (ask && !question) throw new AiError('Type a question first.', { code: 'config' });
     const { provider, baseUrl, model } = ZhSettings.aiEndpoint(settings);
     const apiKey = await getSecret(aiKeyName(provider));
     if (!apiKey && provider !== 'custom') {
@@ -158,7 +164,7 @@ async function runAi(port, message) {
       sentence: clip(v.sentence, 400),
       language: settings.aiLanguage || 'English',
     };
-    const messages = buildMessages(prompt.template, vars);
+    const messages = buildMessages(prompt.template, vars, question);
     const temperature = settings.aiTemperature;
     const maxTokens = settings.aiMaxTokens;
     const key = await cacheKey([baseUrl, model, temperature, maxTokens, messages]);
