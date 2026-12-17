@@ -15,6 +15,16 @@
 
   <main class="layout">
     <form id="form" class="settings" autocomplete="off">
+      <div class="tabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" id="tab-general" data-hash="general" aria-selected="true" tabindex="0">General</button>
+        <button type="button" role="tab" id="tab-popup" data-hash="popup" aria-selected="false" tabindex="-1">Popup content</button>
+        <button type="button" role="tab" id="tab-appearance" data-hash="appearance" aria-selected="false" tabindex="-1">Appearance</button>
+        <button type="button" role="tab" id="tab-ai" data-hash="ai-prompts" aria-selected="false" tabindex="-1">AI</button>
+        <button type="button" role="tab" id="tab-speech" data-hash="speech" aria-selected="false" tabindex="-1">Speech</button>
+        <button type="button" role="tab" id="tab-about" data-hash="about" aria-selected="false" tabindex="-1">About</button>
+      </div>
+
+      <div role="tabpanel" id="panel-general" aria-labelledby="tab-general">
       <section>
         <h2>General</h2>
         <label class="row switch">
@@ -57,7 +67,9 @@
           <span id="testResult" class="test-result"></span>
         </label>
       </section>
+      </div>
 
+      <div role="tabpanel" id="panel-popup" aria-labelledby="tab-popup" hidden="until-found">
       <section>
         <h2>Popup content</h2>
         <div class="row presets">
@@ -135,7 +147,9 @@
           <label class="row switch"><input type="checkbox" name="charUnihanDefinition"><span>Unihan definition</span></label>
         </div>
       </section>
+      </div>
 
+      <div role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" hidden="until-found">
       <section>
         <h2>Appearance</h2>
         <label class="row">
@@ -167,7 +181,9 @@
           </select>
         </label>
       </section>
+      </div>
 
+      <div role="tabpanel" id="panel-ai" aria-labelledby="tab-ai" hidden="until-found">
       <section id="ai">
         <h2>AI prompts</h2>
         <p class="hint">
@@ -253,7 +269,9 @@
         </div>
         <p id="aiStatus" class="tts-status" role="status" aria-live="polite"></p>
       </section>
+      </div>
 
+      <div role="tabpanel" id="panel-speech" aria-labelledby="tab-speech" hidden="until-found">
       <section id="tts">
         <h2>Text-to-speech (Soniox)</h2>
         <p class="hint">
@@ -316,7 +334,9 @@
         </div>
         <p id="ttsStatus" class="tts-status" role="status" aria-live="polite"></p>
       </section>
+      </div>
 
+      <div role="tabpanel" id="panel-about" aria-labelledby="tab-about" hidden="until-found">
       <section>
         <h2>Keyboard</h2>
         <ul class="keys">
@@ -333,10 +353,22 @@
           (Chrome) or <em>Manage Extension Shortcuts</em> in <code>about:addons</code> (Firefox).</p>
       </section>
 
+      <section class="about">
+        <h2>About the data</h2>
+        <p id="dataInfo"></p>
+        <p>
+          Word data: <a href="https://cc-cedict.org/wiki/" target="_blank" rel="noopener">CC-CEDICT</a>
+          (CC BY-SA 4.0). Character data: <a href="https://www.unicode.org/charts/unihan.html" target="_blank" rel="noopener">Unicode Unihan</a>
+          and <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> (LGPL).
+          HSK lists: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener">complete-hsk-vocabulary</a> (MIT).
+        </p>
+      </section>
+
       <section>
         <h2>Reset</h2>
         <button type="button" id="reset" class="danger">Restore default settings</button>
       </section>
+      </div>
     </form>
 
     <aside class="preview-pane">
@@ -351,17 +383,6 @@
       </div>
     </aside>
   </main>
-
-  <footer class="about">
-    <h2>About the data</h2>
-    <p id="dataInfo"></p>
-    <p>
-      Word data: <a href="https://cc-cedict.org/wiki/" target="_blank" rel="noopener">CC-CEDICT</a>
-      (CC BY-SA 4.0). Character data: <a href="https://www.unicode.org/charts/unihan.html" target="_blank" rel="noopener">Unicode Unihan</a>
-      and <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> (LGPL).
-      HSK lists: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener">complete-hsk-vocabulary</a> (MIT).
-    </p>
-  </footer>
 
   <script src="../shared/pinyin.js"></script>
   <script src="../shared/settings.js"></script>

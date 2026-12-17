@@ -175,9 +175,12 @@ values that differ from the defaults are stored. Presets:
 - **Full**: everything, all entries, more sub-words.
 
 Individual toggles cover every section listed above, plus theme (system/light/dark),
-text size, headword size, popup width and popup position. The options page shows a live preview of any
-sample word, and the content script runs on the options page too, so the sample
-sentence can be hovered.
+text size, headword size, popup width and popup position. The options page groups its
+settings into tabs (General, Popup content, Appearance, AI, Speech, About). The selected
+tab is kept in the URL hash (`#general`, `#popup`, `#appearance`, `#ai-prompts`, `#speech`,
+`#about`), and find-in-page still searches every tab and switches to the one with the
+match. A live preview of any sample word stays visible next to every tab, and the content
+script runs on the options page too, so the sample sentence can be hovered.
 
 ## Toolbar popup
 

@@ -14,6 +14,47 @@ let statusTimer = 0;
 let previewSeq = 0;
 let previewResult = null;
 
+// --- Tabs ----------------------------------------------------------------------
+// Selection follows focus. Inactive panels are hidden="until-found", so find-in-page
+// still reaches every setting and switches to its tab. The selected tab is kept in the
+// URL hash; the hashes differ from element IDs so the page never jumps to an anchor.
+
+const tablist = form.querySelector('[role="tablist"]');
+const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+const panelFor = (tab) => document.querySelector(`[role="tabpanel"][aria-labelledby="${tab.id}"]`);
+
+function selectTab(tab, focus = false) {
+  for (const t of tabs) {
+    const selected = t === tab;
+    t.ariaSelected = String(selected);
+    t.tabIndex = selected ? 0 : -1;
+    panelFor(t).hidden = selected ? false : 'until-found';
+  }
+  if (focus) tab.focus();
+  tab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+  history.replaceState(null, '', `#${tab.dataset.hash}`);
+}
+
+tablist.addEventListener('click', (e) => {
+  const tab = e.target.closest('[role="tab"]');
+  if (tab) selectTab(tab);
+});
+
+tablist.addEventListener('keydown', (e) => {
+  const i = tabs.indexOf(document.activeElement);
+  const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (i < 0 || next === undefined) return;
+  e.preventDefault();
+  selectTab(tabs[(next + tabs.length) % tabs.length], true);
+});
+
+form.addEventListener('beforematch', (e) => {
+  const panel = e.target.closest('[role="tabpanel"]');
+  if (panel) selectTab(document.getElementById(panel.getAttribute('aria-labelledby')));
+});
+
+selectTab(tabs.find((t) => `#${t.dataset.hash}` === location.hash) ?? tabs[0]);
+
 // Text, number and textarea fields save on `change` (blur/enter), others on every input.
 const savesOnChange = (el) => el.tagName === 'TEXTAREA' || el.type === 'number' || el.type === 'text';
 

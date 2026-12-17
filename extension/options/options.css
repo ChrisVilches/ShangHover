@@ -23,7 +23,9 @@
 
 * { box-sizing: border-box; }
 :root { --gutter: clamp(12px, 4vw, 24px); }
-[hidden] { display: none !important; }
+/* Inactive tab panels use hidden="until-found", which must keep its own rendering so
+   find-in-page can reveal them. */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
 body {
   margin: 0;
   background: var(--bg);
@@ -63,18 +65,63 @@ h1 { margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 12px
 }
 /* Below this the settings column gets too narrow for label + control rows. */
 @media (width < 1000px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .preview-pane { order: -1; }
 }
 
-.settings > section, .sticky {
+[role="tabpanel"] > section, .sticky {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: clamp(16px, 4vw, 26px) clamp(14px, 4vw, 30px);
   margin-bottom: 28px;
 }
-.settings > section, .preview-pane { container-type: inline-size; }
+[role="tabpanel"] > section, .preview-pane { container-type: inline-size; }
+
+/* One row of tabs; it scrolls sideways when the column is too narrow, with each edge
+   fading out while more tabs lie beyond it. */
+@property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  --fade-size: 2.5rem;
+  scroll-padding-inline: var(--fade-size);
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: reveal-fade-start linear both, hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+@keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
+@keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
+.tabs [role="tab"] {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tabs [role="tab"]:hover { color: var(--fg); }
+.tabs [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tabs [aria-selected="true"] { color: var(--accent); }
+.tabs [aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 3px solid var(--accent);
+}
 .sticky { position: sticky; top: 24px; }
 h2 { margin: 0 0 18px; font-size: 1.1rem; }
 h3 { margin: 30px 0 10px; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -136,8 +183,7 @@ button.danger { color: var(--accent); }
 .preview .zh-popup { max-width: none; max-height: none; }
 .sample-text { font-size: 1.15rem; line-height: 1.8; color: var(--muted); margin: 20px 0 0; }
 
-.about { max-width: 1180px; margin: 0 auto; padding: 8px var(--gutter) 48px; color: var(--muted); font-size: 0.9em; line-height: 1.6; }
-.about h2 { color: var(--fg); }
+.about p { color: var(--muted); font-size: 0.9em; line-height: 1.6; }
 
 #tts input[type="password"], #tts input[name="ttsVoice"], #tts input[name="ttsStyle"] { flex: 1; min-width: min(160px, 100%); max-width: 360px; }
 .key-state { font-weight: 600; }

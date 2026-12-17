@@ -111,6 +111,8 @@ for (const name of browsers) {
     const alerts = [];
     opt.on('dialog', (d) => { alerts.push(d.message()); d.accept(); });
     await sleep(1000);
+    await opt.click('#tab-speech');
+    check(`${name}: Speech tab shows its panel`, await opt.$eval('#panel-speech', (el) => !el.hidden));
 
     check(`${name}: no key -> TTS off`, /Not set/.test(await opt.$eval('#ttsKeyState', (el) => el.textContent)));
     await opt.$eval('#sample', (el) => { el.value = '学习'; el.dispatchEvent(new Event('input')); });

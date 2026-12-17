@@ -164,8 +164,9 @@ try {
   // Settings errors are shown with a native alert.
   const alerts = [];
   opt.on('dialog', (d) => { alerts.push(d.message()); d.accept(); });
-  await opt.goto(`${base}options/options.html`);
+  await opt.goto(`${base}options/options.html#ai-prompts`);
   await sleep(800);
+  check('hash opens the AI tab', await opt.$eval('#panel-ai', (el) => !el.hidden && el.previousElementSibling.hidden));
 
   // No provider usable yet: no links.
   await opt.$eval('#sample', (el) => { el.value = '学习'; el.dispatchEvent(new Event('input')); });
