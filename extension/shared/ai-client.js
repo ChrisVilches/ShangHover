@@ -103,7 +103,9 @@
       return h('section', { class: 'ai-answer', 'aria-live': 'polite', 'aria-busy': busy ? 'true' : null },
         head(meta),
         state.question ? h('div', { class: 'ai-question', text: state.question }) : null,
-        busy && !state.text ? h('div', { class: 'ai-status', text: STATUS_TEXT[state.status] ?? STATUS_TEXT.loading }) : null,
+        busy && !state.text ? h('div', { class: 'ai-status' },
+          h('span', { class: 'ai-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+          h('span', { class: 'ai-shimmer', text: STATUS_TEXT[state.status] ?? STATUS_TEXT.loading })) : null,
         body,
         state.truncated ? h('div', { class: 'ai-note', text: 'The answer was cut off. Raise "Max answer length" in the settings for longer answers.' }) : null,
         state.status === 'error' ? h('div', { class: 'tts-error ai-error', role: 'alert', text: state.error }) : null);
