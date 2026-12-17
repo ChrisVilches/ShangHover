@@ -35,6 +35,18 @@ loading unpacked extensions from the command line through puppeteer's pipe trans
 (`enableExtensions`). Firefox installs the add-on as a temporary extension over WebDriver
 BiDi. Pass `--screenshots DIR` to save a screenshot of each step.
 
+All tests use `node:test` and `node:assert/strict`. The e2e files are run directly
+(`node tests/e2e/<file>.mjs`, not `node --test`) so they get their command-line
+arguments. Their tests run in order and share one browser, each continuing from where the
+last left off, so one failure can cause later ones in the same suite. A browser that
+isn't installed, or a missing `SONIOX_API_KEY`, is reported as a skipped suite; a browser
+that is installed but fails to launch is a failure. Shared launch, polling and screenshot
+helpers live in `tests/e2e/helpers.mjs`. Hooks that close the browser and the local HTTP
+server belong inside a `describe`: when a file is run directly, the root suite only ends
+on `beforeExit`, which an open server never allows. Assertions on text that could contain
+an API key use `assert.ok` with a fixed message, because `assert.match`/`equal` print the
+actual value when they fail.
+
 ## Releasing
 
 1. Bump `version` in `extension/manifest.json` (and `package.json`).
