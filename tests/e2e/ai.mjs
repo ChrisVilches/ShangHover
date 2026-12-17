@@ -386,6 +386,8 @@ try {
   await waitFor(async () => (await opt.$$('#preview .ai-input')).length || null);
   check('Ask opens a focused question box', await opt.evaluate(() => document.activeElement?.matches('.ai-input')));
   check('Ask is disabled while the box is empty', await opt.$eval('#preview [data-ai-send]', (b) => b.disabled));
+  const previewContext = await opt.$eval('#preview .ai-context', (el) => el.textContent);
+  check('Ask box says when there is no sentence around the word', previewContext === 'Asking about 学习 (no sentence found around it)', previewContext);
   await opt.keyboard.press('Enter');
   await sleep(300);
   check('Enter in an empty box sends nothing', requests.length === beforeAsk);
@@ -419,6 +421,9 @@ try {
   await page.mouse.move(askLink.center.x, askLink.center.y, { steps: 8 });
   await page.mouse.click(askLink.center.x, askLink.center.y);
   await waitFor(() => popupQuery(cdp, '.ai-input'));
+  const pageContext = (await popupQuery(cdp, '.ai-context'))?.html ?? '';
+  check('Ask box shows the sentence it will send, with the word bolded',
+    pageContext.includes('found in the sentence:') && pageContext.includes('<blockquote class="ai-sentence">我们一起<b>学习</b>中文吧。</blockquote>'), pageContext);
   // Vimium's insert-mode check (mode_insert.js): follow activeElement through open shadow roots.
   const deepActive = await page.evaluate(() => {
     let el = document.activeElement;

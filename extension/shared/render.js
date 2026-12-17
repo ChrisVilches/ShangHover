@@ -66,6 +66,8 @@
     return h('footer', { class: 'ai-bar' },
       s.aiAsk ? h('button', {
         type: 'button', class: 'ai-prompt', 'data-ai-prompt': ZhSettings.ASK_ID, 'data-ai-label': 'Ask', 'data-ai-ask': '',
+        // The question box shows the sentence only when the template sends it.
+        'data-ai-sentence': String(s.aiAskTemplate ?? '').includes('{sentence}'),
         title: 'Ask AI your own question about this word',
       }, sparkle(), h('span', { text: 'Ask…' })) : null,
       s.aiPrompts.map((p) => h('button', {

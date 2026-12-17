@@ -87,8 +87,10 @@ LLM about the hovered word and streams the answer into the popup as formatted Ma
   box in the popup for your own question (`Enter` asks, `Shift+Enter` adds a line, `Esc`
   closes; the popup's key shortcuts are off while typing). The question is sent after an
   editable context template (default: "I'm studying the word {word} ({pinyin}), which I
-  found in this sentence: … My question:"), so the model knows what it's about. Each
-  question gets its own cached answer. Clicking *Ask…* again reopens the box with the last
+  found in this sentence: … My question:"), so the model knows what it's about. Above the
+  box, the word and the sentence picked up from the page (if the template uses
+  `{sentence}`) are shown as they will be sent, so a badly cut sentence can be spotted
+  before asking. Each question gets its own cached answer. Clicking *Ask…* again reopens the box with the last
   question selected, to replace or refine it.
 - **Prompt editor**: rename, rewrite, reorder, delete or add prompts, and **Restore
   default prompts** at any time. Placeholders: `{word}`, `{pinyin}`, `{definitions}`

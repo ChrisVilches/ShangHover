@@ -59,10 +59,27 @@
         h('button', { type: 'button', class: 'ai-close', 'data-ai-close': '', title: 'Close (Esc)', 'aria-label': 'Close', text: '×' }));
     }
 
+    // What the question will be sent with, so the reader can check the sentence picked
+    // up from the page before asking. The word is bolded where it occurs in it.
+    function contextLine() {
+      const { h } = ZhRender;
+      const { word, sentence } = state.vars;
+      if (!state.withSentence) return h('div', { class: 'ai-context' }, 'Asking about ', h('b', { text: word }));
+      if (sentence === word) {
+        return h('div', { class: 'ai-context' }, 'Asking about ', h('b', { text: word }), ' (no sentence found around it)');
+      }
+      const i = sentence.indexOf(word);
+      const quote = i < 0 ? [sentence] : [sentence.slice(0, i), h('b', { text: word }), sentence.slice(i + word.length)];
+      return h('div', { class: 'ai-context' },
+        'Asking about ', h('b', { text: word }), ' found in the sentence:',
+        h('blockquote', { class: 'ai-sentence' }, quote));
+    }
+
     function questionPanel() {
       const { h } = ZhRender;
       return h('section', { class: 'ai-answer ai-compose' },
         head(),
+        contextLine(),
         h('textarea', {
           class: 'ai-input', rows: '2', maxlength: String(ZhSettings.MAX_QUESTION), 'aria-label': 'Your question',
           placeholder: 'What would you like to know about this word?', text: state.draft,
@@ -147,29 +164,31 @@
     }
 
     // Opens the question box for "Ask", holding the last question asked about this word.
+    // The vars are taken now and sent as shown, even if the page changes while typing.
     function ask() {
-      if (!getVars()) return;
       if (state?.status === 'input') {
         root?.querySelector('.ai-input')?.focus({ preventScroll: true });
         return;
       }
+      const vars = getVars();
+      if (!vars) return;
       const draft = state?.question ?? '';
+      const withSentence = Boolean(root?.querySelector('[data-ai-ask]')?.hasAttribute('data-ai-sentence'));
       disconnect();
-      state = { promptId: ZhSettings.ASK_ID, label: 'Ask', draft, status: 'input' };
+      state = { promptId: ZhSettings.ASK_ID, label: 'Ask', draft, vars, withSentence, status: 'input' };
       focusInput = 'select';
       show();
     }
 
     function send() {
       const question = state?.status === 'input' ? state.draft.trim() : '';
-      if (question) run(state.promptId, state.label, { question });
+      if (question) run(state.promptId, state.label, { question, vars: state.vars });
     }
 
-    function run(promptId, label, { regenerate = false, question = '' } = {}) {
-      const vars = getVars();
+    function run(promptId, label, { regenerate = false, question = '', vars = getVars() } = {}) {
       if (!vars) return;
       disconnect();
-      state = { promptId, label, question, text: '', status: 'loading', cached: false, truncated: false, error: '' };
+      state = { promptId, label, question, vars, text: '', status: 'loading', cached: false, truncated: false, error: '' };
       show();
       let p;
       try {
@@ -217,7 +236,7 @@
       if (target.hasAttribute('data-ai-close')) onClose();
       else if (target.hasAttribute('data-ai-send')) send();
       else if (target.hasAttribute('data-ai-regenerate')) {
-        if (state) run(state.promptId, state.label, { regenerate: true, question: state.question });
+        if (state) run(state.promptId, state.label, { regenerate: true, question: state.question, vars: state.vars });
       } else if (isBusy(state)) {
         // A request is in progress: it has to finish (or be closed) before another starts.
       } else if (target.hasAttribute('data-ai-ask')) {

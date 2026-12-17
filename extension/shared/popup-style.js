@@ -237,6 +237,9 @@ section.chars, section.subwords { margin-top: 8px; padding-top: 6px; border-top:
 .ai-note { margin-top: 6px; font-size: 0.85em; color: var(--muted); font-style: italic; }
 .ai-error { margin: 6px 0 0; }
 .ai-question { margin-top: 4px; font-size: 0.9em; color: var(--muted); font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-context { margin-top: 4px; font-size: 0.9em; color: var(--muted); overflow-wrap: anywhere; }
+.ai-context b { color: var(--fg); }
+.ai-sentence { margin: 4px 0 0; padding-left: 8px; border-left: 2px solid var(--line); max-height: 6em; overflow: auto; }
 .ai-input {
   all: unset; display: block; box-sizing: border-box; width: 100%; min-height: 2.8em; margin-top: 6px; padding: 4px 6px;
   border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg);
