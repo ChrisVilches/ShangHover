@@ -78,6 +78,17 @@
       },
     },
     {
+      id: 'studio', label: 'Studio Grey (DAW-style)', scheme: 'dark',
+      colors: {
+        'bg': '#363636', 'fg': '#dcdcdc', 'muted': '#9c9c9c', 'line': '#242424', 'border': '#1a1a1a', 'scrollbar': '#6e6e6e',
+        'shadow-color': '#dcdcdc',
+        'accent': '#ffa142', 'diff-line': '#5fd0e8', 'badge-bg': '#262626', 'ai': '#a8a0f5', 'ai-bg': '#2c2c2c',
+        'tone1': '#ff6b6b', 'tone2': '#ffb84d', 'tone3': '#a3e05c', 'tone4': '#5fc1f0', 'tone5': '#9c9c9c',
+        'hsk-low-bg': '#2c3a24', 'hsk-low-fg': '#bfe89b', 'hsk-mid-bg': '#223741', 'hsk-mid-fg': '#a6def0',
+        'hsk-high-bg': '#46361f', 'hsk-high-fg': '#ffcf8f', 'hsk-adv-bg': '#482828', 'hsk-adv-fg': '#ffadad',
+      },
+    },
+    {
       id: 'contrast', label: 'High contrast', scheme: 'dark',
       colors: {
         'bg': '#000000', 'fg': '#ffffff', 'muted': '#c4c4c4', 'line': '#4a4a4a', 'border': '#ffd400', 'scrollbar': '#ffd400',
