@@ -56,7 +56,7 @@ Which sounds are listed:
 - The readings of the entries shown for the matched word, in order. Each symbol appears
   once, where it first appears: 妈妈 *māma* lists ㄇ ㄚ, and 了 (*le*, *liǎo*) lists
   ㄌ ㄜ ㄧ ㄠ.
-- Erhua syllables (CC-CEDICT `nar3`) give the syllable's sounds plus ㄦ. Letters in
+- Erhua is a syllable of its own in CC-CEDICT (哪儿 `na3 r5`), so it adds ㄦ. Letters in
   entries such as AA制 are skipped.
 
 Each sound has a one-line hint and a card with:

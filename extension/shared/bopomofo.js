@@ -305,14 +305,14 @@
         'After ㄅ ㄆ ㄇ ㄈ (pinyin bo, po, mo, fo) a short w glide comes first, so bo sounds like “bwo”. After other consonants Zhuyin writes that glide: ㄨㄛ (pinyin -uo).',
         'The o of pinyin -ong and -iong is not ㄛ: those are ㄨㄥ and ㄩㄥ.',
       ],
-      example: { word: '我', pinyin: 'wo3' },
+      example: { word: '破', pinyin: 'po4' },
     },
     {
       sym: 'ㄜ', pinyin: 'e', ipa: 'ɤ', place: 'Vowel', aspiration: null,
       hint: 'like the u in “duh”, further back',
       mouth: 'Start from ㄛ, then unround the lips, keeping the tongue back and mid-height.',
       english: 'Close to the u in “duh”, said further back in the throat.',
-      differs: 'Not the e in “bed” (that’s ㄝ). Many speakers let it glide slightly, starting higher: “ɯ-uh”.',
+      differs: 'Not the e in “bed” (that’s ㄝ). Many speakers glide slightly: the tongue starts a little higher and relaxes into “uh”.',
       confuse: [['ㄛ', 'same tongue, lips rounded'], ['ㄝ', 'tongue forward, like the e in “bet”']],
       notes: [
         'In the neutral tone (的 ˙ㄉㄜ, 了 ˙ㄌㄜ) it weakens to a short, relaxed “uh”.',
@@ -431,7 +431,7 @@
       differs: 'It’s a whole syllable with no consonant before it (二 èr, 耳 ěr, 儿 ér). Many speakers open it to “ar” in the fourth tone.',
       confuse: [['ㄖ', 'a consonant that starts syllables']],
       notes: [
-        'As a suffix (erhua, 儿化), common in northern speech, it r-colours the syllable before it: 哪儿 nǎr. Zhuyin writes ㄦ after that syllable. A final -n or -i drops out before it: 玩儿 wánr sounds like “wahr”.',
+        'As a suffix (erhua, 儿化), common in northern speech, it r-colours the syllable before it: 哪儿 nǎr. Zhuyin writes ㄦ after that syllable. A final -n or -i is still written but drops out in speech: 玩儿 ㄨㄢˊㄦ sounds like “wahr”.',
       ],
       example: { word: '二', pinyin: 'er4' },
     },
@@ -439,16 +439,12 @@
 
   const BY_SYMBOL = new Map(SOUNDS.map((s) => [s.sym, s]));
 
-  // Zhuyin for one CEDICT syllable, or ''. Erhua syllables such as "nar3" have no Zhuyin
-  // of their own, so they're read as the syllable without the r, plus ㄦ.
+  // Zhuyin for one CEDICT syllable, or ''. CC-CEDICT writes erhua as a syllable of its own
+  // (哪儿 "na3 r5"), and "r5" is ˙ㄦ.
   function zhuyinOf(raw) {
     const { base, tone } = ZhPinyin.parseSyllable(raw);
     if (!tone) return ''; // letters and punctuation in entries such as "A A zhi4"
-    const z = ZhPinyin.zhuyinSyllable(base, tone);
-    if (z) return z;
-    const m = /^(.+[^e])r$/i.exec(base);
-    const stem = m && ZhPinyin.zhuyinSyllable(m[1], tone);
-    return stem ? `${stem}ㄦ` : '';
+    return ZhPinyin.zhuyinSyllable(base, tone) ?? '';
   }
 
   // The sounds of `pinyins` (CEDICT pinyin strings, such as "ni3 hao3"), each listed
