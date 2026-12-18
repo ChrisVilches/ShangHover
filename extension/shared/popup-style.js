@@ -253,6 +253,62 @@ section.chars, section.subwords { margin-top: 14px; padding-top: 12px; border-to
   overflow-wrap: anywhere;
 }
 
+/* --- Bopomofo pronunciation guide --- */
+.guide-open {
+  all: unset; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%;
+  margin-top: 10px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px;
+  font-size: 0.85em; color: var(--muted); cursor: pointer;
+}
+.guide-open:hover, .guide-open:focus-visible { color: var(--fg); background: var(--badge-bg); }
+.guide-open:focus-visible { outline: 2px solid var(--accent); }
+.guide-label { font-weight: 600; }
+.guide-syms { flex: 1; color: var(--fg); font-size: 1.1em; letter-spacing: 0.08em; overflow-wrap: anywhere; }
+.guide-arrow { font-size: 1.3em; line-height: 1; }
+.guide-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.guide-back {
+  all: unset; display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 8px;
+  border: 1px solid var(--line); border-radius: 999px; font-size: 0.85em; color: var(--muted); cursor: pointer;
+}
+.guide-back span { font-size: 1.3em; line-height: 1; }
+.guide-back:hover, .guide-back:focus-visible { color: var(--fg); background: var(--badge-bg); }
+.guide-back:focus-visible { outline: 2px solid var(--accent); }
+.guide-title { font-size: 0.72em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.guide-intro { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+.guide-word { font-size: calc(var(--font-size, 14px) * 1.5); line-height: 1.2; }
+.guide-note { margin: 6px 0 4px; font-size: 0.82em; color: var(--muted); }
+section.sounds { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sound { border-top: 1px dashed var(--line); }
+section.sounds .section-title + .sound { border-top: 0; }
+.sound > summary {
+  display: flex; align-items: baseline; gap: 10px; padding: 6px 0; cursor: pointer; list-style: none;
+}
+.sound > summary::-webkit-details-marker { display: none; }
+.sound > summary::after {
+  content: "›"; align-self: center; margin-left: auto; padding: 0 4px; font-size: 1.4em; line-height: 1;
+  color: var(--muted); transition: transform 0.15s ease;
+}
+.sound[open] > summary::after { transform: rotate(90deg); }
+.sound > summary:hover .sound-hint { color: var(--fg); }
+.sound > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.sound-sym { font-size: calc(var(--font-size, 14px) * 1.6); line-height: 1.1; min-width: 1.2em; color: var(--accent); }
+.sound-pinyin { font-weight: 600; min-width: 2.5em; white-space: nowrap; }
+.sound-hint { color: var(--muted); font-size: 0.9em; }
+.sound-body { padding: 0 0 10px; font-size: 0.92em; }
+.sound-body .badges { margin-top: 0; }
+.badge.aspirated { background: var(--hsk-high-bg); color: var(--hsk-high-fg); }
+.badge.unaspirated { background: var(--hsk-mid-bg); color: var(--hsk-mid-fg); }
+.badge.ipa { font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Noto Serif", serif; }
+.sound-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 10px 0 0; }
+.sound-facts dt {
+  font-size: 0.72em; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted);
+  font-weight: 600; padding-top: 0.25em;
+}
+.sound-facts dd { margin: 0; min-width: 0; }
+.sound-facts ul { margin: 0; padding-left: 1.1em; }
+.sound-facts li + li { margin-top: 3px; }
+.sound-ref { font-weight: 600; color: var(--accent); }
+.sound-example { font-size: 1.2em; margin-right: 4px; }
+
 /* --- AI prompts --- */
 .zh-popup.pinned { border-color: var(--accent); }
 .sparkle { width: 1em; height: 1em; fill: currentColor; flex: none; }

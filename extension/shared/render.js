@@ -256,10 +256,90 @@
       h('div', { class: 'char-body' }, readings, facts.length ? h('div', { class: 'facts' }, facts) : null, etymEl, unihan));
   }
 
+  // --- Bopomofo pronunciation guide --------------------------------------------
+
+  // The sounds of the entries shown for the main word, each once (ZhBopomofo.soundsOf).
+  function guideSounds(entries) {
+    return ZhBopomofo.soundsOf([...new Set(entries.map((e) => e.pinyin))]);
+  }
+
+  const ASPIRATION = {
+    aspirated: { text: 'puff of air', title: 'Aspirated: released with a strong puff of air' },
+    unaspirated: { text: 'no puff of air', title: 'Unaspirated: released without a puff of air' },
+  };
+
+  // One sound as a disclosure card: the summary is the symbol, its pinyin spelling and a
+  // one-line hint; the body explains how to make it.
+  // TODO: a speak button with a curated recording of the sound (see shared/bopomofo.js).
+  function soundCard(sound, s, open) {
+    const asp = ASPIRATION[sound.aspiration];
+    const row = (label, ...content) => [h('dt', { text: label }), h('dd', null, ...content)];
+    const list = (items) => (items.length === 1 ? items[0] : h('ul', null, items.map((i) => h('li', null, i))));
+    const example = sound.example;
+    return h('details', { class: 'sound', open },
+      h('summary', null,
+        h('span', { class: 'sound-sym', lang: 'zh-Hant', text: sound.sym }),
+        h('span', { class: 'sound-pinyin', title: 'Pinyin spelling', text: sound.pinyin }),
+        h('span', { class: 'sound-hint', text: sound.hint })),
+      h('div', { class: 'sound-body' },
+        h('div', { class: 'badges' },
+          h('span', { class: 'badge', text: sound.place }),
+          asp ? h('span', { class: `badge ${sound.aspiration}`, title: asp.title, text: asp.text }) : null,
+          h('span', { class: 'badge ipa', title: 'International Phonetic Alphabet', text: `[${sound.ipa}]` })),
+        h('dl', { class: 'sound-facts' },
+          row('Mouth', sound.mouth),
+          row('In English', sound.english),
+          row('Difference', sound.differs),
+          sound.confuse.length ? row('Similar', list(sound.confuse.map(([sym, why]) =>
+            h('span', null, h('span', { class: 'sound-ref', lang: 'zh-Hant', text: sym }), ` ${why}`)))) : null,
+          sound.notes.length ? row('Watch out', list(sound.notes)) : null,
+          row('Example', h('span', { class: 'sound-example', lang: 'zh', text: example.word }), ' ',
+            pinyinEl(example.pinyin, { ...s, pinyinStyle: 'marks+zhuyin-inline' })))));
+  }
+
+  // Main view, 'section' mode: the sounds inline, collapsed.
+  function guideSection(sounds, s) {
+    return h('section', { class: 'sounds' },
+      h('div', { class: 'section-title', text: 'Bopomofo sounds' }),
+      sounds.map((sound) => soundCard(sound, s, false)));
+  }
+
+  // Main view, 'button' mode: a button listing the word's sounds that opens the guide view.
+  function guideButton(sounds) {
+    return h('button', {
+      type: 'button', class: 'guide-open', 'data-guide': 'open',
+      title: 'How to pronounce each bopomofo sound in this word (G)',
+    },
+    h('span', { class: 'guide-label', text: 'Pronunciation guide' }),
+    h('span', { class: 'guide-syms', lang: 'zh-Hant', text: sounds.map((x) => x.sym).join(' ') }),
+    h('span', { class: 'guide-arrow', 'aria-hidden': 'true', text: '›' }));
+  }
+
+  // The guide view, which replaces the popup's content until "Back" is clicked.
+  function guideView(root, group, entries, s) {
+    const sounds = guideSounds(entries);
+    const pinyins = [...new Set(entries.map((e) => e.pinyin))];
+    root.classList.add('guide');
+    root.append(
+      h('header', { class: 'guide-head' },
+        h('button', { type: 'button', class: 'guide-back', 'data-guide': 'back', title: 'Back to the dictionary entry (G)' },
+          h('span', { 'aria-hidden': 'true', text: '‹' }), 'Back'),
+        h('span', { class: 'guide-title', text: 'Pronunciation guide' })),
+      h('p', { class: 'guide-intro' },
+        h('span', { class: 'guide-word', lang: 'zh', text: group.word }),
+        pinyins.flatMap((p, i) => [i ? ' / ' : null, pinyinEl(p, { ...s, pinyinStyle: 'marks+zhuyin-inline' })])),
+      h('p', { class: 'guide-note', text: sounds.length
+        ? 'Each sound is listed once, in the order it first appears, and described on its own. Next to other sounds some of them shift a little; see “Watch out”.'
+        : 'This word has no bopomofo sounds to explain.' }),
+      ...sounds.map((sound) => soundCard(sound, s, true)));
+    return root;
+  }
+
   // ---------------------------------------------------------------------------
 
-  // result: { groups: [{ word, entries }], chars: [...] } from Dictionary#lookupDetailed
-  function render(result, s) {
+  // result: { groups: [{ word, entries }], chars: [...] } from Dictionary#lookupDetailed.
+  // view: 'guide' shows the bopomofo pronunciation guide instead of the entries.
+  function render(result, s, { view } = {}) {
     const cls = ['zh-popup', s.popupTranslucent && 'translucent', !s.popupRounded && 'square', `shadow-${s.popupShadow}`]
       .filter(Boolean).join(' ');
     const root = h('div', { class: cls, 'data-theme': s.theme });
@@ -274,10 +354,13 @@
     }
     const [main, ...rest] = result.groups;
     const entries = s.maxEntries > 0 ? main.entries.slice(0, s.maxEntries) : main.entries;
+    if (view === 'guide') return guideView(root, main, entries, s);
     root.append(h('section', { class: 'main' }, entries.map((e) => entryEl(e, s))));
     if (main.entries.length > entries.length) {
       root.append(h('div', { class: 'more', text: `+${main.entries.length - entries.length} more entries` }));
     }
+    const sounds = s.bopomofoGuide === 'off' ? [] : guideSounds(entries);
+    if (sounds.length) root.append(s.bopomofoGuide === 'section' ? guideSection(sounds, s) : guideButton(sounds));
 
     if (s.showCharacters && result.chars?.length) {
       const isSingle = result.chars.length === 1;

@@ -16,7 +16,7 @@
   let host = null;
   let shadow = null;
   let popupEl = null;
-  let current = null; // { node, offset, result, range, pinned }
+  let current = null; // { node, offset, result, range, pinned, view }
   let localOverrides = {}; // per-page toggles from keyboard shortcuts (not persisted)
   let hoverTimer = 0;
   let hideTimer = 0;
@@ -226,22 +226,42 @@
   const ai = ZhAi.create({
     getVars: () => current && ZhAi.varsFor(current.result, collectSentence(current.node, current.offset)),
     onActivate: () => {
-      if (!current) return;
-      current.pinned = true;
-      cancelHide();
-      popupEl?.classList.add('pinned');
+      if (current) pin();
     },
     onClose: () => hide(),
     onUpdate: () => keepInView(),
   });
 
+  function pin() {
+    current.pinned = true;
+    cancelHide();
+    popupEl?.classList.add('pinned');
+  }
+
+  // Switches between the entry and the bopomofo pronunciation guide. Opening the guide
+  // pins the popup, like asking AI, so it can be read without keeping the pointer on it.
+  function toggleGuide() {
+    current.view = current.view === 'guide' ? null : 'guide';
+    if (current.view) pin();
+    renderCurrent();
+    popupEl.scrollTop = 0;
+  }
+
+  function onPopupClick(e) {
+    if (!e.target.closest?.('[data-guide]') || !current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleGuide();
+  }
+
   function renderCurrent() {
     ensureHost();
-    const el = ZhRender.render(current.result, effective());
+    const el = ZhRender.render(current.result, effective(), { view: current.view });
     if (popupEl) popupEl.replaceWith(el);
     else shadow.append(el);
     popupEl = el;
     el.classList.toggle('pinned', Boolean(current.pinned));
+    el.addEventListener('click', onPopupClick);
     ZhTts.attach(el);
     ai.attach(el);
     host.style.display = 'block';
@@ -466,9 +486,15 @@
       case 'A': {
         const prompt = aiAvailable && settings.aiPrompts[0];
         if (!prompt) return;
+        if (current.view === 'guide') toggleGuide(); // the answer goes under the entry
         if (!ai.active) ai.run(prompt.id, prompt.label);
         break;
       }
+      case 'g':
+      case 'G':
+        if (settings.bopomofoGuide !== 'button' && current.view !== 'guide') return;
+        toggleGuide();
+        break;
       default:
         return;
     }

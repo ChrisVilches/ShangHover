@@ -24,12 +24,65 @@ The popup shows, depending on settings:
 | Definitions | All CC-CEDICT senses as a numbered list, or capped by a per-entry limit. Cross-references such as `傳統\|传统[chuan2 tong3]` are rewritten to the preferred script with formatted pinyin. |
 | Measure words | Extracted from the `CL:` sense into their own line. |
 | Multiple readings | Every CC-CEDICT entry for the word is shown (e.g. 了 *le* / *liǎo*), common words and lowercase readings first, surnames and variant references last. |
+| Pronunciation guide | A button that opens an explanation of each bopomofo sound in the word, or the explanations inline, collapsed. See [Bopomofo pronunciation guide](#bopomofo-pronunciation-guide). |
 | Character breakdown | For each character: simplified → traditional glyphs, readings with short meanings, stroke count (simplified / traditional), radical with Kangxi number, components, etymology (pictographic/ideographic/pictophonetic with semantic and phonetic parts), variant characters, and optionally the Unihan definition. |
 | Also contains | Shorter dictionary words starting at the same character (e.g. hovering 中华人民共和国 also lists 中华). Single characters are left out when the character breakdown is visible. |
 
 Works with simplified and traditional text, inside ruby annotations (the `<rt>` pinyin is
 skipped), in iframes, and in the browser's top layer (the popup uses the Popover API so
 it shows above modal dialogs and fullscreen elements).
+
+## Bopomofo pronunciation guide
+
+Explains how to pronounce each bopomofo (Zhuyin) sound in the hovered word, so readers
+get used to bopomofo as they use the extension. It works with every pronunciation style,
+including pinyin only. **Settings → Popup content → Bopomofo sound guide** has three
+choices:
+
+- **Button** (default): a *Pronunciation guide* button under the entries lists the
+  word's symbols (`ㄋ ㄧ ㄏ ㄠ`). Clicking it, or pressing `G`, replaces the popup's
+  content with the guide. *Back* (or `G` again) returns to the entry. Opening the guide
+  pins the popup, as asking AI does, so it stays open while the pointer moves away.
+- **Section**: the sounds are listed under the entries, each one collapsed to a single
+  line until it's clicked.
+- **Off**.
+
+Which sounds are listed:
+
+- Only the 37 standard symbols (21 initials, the medials ㄧ ㄨ ㄩ and 13 finals). Tone
+  marks and the rare ㄫ (in 嗯 *ńg*) are left out.
+- The readings of the entries shown for the matched word, in order. Each symbol appears
+  once, where it first appears: 妈妈 *māma* lists ㄇ ㄚ, and 了 (*le*, *liǎo*) lists
+  ㄌ ㄜ ㄧ ㄠ.
+- Erhua syllables (CC-CEDICT `nar3`) give the syllable's sounds plus ㄦ. Letters in
+  entries such as AA制 are skipped.
+
+Each sound has a one-line hint and a card with:
+
+- where it's made (lips, tongue tip, tongue curled back, …)
+- whether it's aspirated (*puff of air*) or unaspirated (*no puff of air*)
+- its IPA symbol and its pinyin spelling
+- how to place the tongue and lips
+- the closest English sound and how the Mandarin one differs
+- similar sounds it's easily confused with
+- an example word
+
+Sounds are described on their own, not as they change next to other sounds. *Watch out*
+notes cover the common exceptions:
+
+- the syllables with no written vowel (zhi, chi, shi, ri, zi, ci, si)
+- pinyin u that is really ㄩ after j, q, x and y
+- the hidden vowels in pinyin -iu, -ui and -un
+- ㄧㄢ sounding like "yen"
+- bo/po/mo/fo having a w glide
+- pinyin -ong being ㄨㄥ
+- the neutral-tone ㄜ
+- erhua
+- speakers in Taiwan and southern China who don't curl the tongue back, or who merge
+  ㄣ and ㄥ
+
+The explanations are in `shared/bopomofo.js`. There is no audio for the sounds yet (see
+TODO.md).
 
 ## Text-to-speech (Soniox)
 
@@ -147,6 +200,7 @@ Active while a popup is visible and focus is not in a text field:
 | `T` | Swap simplified/traditional order (this page only) |
 | `S` | Read the matched word aloud (when text-to-speech is set up) |
 | `A` | Ask AI with the first prompt (when AI prompts are set up) |
+| `G` | Open or close the bopomofo pronunciation guide (when it's set to *Button*) |
 
 Global commands (rebindable in the browser's extension shortcut settings):
 

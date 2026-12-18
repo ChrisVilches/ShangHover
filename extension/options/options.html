@@ -150,6 +150,16 @@
           <label class="row switch"><input type="checkbox" name="charVariants"><span data-tip="Other forms of the same character, such as its traditional form while only simplified is shown, or the other way round.">Variant characters</span></label>
           <label class="row switch"><input type="checkbox" name="charUnihanDefinition"><span data-tip="A short English gloss for the character on its own, from the Unicode Unihan database. Often more literal than the dictionary entries.">Unihan definition</span></label>
         </div>
+
+        <h3>Pronunciation guide</h3>
+        <label class="row">
+          <span data-tip="Explains each bopomofo (Zhuyin) sound in the word: where to put the tongue and lips, whether there’s a puff of air, the closest English sound and how it differs, sounds it’s easily confused with, and common exceptions. Each sound is listed once, in the order it appears. Works with any pronunciation style, so you can get used to bopomofo while reading pinyin.">Bopomofo sound guide</span>
+          <select name="bopomofoGuide">
+            <option value="button">Button that opens the guide in the popup</option>
+            <option value="section">Section under the entries, sounds collapsed</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
       </section>
       </div>
 
@@ -413,6 +423,7 @@
 
   <script src="../shared/pinyin.js"></script>
   <script src="../shared/settings.js"></script>
+  <script src="../shared/bopomofo.js"></script>
   <script src="../shared/render.js"></script>
   <script src="../shared/popup-style.js"></script>
   <script src="../shared/tts-client.js"></script>

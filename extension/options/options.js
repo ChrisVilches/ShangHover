@@ -13,6 +13,7 @@ let aiAvailable = false;
 let statusTimer = 0;
 let previewSeq = 0;
 let previewResult = null;
+let previewView = null; // 'guide' while the preview shows the pronunciation guide
 
 // --- Tabs ----------------------------------------------------------------------
 // Selection follows focus. Inactive panels are hidden="until-found", so find-in-page
@@ -166,11 +167,19 @@ async function renderPreview() {
   }
   if (seq !== previewSeq) return;
   previewResult = result;
-  const el = ZhRender.render(result ?? { groups: [], chars: [] }, { ...settings, ttsAvailable, aiAvailable });
+  const el = ZhRender.render(result ?? { groups: [], chars: [] }, { ...settings, ttsAvailable, aiAvailable }, { view: previewView });
   ZhTts.attach(el);
   previewAi.attach(el);
   preview.replaceChildren(el);
 }
+
+// The pronunciation guide's open and back buttons switch the preview's view.
+preview.addEventListener('click', (e) => {
+  const button = e.target.closest('[data-guide]');
+  if (!button) return;
+  previewView = button.dataset.guide === 'open' ? 'guide' : null;
+  renderPreview();
+});
 
 // AI prompt links in the preview work like the in-page popup; the sample text serves
 // as the sentence.
@@ -277,6 +286,7 @@ document.getElementById('reset').addEventListener('click', async () => {
 
 sample.addEventListener('input', () => {
   previewAi.reset();
+  previewView = null;
   renderPreview();
 });
 testUrl.addEventListener('input', updateTestResult);

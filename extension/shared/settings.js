@@ -85,6 +85,9 @@
     charReadings: true,
     charUnihanDefinition: false,
     charVariants: true,
+    // How each bopomofo sound of the word is explained: 'button' (opens a guide view in the
+    // popup) | 'section' (collapsed cards under the entries) | 'off'.
+    bopomofoGuide: 'button',
 
     // --- Text-to-speech (Soniox) ---
     // Only active when a Soniox API key is saved (see background/secrets.js).

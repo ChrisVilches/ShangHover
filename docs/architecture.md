@@ -22,6 +22,7 @@ extension/
 ├── shared/                  plain scripts usable from content scripts, pages and modules
 │   ├── pinyin.js            ZhPinyin: tone marks / numbers / zhuyin, search normalisation
 │   ├── settings.js          ZhSettings: defaults, presets, storage, site pattern matching
+│   ├── bopomofo.js          ZhBopomofo: explanations of the 37 bopomofo sounds, a word's unique sounds
 │   ├── render.js            ZhRender: builds the popup DOM from a lookup result
 │   ├── popup-style.js       ZhPopupCSS, ZhThemes: popup stylesheet and colour themes
 │   ├── tts-client.js        ZhTts: speak buttons, progress state and inline errors
@@ -72,6 +73,13 @@ An `entry` is `{ trad, simp, pinyin, defs: string[], hsk: { hsk3, hsk2, freq, po
 Rendering happens in the content script, not the background, so display settings and
 per-page keyboard toggles apply without another round trip, and the same renderer is
 reused by the toolbar popup and the options preview.
+
+`ZhRender.render(result, settings, { view })` draws either the entries or, with
+`view: 'guide'`, the bopomofo pronunciation guide in their place. The view lives in the
+caller's state (`current.view` in the content script, `previewView` on the options page),
+so a re-render after a settings change keeps it. The guide needs no data from the
+background: the sounds come from the entries' pinyin (`ZhBopomofo.soundsOf`) and the
+explanations are bundled in `shared/bopomofo.js`.
 
 ## Design decisions
 

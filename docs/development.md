@@ -32,6 +32,7 @@ This refreshes its installed copy and its hash in `skills-lock.json`. Commit bot
 | Suite | Covers |
 |---|---|
 | `tests/pinyin.test.mjs` | tone mark placement, ü handling, zhuyin conversion, search normalisation |
+| `tests/bopomofo.test.mjs` | all 37 sounds present and filled in, example words contain their sound, deduplication in order of appearance, merged readings, zhi/ü spellings, erhua, letters, ㄫ skipped |
 | `tests/dictionary.test.mjs` | binary search edge cases, a sample of every ~1000th key, longest match, traditional input, HSK data, character breakdown, search |
 | `tests/settings.test.mjs` | site pattern syntax (domains, wildcards, globs, regexes, comments), prompt templates, default prompts, AI endpoint resolution |
 | `tests/markdown.test.mjs` | Markdown parser: emphasis, code spans, unclosed markers while streaming, link safety, headings, nested quotes and lists, fences, tables |

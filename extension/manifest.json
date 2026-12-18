@@ -35,6 +35,7 @@
       "js": [
         "shared/pinyin.js",
         "shared/settings.js",
+        "shared/bopomofo.js",
         "shared/render.js",
         "shared/popup-style.js",
         "shared/tts-client.js",

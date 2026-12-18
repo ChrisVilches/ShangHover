@@ -205,6 +205,34 @@ Remaining:
         on the first (most common) reading, or label the audio "reading chosen by the
         voice".
 
+## 3b. Bopomofo pronunciation guide: implemented, awaiting user testing
+
+Done: an explanation of each of the 37 bopomofo sounds in the hovered word (deduplicated,
+in order), shown as a button that opens a guide view in the popup, or as a section of
+collapsed cards. See
+[docs/features.md](docs/features.md#bopomofo-pronunciation-guide). The texts are in
+`extension/shared/bopomofo.js`.
+
+Remaining:
+- [ ] **User testing and validation** of the explanations (accuracy, wording, length) and
+      of which display (button, section) works better as the default.
+- [ ] **Audio for each sound**: a speak button on each card, like the existing ones,
+      playing a **curated, hardcoded set of recordings** shipped with the extension rather
+      than clips synthesised on demand. Soniox can't produce these accurately: it already
+      mangles lone syllables (see §3), and a bopomofo sound isn't a full syllable (ㄅ
+      alone has no vowel), so there's nothing correct for it to read. Decide how to record
+      them (a native speaker, or a vetted open-licence set; check the licence), the format
+      and size (37 short clips, e.g. Opus/MP3), and how to play them: through the
+      existing player (`background/player.js`, so page CSPs don't block it) with the clip
+      loaded from the extension package instead of the Soniox cache. Unlike Soniox speech,
+      they should work without an API key. For consonants, decide whether to record the
+      sound alone, with a neutral vowel (ㄅ as "bo", the traditional way bopomofo is
+      taught), or both. The places are marked with TODOs in `shared/bopomofo.js` and
+      `soundCard()` in `shared/render.js`.
+- [ ] Optional: let the toolbar popup's search results open the guide too.
+- [ ] Optional: a full chart of all 37 sounds (e.g. from the toolbar popup or Settings),
+      not only the ones in the hovered word.
+
 ## 4. Favourites
 
 - ☆ button / `F` key toggles a favourite for the current entry (identified by
