@@ -327,7 +327,9 @@
         h('span', { class: 'guide-title', text: 'Pronunciation guide' })),
       h('p', { class: 'guide-intro' },
         h('span', { class: 'guide-word', lang: 'zh', text: group.word }),
-        pinyins.flatMap((p, i) => [i ? ' / ' : null, pinyinEl(p, { ...s, pinyinStyle: 'marks+zhuyin-inline' })])),
+        h('span', { class: 'reading-line' },
+          pinyins.flatMap((p, i) => [i ? ' / ' : null, pinyinEl(p, { ...s, pinyinStyle: 'marks+zhuyin-inline' })]),
+          speakButton(entries[0].simp, s))),
       h('p', { class: 'guide-note', text: sounds.length
         ? 'Each sound is listed once, in the order it first appears, and described on its own. Next to other sounds some of them shift a little; see “Watch out”.'
         : 'This word has no bopomofo sounds to explain.' }),

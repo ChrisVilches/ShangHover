@@ -42,7 +42,9 @@ choices:
 - **Button** (default): a *Pronunciation guide* button under the entries lists the
   word's symbols (`ㄋ ㄧ ㄏ ㄠ`). Clicking it, or pressing `G`, replaces the popup's
   content with the guide. *Back* (or `G` again) returns to the entry. Opening the guide
-  pins the popup, as asking AI does, so it stays open while the pointer moves away.
+  pins the popup, as asking AI does, so it stays open while the pointer moves away. With
+  text-to-speech set up, the guide's header has a speak button for the whole word, and
+  `S` reads it too.
 - **Section**: the sounds are listed under the entries, each one collapsed to a single
   line until it's clicked.
 - **Off**.
