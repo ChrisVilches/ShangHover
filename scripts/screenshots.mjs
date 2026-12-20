@@ -16,7 +16,7 @@ import { ROOT, chromePath, launchChrome, sleep } from '../tests/e2e/helpers.mjs'
 const args = process.argv.slice(2);
 const outIdx = args.indexOf('--out');
 const OUT = path.resolve(outIdx >= 0 ? args[outIdx + 1] : path.join(ROOT, 'docs', 'screenshots'));
-const filters = args.filter((a, i) => !a.startsWith('--') && i !== outIdx + 1);
+const filters = args.filter((a, i) => !a.startsWith('--') && (outIdx < 0 || i !== outIdx + 1));
 
 // 1280x800 is the Chrome Web Store screenshot size.
 const VIEWPORT = { width: 1280, height: 800 };
