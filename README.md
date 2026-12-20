@@ -88,7 +88,6 @@
 | `S` | Read the word aloud |
 | `A` | Ask AI with the first prompt |
 | `Alt+Shift+Z` | Turn hover lookups on/off |
-| `Alt+Shift+X` | Open the toolbar popup |
 
 The Ask box sits in an open shadow root, so keyboard-navigation extensions such as Vimium
 can focus it.
@@ -103,6 +102,7 @@ can focus it.
 - **Trigger** on plain hover or only while a modifier key is held. The show and hide delays
   can be changed
 - **Disable on sites** with domains, globs or regexes, or with one click from the toolbar
+  icon's right-click menu
 - A **live preview** next to every settings tab
 - Settings sync across your browsers and only store the values that differ from the
   defaults
@@ -114,11 +114,10 @@ can focus it.
   <img src="docs/screenshots/6-dumpling-contrast.png" width="49%" alt="The popup for 食品 in the high-contrast theme">
 </p>
 
-### 🧭 Toolbar popup
+### 🧭 Toolbar icon
 
-An on/off switch, the current site's status, a preset switcher, and a **dictionary
-search** that accepts Chinese (`图书馆很大` is split into words), pinyin (`nihao`,
-`ni3 hao3`, `nǐ hǎo`) or English.
+Clicking the icon opens Settings. Its right-click menu disables or enables hover lookups
+on the current site, and the icon shows an "off" badge while lookups are switched off.
 
 ### 🤝 Plays nicely with learning sites
 

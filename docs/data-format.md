@@ -101,12 +101,6 @@ already shown under a longer key are de-duplicated by `(trad, simp, pinyin)`.
 position (CC-CEDICT headwords have equal length in both scripts) and attaches character
 data plus the single-character CC-CEDICT readings that match that pairing.
 
-`Dictionary.search(query)`:
-- If the query contains Han characters, segment it greedily with `lookup`.
-- Otherwise do one linear pass over `words.txt`, matching pinyin with tones and spaces
-  removed (exact) and English definitions (whole word, case-insensitive). This takes
-  about 85 ms.
-
 ## Updating the data
 
 ```sh

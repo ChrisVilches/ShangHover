@@ -89,8 +89,8 @@ TODO.md).
 ## Text-to-speech (Soniox)
 
 Optional. It's off until a Soniox API key is saved in **Settings → Text-to-speech**. With
-a key, speaker buttons appear next to each entry's pinyin, next to each character in the
-breakdown, and on toolbar search results, and `S` reads the matched word aloud.
+a key, speaker buttons appear next to each entry's pinyin and next to each character in the
+breakdown, and `S` reads the matched word aloud.
 
 - Same preset as the zh web app: model `tts-rt-v2`, voice **Haoran** ("textbook
   enunciation and a placid, even keel"), speed **0.85**, and the inline audio tag
@@ -209,7 +209,6 @@ Global commands (rebindable in the browser's extension shortcut settings):
 | Default | Action |
 |---|---|
 | `Alt+Shift+Z` | Turn hover lookups on/off (the toolbar badge shows "off") |
-| `Alt+Shift+X` | Open the toolbar popup |
 
 ## Trigger modes
 
@@ -236,8 +235,9 @@ In **Settings → Disabled sites**, one pattern per line:
 | `# comment` | ignored |
 
 Invalid regexes are flagged and ignored. A "Test a URL" field shows whether a URL would
-be disabled. The toolbar popup has a one-click **Disable on this site** button that adds
-or removes the current hostname. Single-page apps are re-checked when the URL changes.
+be disabled. The toolbar icon's right-click menu has a **Disable / enable on this site**
+item that adds or removes the current hostname. It does nothing on a page disabled by
+some other pattern; that pattern has to be edited in Settings. Single-page apps are re-checked when the URL changes.
 
 ## Telling pages it's active
 
@@ -273,15 +273,11 @@ tab is kept in the URL hash (`#general`, `#popup`, `#appearance`, `#ai-prompts`,
 match. A live preview of any sample word stays visible next to every tab, and the content
 script runs on the options page too, so the sample sentence can be hovered.
 
-## Toolbar popup
+## Toolbar icon
 
-- On/off switch for hover lookups
-- Current site status with **Disable on this site** / **Enable here**
-- Detail preset switcher
-- Dictionary search:
-  - Chinese text is segmented greedily into words (`图书馆很大` → 图书馆, 很, 大)
-  - Pinyin with or without tones or spaces (`nihao`, `nǐ hǎo`, `ni3 hao3`)
-  - English words matched against definitions
+- Click: opens Settings
+- Right-click menu: **Disable / enable on this site** (see [Disabling on sites](#disabling-on-sites))
+- Badge: "off" while hover lookups are switched off
 
 ## Known limitations
 

@@ -31,9 +31,9 @@ This refreshes its installed copy and its hash in `skills-lock.json`. Commit bot
 
 | Suite | Covers |
 |---|---|
-| `tests/pinyin.test.mjs` | tone mark placement, ü handling, zhuyin conversion, search normalisation |
+| `tests/pinyin.test.mjs` | tone mark placement, ü handling, zhuyin conversion |
 | `tests/bopomofo.test.mjs` | all 37 sounds present and filled in, example words contain their sound, deduplication in order of appearance, merged readings, zhi/ü spellings, erhua, letters, ㄫ skipped |
-| `tests/dictionary.test.mjs` | binary search edge cases, a sample of every ~1000th key, longest match, traditional input, HSK data, character breakdown, search |
+| `tests/dictionary.test.mjs` | binary search edge cases, a sample of every ~1000th key, longest match, traditional input, HSK data, character breakdown |
 | `tests/settings.test.mjs` | site pattern syntax (domains, wildcards, globs, regexes, comments), prompt templates, default prompts, AI endpoint resolution |
 | `tests/markdown.test.mjs` | Markdown parser: emphasis, code spans, unclosed markers while streaming, link safety, headings, nested quotes and lists, fences, tables |
 | `tests/ai.test.mjs` | chat request body, SSE parsing across chunk boundaries, reasoning ignored, truncation, JSON fallback, retries for `max_tokens`/`temperature`/429, error mapping, abort, model listing |
@@ -90,23 +90,24 @@ How v0.1.0 was built, in commit order. Every step is a separate commit.
    last vowel), `u:` → ü, Zhuyin conversion including y/w spellings, j/q/x + u → ü, and
    zhi/chi/shi/ri/zi/ci/si without a written final.
 4. **Dictionary engine**: `SortedTable` binary search, longest-prefix lookup,
-   character breakdown, HSK attachment, free-text search. Tested against the real data.
+   character breakdown, HSK attachment. Tested against the real data.
 5. **Settings**: defaults, presets, sync storage that stores only the diff from
    defaults, and the site pattern language (domain / wildcard / glob / regex).
-6. **Renderer + stylesheet**: one DOM builder shared by the page popup, toolbar popup and
-   options preview. Light/dark themes, tone colours, highlighted script differences.
+6. **Renderer + stylesheet**: one DOM builder shared by the page popup and the options
+   preview. Light/dark themes, tone colours, highlighted script differences.
 7. **Content script**: caret hit-testing with the "caret after character" fix, text
    collection across inline nodes (skipping `<rt>`), highlight API, shadow-DOM popover,
    modifier trigger, keyboard shortcuts, cleanup when the extension is reloaded.
 8. **Background + manifest**: single manifest for both browsers, commands, badge.
 9. **Icons**: dependency-free PNG encoder drawing a stylised 中.
-10. **Options page** and **toolbar popup**.
+10. **Options page**. (A toolbar popup with an on/off switch, site toggle, detail presets
+    and dictionary search was later replaced by the toolbar icon opening Settings and a
+    right-click menu item for the site toggle.)
 11. **Browser testing** (puppeteer-core driving the system Chrome 156 with the extension
     loaded). Found and fixed:
     - IDS decomposition operators (⿰⿱…) rendered as tofu → show components as "A + B"
     - single characters listed twice (sub-words and breakdown) → filtered out
     - options page `section` styles leaking into the preview popup → scoped
-    - `[hidden]` overridden by `display:flex` in the toolbar popup
 12. **Packaging** (`dist/*.zip` per browser) and the **e2e smoke test**, which also passes
     in Firefox 162.
 

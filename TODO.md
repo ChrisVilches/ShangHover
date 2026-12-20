@@ -25,11 +25,12 @@ The e2e smoke test (`tests/e2e/smoke.mjs`) only covers hovering, the popup appea
 closing on `Esc`, English text not triggering it, and popup placement. These have only been tested by hand
 or by reading the code:
 - [ ] Popup keys `C` (copy), `D` (toggle breakdown), `T` (swap script order).
-- [ ] Global commands `Alt+Shift+Z` (toggle, badge shows "off") and `Alt+Shift+X`.
+- [ ] Global commands `Alt+Shift+Z` (toggle, badge shows "off").
 - [ ] Modifier trigger modes (Alt/Ctrl/Shift/Meta), including pressing the key while
       already hovering.
-- [ ] Toolbar popup **Disable on this site / Enable here**. The test opened the popup as a
-      normal tab, so there was no real active-tab URL.
+- [ ] Toolbar icon right-click **Disable / enable on this site**. Only the handler was
+      checked, by dispatching the event from the service worker; the real menu wasn't
+      clicked.
 - [ ] Options page saving (checkboxes, number fields on `change`, pattern textarea), presets,
       reset, and live sync to open tabs.
 - [ ] Keeping the popup open while the pointer is over it, and scrolling a long popup.
@@ -229,8 +230,7 @@ Remaining:
       sound alone, with a neutral vowel (ㄅ as "bo", the traditional way bopomofo is
       taught), or both. The places are marked with TODOs in `shared/bopomofo.js` and
       `soundCard()` in `shared/render.js`.
-- [ ] Optional: let the toolbar popup's search results open the guide too.
-- [ ] Optional: a full chart of all 37 sounds (e.g. from the toolbar popup or Settings),
+- [ ] Optional: a full chart of all 37 sounds (e.g. in Settings),
       not only the ones in the hovered word.
 
 ## 4. Favourites
@@ -239,7 +239,7 @@ Remaining:
   `trad|simp|pinyin`). The star shows filled when the entry is already saved.
 - Stored in IndexedDB `favorites`: `{ id, trad, simp, pinyin, defs, addedAt, url, title,
   context sentence, tags[], note, aiExplanation? }`.
-- **Favourites page** (`favorites/favorites.html`, linked from the toolbar popup): search,
+- **Favourites page** (`favorites/favorites.html`, linked from Settings): search,
   filter by tag/HSK/date, sort, edit note/tags, delete, open source URL, play TTS.
 - Export: CSV, Anki-ready TSV (front: hanzi; back: pinyin + defs + context), JSON backup.
   Import from JSON.
