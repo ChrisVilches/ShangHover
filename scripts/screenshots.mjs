@@ -28,10 +28,10 @@ const VIEWPORT = { width: 1280, height: 800 };
 // { follow } asks a follow-up under the last answer. `show` scrolls the popup to the n-th
 // element matching a selector (negative counts from the end).
 const SHOTS = [
-  { file: '1-shanghai-light.png', page: '上海市', word: '经济', theme: 'light', maxTop: 200 },
+  { file: '1-shanghai-light.png', page: '上海市', word: '贸易', theme: 'light', maxTop: 130 },
   { file: '2-beijing-dark.png', page: '北京市', word: '首都', theme: 'dark', night: true },
   { file: '3-greatwall-sepia.png', page: '长城', word: '游牧', theme: 'sepia' },
-  { file: '4-panda-slate.png', page: '大熊猫', word: '栖息', theme: 'slate', night: true },
+  { file: '4-panda-slate.png', page: '大熊猫', word: '栖息', theme: 'slate', night: true, maxTop: 130 },
   { file: '5-tea-forest.png', page: '茶', word: '饮料', theme: 'forest', night: true },
   { file: '6-dumpling-contrast.png', page: '饺子', word: '食品', theme: 'contrast', night: true },
   {

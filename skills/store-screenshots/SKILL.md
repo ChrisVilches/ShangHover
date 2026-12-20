@@ -92,7 +92,7 @@ They're defined in the `SHOTS` list in `scripts/screenshots.mjs`:
 
 | File | Page · word | Theme | Shows |
 |---|---|---|---|
-| `1-shanghai-light.png` | 上海市 · 经济 | Light | Full entry (the README's hero image) |
+| `1-shanghai-light.png` | 上海市 · 贸易 | Light | Full entry (the README's hero image) |
 | `2-beijing-dark.png` | 北京市 · 首都 | Dark | HSK badge, measure word |
 | `3-greatwall-sepia.png` | 长城 · 游牧 | Sepia | Simplified and traditional forms side by side |
 | `4-panda-slate.png` | 大熊猫 · 栖息 | Slate | |
