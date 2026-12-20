@@ -145,7 +145,6 @@
 }
 .zh-popup.shadow-none { --shadow: none; }
 .zh-popup.translucent .ai-answer { background: color-mix(in srgb, var(--ai-bg) var(--bg-opacity, 80%), transparent); }
-.zh-popup.list { max-width: none; max-height: none; box-shadow: none; border: 0; padding: 2px 10px; }
 
 ${themeRules}
 @media (prefers-color-scheme: dark) {

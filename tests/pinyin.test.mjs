@@ -34,9 +34,3 @@ test('syllables report tones for colouring', () => {
   assert.deepEqual(P.syllables('ni3 hao5').map((s) => s.tone), [3, 5]);
   assert.deepEqual(P.syllables('A A1').map((s) => s.tone), [0, 1]);
 });
-
-test('search normalization strips tones and spacing', () => {
-  assert.equal(P.normalizeForSearch('Nǐ hǎo'), 'nihao');
-  assert.equal(P.normalizeForSearch('lu:4 se4'), 'lvse');
-  assert.equal(P.normalizeForSearch('lǜsè'), 'lvse');
-});

@@ -129,7 +129,7 @@
     popupPosition: 'near',
   };
 
-  // Detail presets applied from the options page / toolbar popup.
+  // Detail presets applied from the options page.
   const PRESETS = {
     minimal: {
       scriptMode: 'both', showSubwords: false, maxEntries: 2, maxDefinitions: 3,

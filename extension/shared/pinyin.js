@@ -100,16 +100,5 @@
     return syllables(pinyin, style).map((s) => s.text).join(' ');
   }
 
-  // Normalizes user-typed pinyin for searching: lowercase, no tones/spaces, ü -> v.
-  function normalizeForSearch(text) {
-    return text
-      .normalize('NFD')
-      .replace(/u:/g, 'v')
-      .replace(/u\u0308/g, 'v')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[1-5\s'·-]/g, '')
-      .toLowerCase();
-  }
-
-  globalThis.ZhPinyin = { parseSyllable, markSyllable, zhuyinSyllable, syllables, format, normalizeForSearch };
+  globalThis.ZhPinyin = { parseSyllable, markSyllable, zhuyinSyllable, syllables, format };
 })();

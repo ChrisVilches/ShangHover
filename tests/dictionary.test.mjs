@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import '../extension/shared/pinyin.js';
 import { Dictionary, SortedTable } from '../extension/background/dictionary.js';
 
 const read = (f) => fs.readFileSync(new URL(`../extension/data/${f}`, import.meta.url), 'utf8');
@@ -60,11 +59,4 @@ test('detailed lookup includes character breakdown with both scripts', () => {
 
 test('no match returns empty result', () => {
   assert.deepEqual(dict.lookup('abc'), { matchLen: 0, groups: [] });
-});
-
-test('search handles chinese, pinyin and english', () => {
-  assert.deepEqual(dict.search('图书馆很大').map((e) => e.simp).slice(0, 1), ['图书馆']);
-  assert.ok(dict.search('nǐhǎo').some((e) => e.simp === '你好'));
-  assert.ok(dict.search('ni3 hao3').some((e) => e.simp === '你好'));
-  assert.ok(dict.search('library').some((e) => e.simp === '图书馆'));
 });

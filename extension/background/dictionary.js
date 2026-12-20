@@ -138,46 +138,6 @@ export class Dictionary {
     res.chars = res.groups.length ? this.characters(res.groups[0].entries[0]) : [];
     return res;
   }
-
-  // Free-text search used by the toolbar popup. Chinese input is segmented greedily;
-  // other input is matched against pinyin (tones optional) and English definitions.
-  search(query, { limit = 40 } = {}) {
-    const q = query.trim();
-    if (!q) return [];
-    if (HAN.test(q)) {
-      const results = [];
-      let i = 0;
-      while (i < q.length && results.length < limit) {
-        const res = this.lookup(q.slice(i), { maxGroups: 1 });
-        if (res.matchLen) {
-          results.push(...res.groups[0].entries);
-          i += res.matchLen;
-        } else {
-          i++;
-        }
-      }
-      return results.slice(0, limit);
-    }
-    const norm = globalThis.ZhPinyin.normalizeForSearch(q);
-    const english = new RegExp(`(^|[^a-z])${q.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z])`, 'i');
-    const exactPinyin = [];
-    const englishHits = [];
-    const lines = this.words;
-    let pos = 0;
-    while (pos < lines.length && exactPinyin.length < limit) {
-      let end = lines.indexOf('\n', pos);
-      if (end < 0) end = lines.length;
-      const line = lines.slice(pos, end);
-      const t1 = line.indexOf('\t');
-      const t2 = line.indexOf('\t', t1 + 1);
-      const t3 = line.indexOf('\t', t2 + 1);
-      const pinyin = line.slice(t2 + 1, t3);
-      if (globalThis.ZhPinyin.normalizeForSearch(pinyin) === norm) exactPinyin.push(pos);
-      else if (englishHits.length < limit && english.test(line.slice(t3 + 1))) englishHits.push(pos);
-      pos = end + 1;
-    }
-    return [...exactPinyin, ...englishHits].slice(0, limit).map((o) => this.entryAt(o));
-  }
 }
 
 // Loads the bundled data files. `getURL` maps a data file path to a fetchable URL.

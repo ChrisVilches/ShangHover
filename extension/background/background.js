@@ -1,6 +1,5 @@
 // Background entry point (Chrome service worker / Firefox event page, ES module).
 // Answers dictionary lookups, text-to-speech and AI requests for content scripts and pages.
-import '../shared/pinyin.js';
 import '../shared/settings.js';
 import { loadDictionary } from './dictionary.js';
 import { synthesize, listVoices, prepareText, clampSpeed, MODEL, TtsError } from './tts.js';

@@ -1,5 +1,5 @@
 // Builds the dictionary popup DOM from a lookup result. Shared by the in-page popup
-// (rendered inside a shadow root) and the toolbar popup. Plain script exposing
+// (rendered inside a shadow root) and the options preview. Plain script exposing
 // globalThis.ZhRender. All text is inserted with textContent; no HTML strings.
 (() => {
   const HAN_RUN = '[\\p{Script=Han}\\u3007\\u00b7\\uff0c·]+';
@@ -384,15 +384,5 @@
     return root;
   }
 
-  // Renders a flat list of entries (toolbar popup search results).
-  function renderList(entries, s) {
-    const root = h('div', { class: 'zh-popup list', 'data-theme': s.theme });
-    root.style.setProperty('--font-size', `${s.fontSize}px`);
-    root.style.setProperty('--hanzi-scale', s.hanziScale);
-    if (!entries.length) root.append(h('div', { class: 'empty', text: 'No results.' }));
-    for (const e of entries) root.append(entryEl(e, s));
-    return root;
-  }
-
-  globalThis.ZhRender = { render, renderList, splitDefs, h, sparkle };
+  globalThis.ZhRender = { render, splitDefs, h, sparkle };
 })();

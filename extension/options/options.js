@@ -291,7 +291,7 @@ sample.addEventListener('input', () => {
 });
 testUrl.addEventListener('input', updateTestResult);
 
-// Reflect changes made elsewhere (toolbar popup, keyboard command, other devices).
+// Reflect changes made elsewhere (toolbar icon menu, keyboard command, other devices).
 ZhSettings.onChange((s) => {
   settings = s;
   populate();
