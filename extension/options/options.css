@@ -226,6 +226,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .prompt textarea { background: var(--card); resize: vertical; min-height: 5.5em; }
 .prompt-head button { padding: 4px 10px; }
 .prompt-head button:disabled { visibility: hidden; }
+.engine-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 4px; }
+.engine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.engine .engine-name { flex: 0 1 9em; min-width: 6em; font-weight: 600; }
+.engine .engine-url { flex: 1 1 18em; min-width: 0; }
+.engine .engine-url[aria-invalid="true"] { border-color: var(--danger); }
+.engine button { padding: 4px 10px; }
+.engine button:disabled { visibility: hidden; }
 .prompt-ask { margin-bottom: 12px; }
 .prompt-ask .row { margin: 0 0 8px; }
 .prompt-ask textarea:disabled { opacity: 0.5; }

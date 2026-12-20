@@ -308,6 +308,24 @@ section.sounds .section-title + .sound { border-top: 0; }
 .sound-ref { font-weight: 600; color: var(--accent); }
 .sound-example { font-size: 1.2em; margin-right: 4px; }
 
+/* --- Search links --- */
+.search-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 14px -4px 0; padding-top: 10px;
+  border-top: 1px solid var(--line); font-size: 0.78em; color: var(--muted);
+}
+.search-bar + .ai-bar { margin-top: 4px; padding-top: 0; border-top: 0; }
+.magnifier {
+  width: 1.15em; height: 1.15em; margin: 0 2px 0 5px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round;
+}
+.search-link {
+  padding: 1px 6px; border-radius: 999px; color: var(--muted); white-space: nowrap;
+  text-decoration: none; cursor: pointer;
+}
+.search-link:hover, .search-link:focus-visible { color: var(--fg); background: var(--badge-bg); }
+.search-link:focus-visible { outline: 2px solid var(--accent); }
+.search-sep { opacity: 0.6; }
+
 /* --- AI prompts --- */
 .zh-popup.pinned { border-color: var(--accent); }
 .sparkle { width: 1em; height: 1em; fill: currentColor; flex: none; }

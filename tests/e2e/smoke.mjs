@@ -50,6 +50,20 @@ const popupRect = (page) =>
     return { top: b.top, bottom: b.bottom, left: b.left, right: b.right };
   });
 
+const searchLinks = (page) =>
+  page.evaluate(() =>
+    [...document.querySelector('shang-hover').shadowRoot.querySelectorAll('.search-link')]
+      .map((a) => ({ name: a.textContent, href: a.href })));
+
+// Centre of the popup's search link called `name`.
+const searchLinkPoint = (page, name) =>
+  page.evaluate((name) => {
+    const a = [...document.querySelector('shang-hover').shadowRoot.querySelectorAll('.search-link')]
+      .find((l) => l.textContent === name);
+    const b = a.getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  }, name);
+
 // Only pages with <meta name="shanghover"> are told whether hover lookups are on.
 const announced = (p) => p.evaluate(() => document.documentElement.dataset.shanghover ?? null);
 
@@ -95,6 +109,17 @@ for (const name of browsers) {
         assert.deepEqual(errors, []);
       });
     }
+
+    test('the default search links fill in the word', async () => {
+      await page.keyboard.press('Escape');
+      await hover(page, await point(page, '#p1', 4));
+      const word = '%E5%AD%A6%E4%B9%A0'; // 学习
+      assert.deepEqual(await searchLinks(page), [
+        { name: 'Google', href: `https://www.google.com/search?q=${word}+%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D` },
+        { name: 'Images', href: `https://www.google.com/search?udm=2&q=${word}` },
+        { name: 'Wiktionary', href: `https://en.wiktionary.org/wiki/${word}` },
+      ]);
+    });
 
     test('page without the meta is not told about the extension', async () => {
       assert.equal(await announced(page), null);
@@ -172,6 +197,44 @@ for (const name of browsers) {
           assert.ok(g.inView && !g.covers && expect(g), detail);
         });
       }
+
+      // A search link on the local server, so following it doesn't reach the internet.
+      const openSearchPopup = async () => {
+        await page.keyboard.press('Escape');
+        await setSettings({ searchEngines: [{ id: 'local', name: 'Local', url: `${URL_}search?q=%s` }] });
+        await sleep(300);
+        await hover(page, await point(page, '#p1', 4));
+        assert.deepEqual(await searchLinks(page), [{ name: 'Local', href: `${URL_}search?q=%E5%AD%A6%E4%B9%A0` }]);
+      };
+
+      test('a middle click on a search link opens it in a new tab', async () => {
+        await page.setViewport(VIEWPORT);
+        await openSearchPopup();
+        const opened = browser.waitForTarget((t) => t.url().includes('/search?q='), { timeout: 5000 });
+        const p = await searchLinkPoint(page, 'Local');
+        await page.mouse.click(p.x, p.y, { button: 'middle' });
+        const target = await opened;
+        assert.equal(target.url(), `${URL_}search?q=%E5%AD%A6%E4%B9%A0`);
+        assert.equal(page.url(), URL_);
+        await (await target.page())?.close();
+      });
+
+      test('a click on a search link opens it in the same tab', async () => {
+        await page.bringToFront();
+        await openSearchPopup();
+        const p = await searchLinkPoint(page, 'Local');
+        await Promise.all([page.waitForNavigation(), page.mouse.click(p.x, p.y)]);
+        assert.equal(page.url(), `${URL_}search?q=%E5%AD%A6%E4%B9%A0`);
+      });
+
+      test('no search links means no search row', async () => {
+        await page.goto(URL_);
+        await setSettings({ searchEngines: [] });
+        await sleep(1000);
+        await hover(page, await point(page, '#p1', 4));
+        assert.ok(await popupVisible(page), 'popup visible');
+        assert.equal(await page.evaluate(() => document.querySelector('shang-hover').shadowRoot.querySelector('.search-bar')), null);
+      });
 
       test('turning lookups off is announced to an opted-in page straight away', async () => {
         await setSettings({ enabled: false });

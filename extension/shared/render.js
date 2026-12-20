@@ -75,6 +75,34 @@
       }, sparkle(), h('span', { text: p.label }))));
   }
 
+  function magnifier() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'magnifier');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3 20 20');
+    svg.append(path);
+    return svg;
+  }
+
+  // Links that search the web for the word (settings.searchEngines). They are plain links,
+  // so a click opens the search in this tab and a middle or Ctrl click in a new one. No
+  // referrer, so the search site isn't told which page the word came from.
+  function searchBar(word, s) {
+    const links = (s.searchEngines ?? [])
+      .map((e) => ({ name: e.name, href: ZhSettings.searchUrl(e.url, word) }))
+      .filter((l) => l.href);
+    if (!links.length) return null;
+    return h('nav', { class: 'search-bar', 'aria-label': `Search for ${word}` },
+      magnifier(),
+      links.flatMap((l, i) => [
+        i ? h('span', { class: 'search-sep', 'aria-hidden': 'true', text: '·' }) : null,
+        h('a', { class: 'search-link', href: l.href, rel: 'noreferrer', title: `Search for ${word} on ${l.name}`, text: l.name }),
+      ]));
+  }
+
   // ---------------------------------------------------------------------------
   // Pieces
 
@@ -379,6 +407,8 @@
         h('div', { class: 'section-title', text: 'Also contains' }),
         groups.flatMap((g) => g.entries.slice(0, 2).map((e) => entryEl(e, s, { compact: true })))));
     }
+    const search = searchBar(main.word, s);
+    if (search) root.append(search);
     const bar = aiBar(s);
     if (bar) root.append(bar);
     return root;

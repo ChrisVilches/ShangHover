@@ -46,6 +46,8 @@
 - **Character breakdown**: readings, stroke counts, radical, components, etymology
   (semantic and phonetic parts) and variants
 - **Also contains**: shorter words that start at the same character
+- **Search links**: look the word up on Google, Wiktionary or any site whose search URL
+  you add with `%s` for the word, like the browser's site search
 - Works in iframes, ruby text, modal dialogs and fullscreen elements (Popover API top layer)
 - Three placement modes: next to the word, next to it with the nearby lines left visible,
   or on the opposite side of the window

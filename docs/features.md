@@ -27,6 +27,7 @@ The popup shows, depending on settings:
 | Pronunciation guide | A button that opens an explanation of each bopomofo sound in the word, or the explanations inline, collapsed. See [Bopomofo pronunciation guide](#bopomofo-pronunciation-guide). |
 | Character breakdown | For each character: simplified → traditional glyphs, readings with short meanings, stroke count (simplified / traditional), radical with Kangxi number, components, etymology (pictographic/ideographic/pictophonetic with semantic and phonetic parts), variant characters, and optionally the Unihan definition. |
 | Also contains | Shorter dictionary words starting at the same character (e.g. hovering 中华人民共和国 also lists 中华). Single characters are left out when the character breakdown is visible. |
+| Search links | Links that look the word up on other sites. See [Search links](#search-links). |
 
 Works with simplified and traditional text, inside ruby annotations (the `<rt>` pinyin is
 skipped), in iframes, and in the browser's top layer (the popup uses the Popover API so
@@ -85,6 +86,31 @@ notes cover the common exceptions:
 
 The explanations are in `shared/bopomofo.js`. There is no audio for the sounds yet (see
 TODO.md).
+
+## Search links
+
+A row at the bottom of the popup (above the AI prompts) with links that search for the
+matched word on other sites, such as `🔍 Google · Images · Wiktionary`. They are set up
+like the browser's site search shortcuts in **Settings → Popup content → Search links**:
+a name and a URL in which `%s` is replaced with the word.
+
+- They are plain links: a click opens the search in the same tab, a middle click or
+  `Ctrl`/`⌘`+click in a new tab. In the settings preview they always open a new tab.
+- The word is the matched text as it appears on the page (simplified or traditional),
+  percent-encoded. Every `%s` in the URL is replaced.
+- Defaults:
+  - **Google**: `https://www.google.com/search?q=%s+什么意思`. "*X* 什么意思" ("what
+    does *X* mean") is how native speakers look a word up, so the results lead with
+    Chinese dictionaries and explanations.
+  - **Images**: `https://www.google.com/search?udm=2&q=%s` (Google Images), handy for
+    concrete nouns.
+  - **Wiktionary**: `https://en.wiktionary.org/wiki/%s`
+- Links can be renamed, reordered, deleted or added, and **Restore default links** brings
+  the defaults back. With no links the row is hidden.
+- A URL must start with `http://` or `https://` and contain `%s`. Other URLs are
+  flagged in Settings and left out of the popup.
+- The links carry no referrer, so the search site isn't told which page the word came
+  from. Nothing is sent anywhere until a link is clicked.
 
 ## Text-to-speech (Soniox)
 

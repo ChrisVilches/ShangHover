@@ -108,6 +108,7 @@ function populate() {
   updateTestResult();
   updateAiProvider();
   renderPrompts();
+  renderSearchEngines();
 }
 
 // Greys out controls that have no effect with the current settings.
@@ -170,6 +171,8 @@ async function renderPreview() {
   const el = ZhRender.render(result ?? { groups: [], chars: [] }, { ...settings, ttsAvailable, aiAvailable }, { view: previewView });
   ZhTts.attach(el);
   previewAi.attach(el);
+  // Trying a search link shouldn't leave the settings page.
+  for (const a of el.querySelectorAll('.search-link')) a.target = '_blank';
   preview.replaceChildren(el);
 }
 
@@ -679,6 +682,87 @@ document.getElementById('aiPromptsReset').addEventListener('click', async () => 
   writeControl(form.elements.aiAskTemplate, settings.aiAskTemplate);
   setAiStatus('Default prompts restored.', 'ok');
 });
+
+// --- Search link editor ---
+
+const searchList = document.getElementById('searchEngines');
+const searchErrors = document.getElementById('searchErrors');
+
+function readSearchEngines() {
+  return [...searchList.querySelectorAll('.engine')].map((row) => ({
+    id: row.dataset.id,
+    name: row.querySelector('.engine-name').value.trim() || 'Search',
+    url: row.querySelector('.engine-url').value.trim(),
+  }));
+}
+
+function engineRow(e, i, count) {
+  const { h } = ZhRender;
+  return h('div', { class: 'engine', 'data-id': e.id },
+    h('input', { type: 'text', class: 'engine-name', value: e.name, maxlength: '30', 'aria-label': 'Name', placeholder: 'Name' }),
+    h('input', { type: 'url', class: 'engine-url', value: e.url, spellcheck: 'false', 'aria-label': 'URL with %s for the word', placeholder: 'https://www.example.com/search?q=%s' }),
+    h('button', { type: 'button', 'data-move': '-1', title: 'Move up', 'aria-label': 'Move up', disabled: i === 0, text: '↑' }),
+    h('button', { type: 'button', 'data-move': '1', title: 'Move down', 'aria-label': 'Move down', disabled: i === count - 1, text: '↓' }),
+    h('button', { type: 'button', class: 'danger', 'data-remove': '', title: 'Delete', 'aria-label': 'Delete search link', text: '×' }));
+}
+
+// Flags links whose URL can't be used; the popup leaves them out.
+function validateSearchEngines() {
+  searchErrors.replaceChildren();
+  for (const row of searchList.querySelectorAll('.engine')) {
+    const input = row.querySelector('.engine-url');
+    const valid = ZhSettings.searchUrl(input.value, '字') !== null;
+    input.setAttribute('aria-invalid', String(!valid));
+    if (!valid) {
+      const name = row.querySelector('.engine-name').value.trim() || 'Search';
+      searchErrors.append(ZhRender.h('li', { text: `${name}: the URL must start with http:// or https:// and contain %s (hidden until fixed)` }));
+    }
+  }
+}
+
+// Same as renderPrompts(): only rebuilt when it doesn't show the stored list already.
+function renderSearchEngines() {
+  if (JSON.stringify(readSearchEngines()) !== JSON.stringify(settings.searchEngines)) {
+    const list = settings.searchEngines;
+    searchList.replaceChildren(...list.map((e, i) => engineRow(e, i, list.length)));
+  }
+  validateSearchEngines();
+}
+
+async function saveSearchEngines(list) {
+  try {
+    await save({ searchEngines: list });
+    renderSearchEngines();
+  } catch (err) {
+    showStatus(`Couldn't save the search links (${err.message})`);
+  }
+}
+
+searchList.addEventListener('input', validateSearchEngines);
+searchList.addEventListener('change', (e) => {
+  if (e.target.matches('.engine-name')) e.target.value = e.target.value.trim() || 'Search';
+  saveSearchEngines(readSearchEngines());
+});
+searchList.addEventListener('click', (e) => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  const list = readSearchEngines();
+  const i = [...searchList.children].indexOf(button.closest('.engine'));
+  if (button.hasAttribute('data-remove')) list.splice(i, 1);
+  else {
+    const j = i + Number(button.dataset.move);
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  saveSearchEngines(list);
+});
+
+document.getElementById('searchEngineAdd').addEventListener('click', async () => {
+  await saveSearchEngines([...readSearchEngines(), { id: `s${Date.now().toString(36)}`, name: 'Search', url: '' }]);
+  searchList.lastElementChild?.querySelector('.engine-name')?.select();
+});
+
+document.getElementById('searchEnginesReset').addEventListener('click', () => saveSearchEngines(ZhSettings.DEFAULT_SEARCH_ENGINES));
 
 async function initAi() {
   aiAvailable = await ZhSettings.loadAiAvailable();

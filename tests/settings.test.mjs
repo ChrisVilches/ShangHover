@@ -38,6 +38,27 @@ test('fillTemplate replaces known placeholders only', () => {
   assert.equal(S.fillTemplate('{sentence}', { sentence: '' }), '');
 });
 
+test('searchUrl fills %s with the encoded word', () => {
+  assert.equal(S.searchUrl('https://example.com/search?q=%s', '学习'), 'https://example.com/search?q=%E5%AD%A6%E4%B9%A0');
+  assert.equal(S.searchUrl(' https://example.com/wiki/%s ', 'a/b c'), 'https://example.com/wiki/a%2Fb%20c');
+  assert.equal(S.searchUrl('https://example.com/?a=%s&b=%s', '&'), 'https://example.com/?a=%26&b=%26');
+  assert.equal(S.searchUrl('http://localhost:5173/?q=%s', '中'), 'http://localhost:5173/?q=%E4%B8%AD');
+});
+
+test('searchUrl rejects templates without %s or an http(s) URL', () => {
+  assert.equal(S.searchUrl('https://example.com/', '学'), null);
+  assert.equal(S.searchUrl('example.com/?q=%s', '学'), null);
+  assert.equal(S.searchUrl('javascript:alert(%s)', '学'), null);
+  assert.equal(S.searchUrl('', '学'), null);
+  assert.equal(S.searchUrl(undefined, '学'), null);
+});
+
+test('default search engines are valid', () => {
+  for (const e of S.DEFAULT_SEARCH_ENGINES) assert.ok(S.searchUrl(e.url, '学习'), e.name);
+  assert.equal(S.searchUrl(S.DEFAULT_SEARCH_ENGINES[0].url, '学习'),
+    'https://www.google.com/search?q=%E5%AD%A6%E4%B9%A0+%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D');
+});
+
 test('default prompts are well-formed and use known placeholders', () => {
   const known = new Set(['word', 'pinyin', 'definitions', 'sentence', 'language']);
   const ids = new Set();

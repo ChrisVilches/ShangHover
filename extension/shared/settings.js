@@ -50,6 +50,15 @@
     },
   ];
 
+  // Search links at the bottom of the popup, like the browser's site search shortcuts:
+  // %s in the URL is replaced with the matched word. "什么意思" ("what does … mean") is
+  // how native speakers look a word up, so Google lists Chinese dictionaries first.
+  const DEFAULT_SEARCH_ENGINES = [
+    { id: 'google', name: 'Google', url: 'https://www.google.com/search?q=%s+什么意思' },
+    { id: 'images', name: 'Images', url: 'https://www.google.com/search?udm=2&q=%s' },
+    { id: 'wiktionary', name: 'Wiktionary', url: 'https://en.wiktionary.org/wiki/%s' },
+  ];
+
   const DEFAULTS = {
     enabled: true,
     // 'hover' = look up on plain hover; otherwise the named modifier key must be held.
@@ -88,6 +97,7 @@
     // How each bopomofo sound of the word is explained: 'button' (opens a guide view in the
     // popup) | 'section' (collapsed cards under the entries) | 'off'.
     bopomofoGuide: 'button',
+    searchEngines: DEFAULT_SEARCH_ENGINES, // [{ id, name, url }]; none hides the row
 
     // --- Text-to-speech (Soniox) ---
     // Only active when a Soniox API key is saved (see background/secrets.js).
@@ -230,6 +240,19 @@
     return String(template).replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(vars, k) ? String(vars[k] ?? '') : m));
   }
 
+  // The search URL for `word` from a template such as "https://example.com/?q=%s", or null
+  // unless the template has %s and gives an http(s) URL.
+  function searchUrl(template, word) {
+    const t = String(template ?? '').trim();
+    if (!t.includes('%s')) return null;
+    try {
+      const url = new URL(t.replaceAll('%s', encodeURIComponent(word)));
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
   // Pattern syntax:
   //   /regex/flags        regular expression tested against the full URL
   //   example.com         that host and all of its subdomains
@@ -286,6 +309,6 @@
     DEFAULTS, PRESETS, load, save, reset, onChange, compilePattern, isPatternValid, isUrlDisabled,
     loadTtsAvailable, onTtsAvailableChange,
     AI_PROVIDERS, DEFAULT_PROMPTS, loadAiAvailable, onAiAvailableChange, aiEndpoint, fillTemplate,
-    ASK_ID, MAX_QUESTION, MAX_FOLLOWUPS,
+    ASK_ID, MAX_QUESTION, MAX_FOLLOWUPS, DEFAULT_SEARCH_ENGINES, searchUrl,
   };
 })();

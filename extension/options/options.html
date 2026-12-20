@@ -160,6 +160,19 @@
             <option value="off">Off</option>
           </select>
         </label>
+
+        <h3>Search links</h3>
+        <p class="hint">
+          Links at the bottom of the popup that look the word up on another site, like the browser's
+          site search: <code>%s</code> in the URL is replaced with the word. A click opens the search in
+          the same tab, a middle click or <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+click in a new one. With no links, the row is hidden.
+        </p>
+        <div id="searchEngines" class="engine-list"></div>
+        <ul id="searchErrors" class="errors"></ul>
+        <div class="row">
+          <button type="button" id="searchEngineAdd">Add search link</button>
+          <button type="button" id="searchEnginesReset">Restore default links</button>
+        </div>
       </section>
       </div>
 
