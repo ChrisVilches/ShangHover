@@ -72,6 +72,9 @@ actual value when they fail.
    `dist/shanghover-<v>-firefox.zip` to addons.mozilla.org. AMO asks for source code
    because the data files are generated; point it at this repository and
    `scripts/build-data.mjs`.
+6. If features changed, update [store-listing.txt](store-listing.txt) and paste it into the
+   Chrome Web Store's detailed description (Store listing → Description). The Store
+   doesn't take it from the package.
 
 ---
 

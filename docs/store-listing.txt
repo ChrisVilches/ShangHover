@@ -1,0 +1,54 @@
+Hover over Chinese on any web page and get a full dictionary entry: pinyin, meanings, HSK level and a breakdown of every character. The dictionary is built in, so lookups are instant, work offline and never leave your computer.
+
+If you want more, add your own AI key to get explanations of a word in the sentence where you found it, and a Soniox key to hear words read aloud in a natural voice. Both are optional and off until you set them up.
+
+WHY SHANGHOVER
+
+• Everything works offline. CC-CEDICT, Unihan, Make Me a Hanzi and the HSK word lists are bundled with the extension.
+• It shows more than a short translation: readings coloured by tone, HSK levels, frequency, measure words, every reading of a word with more than one, and the etymology of each character.
+• Simplified and traditional Chinese are treated equally. Both forms are shown side by side, and the characters that differ are marked.
+• No account, no analytics, no tracking.
+
+THE HOVER POPUP
+
+• Finds the longest dictionary word under the pointer, even when it's split across links or bold text, and highlights it on the page
+• Pinyin with tone marks or tone numbers, Zhuyin (bopomofo), or both
+• Numbered definitions, measure words, HSK 2.0 and 3.0 levels, frequency rank and part of speech
+• Character breakdown: readings, stroke count, radical, components, etymology (meaning and sound parts) and variant characters
+• "Also contains": the shorter words that start at the same character
+• A bopomofo pronunciation guide that explains how to say each sound in the word: where it's made, the closest English sound and the common mistakes
+• Search links to look the word up on Google, Wiktionary or any site you add
+• Works in iframes, ruby text, dialogs and fullscreen pages
+
+ASK AI ABOUT A WORD (OPTIONAL, USES YOUR OWN KEY)
+
+• Works with OpenAI, DeepSeek or any OpenAI-compatible service, including local models through Ollama or LM Studio
+• One click on Explain, Examples, Usage, Similar words or Memory aid, or type your own question. The AI gets the word, its definitions and the sentence from the page, so the answer fits the context
+• Ask follow-up questions under each answer
+• Answers are saved on your computer, so asking again is free and instant
+• Edit the prompts or write your own
+
+HEAR IT READ ALOUD (OPTIONAL, USES YOUR OWN KEY)
+
+• Natural Mandarin voices from Soniox, with a calm, textbook-style voice by default. The voice, speed and style can be changed
+• Speaker buttons on each word and each character, or press S
+• Clips are saved on your computer, so playing a word again costs nothing
+
+KEYBOARD SHORTCUTS
+
+Esc closes the popup, C copies the word, D shows or hides the character breakdown, T swaps the simplified and traditional order, S reads the word aloud, A asks AI and G opens the pronunciation guide. Alt+Shift+Z turns hover lookups on or off.
+
+MAKE IT YOURS
+
+• Minimal, normal and full detail presets, plus a switch for every section
+• Themes: light, dark, sepia, slate, forest, high contrast and more, or match your system. Text size, popup width, corners, shadow and a translucent background can all be changed
+• Show the popup on hover, or only while a key such as Ctrl or Alt is held
+• Turn it off on chosen sites, or on the current site from the toolbar icon's right-click menu
+• A live preview next to every settings page
+• Settings sync across your browsers
+
+PRIVACY
+
+Dictionary lookups happen on your computer. The extension only connects to the internet for the optional features, and only when you use them: the AI service you chose when you click a prompt, and Soniox when you click a speaker button. API keys are encrypted in the extension's private storage, are never synced and can't be read by web pages.
+
+ShangHover is open source (MIT): https://github.com/ChrisVilches/ShangHover
