@@ -188,17 +188,6 @@ for (const name of browsers) {
         assert.match(err, /Text-to-speech failed: Soniox request failed \(HTTP 400\)\. Invalid voice/);
       });
 
-      // Cached word: not billed again.
-      test('toolbar popup search results get speak buttons', async () => {
-        await opt.evaluate(() => window.open('/popup/popup.html'));
-        const pop = await extensionPage(browser, base, 'popup/popup.html');
-        pop.on('pageerror', (e) => errors.push(e.message));
-        await sleep(500);
-        await pop.type('#query', '你好，欢迎');
-        await sleep(1000);
-        assert.ok((await pop.$$('#results [data-speak]')).length > 0);
-      });
-
       // Hover a word and press S. The popup lives in a shadow root, so success is observed
       // through the audio cache gaining a clip.
       test('S key in the page popup speaks the word', async () => {

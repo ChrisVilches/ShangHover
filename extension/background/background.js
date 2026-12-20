@@ -15,7 +15,7 @@ const SONIOX_KEY = 'sonioxApiKey';
 const EXTENSION_ORIGIN = chrome.runtime.getURL('');
 
 // Messages that touch secrets or settings data are only accepted from the extension's
-// own pages (options, toolbar popup), never from content scripts running in web pages.
+// own pages (options), never from content scripts running in web pages.
 const fromExtensionPage = (sender) =>
   sender.id === chrome.runtime.id && typeof sender.url === 'string' && sender.url.startsWith(EXTENSION_ORIGIN);
 
@@ -275,13 +275,6 @@ async function handle(message, sender) {
       const dict = await getDictionary();
       return dict.lookupDetailed(String(message.text ?? '').slice(0, 64));
     }
-    case 'search': {
-      const dict = await getDictionary();
-      return dict.search(String(message.query ?? '').slice(0, 64), { limit: message.limit ?? 40 });
-    }
-    case 'warmup':
-      await getDictionary();
-      return true;
     default:
       return undefined;
   }
@@ -309,6 +302,28 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 });
 
+chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+
+// Right-click menu on the toolbar icon. The title can't name the host: reading tab URLs
+// before the click would need the "tabs" permission.
+async function createMenus() {
+  await chrome.contextMenus.removeAll();
+  chrome.contextMenus.create({ id: 'toggle-site', title: 'Disable / enable on this site', contexts: ['action'] });
+}
+
+// Adds or removes the tab's hostname in the site blocklist. A page disabled by some other
+// pattern is left alone; that pattern has to be edited in Settings.
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId !== 'toggle-site' || !tab?.url) return;
+  const url = new URL(tab.url);
+  if (!/^(https?|file):$/.test(url.protocol)) return;
+  const host = url.hostname || url.protocol;
+  const settings = await ZhSettings.load();
+  const patterns = settings.disabledPatterns;
+  if (patterns.includes(host)) await ZhSettings.save({ disabledPatterns: patterns.filter((p) => p !== host) });
+  else if (!ZhSettings.isUrlDisabled(url.href, patterns)) await ZhSettings.save({ disabledPatterns: [...patterns, host] });
+});
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && changes.settings) {
     updateBadge().catch(() => {});
@@ -328,6 +343,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   updateBadge().catch(logFailure('badge update'));
   syncTtsAvailable().catch(logFailure('text-to-speech status check'));
   syncAiAvailable().catch(logFailure('AI status check'));
+  createMenus().catch(logFailure('menu setup'));
   if (reason === 'install') chrome.runtime.openOptionsPage().catch(logFailure('opening settings'));
 });
 
@@ -335,4 +351,5 @@ chrome.runtime.onStartup.addListener(() => {
   updateBadge().catch(logFailure('badge update'));
   syncTtsAvailable().catch(logFailure('text-to-speech status check'));
   syncAiAvailable().catch(logFailure('AI status check'));
+  createMenus().catch(logFailure('menu setup'));
 });
