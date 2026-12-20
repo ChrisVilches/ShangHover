@@ -291,7 +291,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 async function updateBadge() {
   const settings = await ZhSettings.load();
   await chrome.action.setBadgeText({ text: settings.enabled ? '' : 'off' });
-  await chrome.action.setBadgeBackgroundColor({ color: '#6f6a62' });
+  await chrome.action.setBadgeBackgroundColor({ color: '#56656b' });
 }
 
 chrome.commands.onCommand.addListener(async (command) => {

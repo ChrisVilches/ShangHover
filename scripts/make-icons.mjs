@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates the extension icons (a stylised 上 on a rounded square) as PNG files
+// Generates the extension icons (a stylised 上 on a jade disc) as PNG files
 // without external dependencies. Usage: node scripts/make-icons.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,17 +8,19 @@ import { fileURLToPath } from 'node:url';
 
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'extension', 'icons');
 const SIZES = [16, 32, 48, 128];
-const BG = [179, 38, 30];
-const FG = [255, 248, 236];
+// The disc shades diagonally from BG_LIGHT (top left) to BG_DARK (bottom right).
+const BG_LIGHT = [24, 170, 140];
+const BG_DARK = [9, 82, 96];
+const FG = [240, 255, 250];
 const SS = 4; // supersampling factor for anti-aliasing
 
 // Shape test in unit coordinates (0..1). Returns 'fg', 'bg' or null (transparent).
 function shape(x, y) {
-  const r = 0.2;
-  const cx = Math.min(Math.max(x, r), 1 - r);
-  const cy = Math.min(Math.max(y, r), 1 - r);
-  if ((x - cx) ** 2 + (y - cy) ** 2 > r * r) return null;
-  const t = 0.1; // stroke thickness
+  if ((x - 0.5) ** 2 + (y - 0.5) ** 2 > 0.49 ** 2) return null;
+  // Shrink the glyph towards the centre so the base stroke fits inside the disc.
+  x = (x - 0.5) / 0.84 + 0.5;
+  y = (y - 0.5) / 0.84 + 0.5;
+  const t = 0.11; // stroke thickness
   const inBox = (x0, y0, x1, y1) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
   // 丨: vertical stroke, slightly left of centre
   const stem = inBox(0.42, 0.14, 0.42 + t, 0.8);
@@ -44,6 +46,8 @@ function render(size) {
       const n = SS * SS;
       const a = (fg + bg) / n;
       const i = (y * size + x) * 4;
+      const k = (x + y + 1) / (2 * size);
+      const BG = BG_LIGHT.map((l, c) => l + (BG_DARK[c] - l) * k);
       for (let c = 0; c < 3; c++) px[i + c] = fg + bg ? Math.round((FG[c] * fg + BG[c] * bg) / (fg + bg)) : 0;
       px[i + 3] = Math.round(a * 255);
     }
