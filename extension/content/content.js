@@ -281,20 +281,28 @@
     if (!popupEl) return;
     const vh = document.documentElement.clientHeight || innerHeight;
     const r = popupEl.getBoundingClientRect();
-    if (r.bottom > vh - 8) host.style.top = `${Math.round(Math.max(8, vh - 8 - r.height))}px`;
+    if (r.bottom > vh - EDGE_BOTTOM) {
+      host.style.top = `${Math.round(Math.max(EDGE, vh - EDGE_BOTTOM - r.height))}px`;
+    }
   }
+
+  // Space kept between the popup and the window edges. The bottom one is larger so the
+  // popup stays clear of the browser's link-preview bubble in the bottom corner.
+  const EDGE = 16;
+  const EDGE_BOTTOM = 32;
 
   function position(anchor) {
     const vw = document.documentElement.clientWidth || innerWidth;
     const vh = document.documentElement.clientHeight || innerHeight;
-    const margin = 8;
+    const margin = EDGE;
+    const bottom = vh - EDGE_BOTTOM;
     const pr = popupEl.getBoundingClientRect();
     if (settings.popupPosition === 'far') {
       // Opposite half of the window, level with the word. Falls back to the near
       // placement when the window is too narrow to keep clear of the word.
       const onLeft = (anchor.left + anchor.right) / 2 < vw / 2;
       const farLeft = onLeft ? vw - margin - pr.width : margin;
-      const farTop = Math.max(margin, Math.min(anchor.top, vh - margin - pr.height));
+      const farTop = Math.max(margin, Math.min(anchor.top, bottom - pr.height));
       if (onLeft ? farLeft >= anchor.right + 6 : farLeft + pr.width <= anchor.left - 6) {
         host.style.left = `${Math.round(farLeft)}px`;
         host.style.top = `${Math.round(farTop)}px`;
@@ -308,11 +316,11 @@
     let left = anchor.left;
     if (left + pr.width > vw - margin) left = Math.max(margin, vw - margin - pr.width);
     // Space left over on each side once the popup is placed there.
-    const slackBelow = vh - margin - anchor.bottom - pr.height;
+    const slackBelow = bottom - anchor.bottom - pr.height;
     const slackAbove = anchor.top - margin - pr.height;
-    const roomBelow = vh - margin - (anchor.bottom + gap);
+    const roomBelow = bottom - (anchor.bottom + gap);
     const roomAbove = anchor.top - gap - margin;
-    const clampedTop = Math.max(margin, vh - margin - pr.height);
+    const clampedTop = Math.max(margin, bottom - pr.height);
     const besideGap = (g) =>
       anchor.right + g + pr.width <= vw - margin ? anchor.right + g
         : anchor.left - g - pr.width >= margin ? anchor.left - g - pr.width : null;
@@ -324,7 +332,7 @@
     if (slackBelow >= want) top = anchor.bottom + want;
     else if (slackAbove >= want) top = anchor.top - want - pr.height;
     else if (Math.max(slackBelow, slackAbove) >= gap) {
-      top = slackBelow >= slackAbove ? vh - margin - pr.height : margin;
+      top = slackBelow >= slackAbove ? bottom - pr.height : margin;
     } else if (beside != null) {
       // TODO: bottom-aligned, so it can cover lines near the word on that side.
       left = beside;

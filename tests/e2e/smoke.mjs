@@ -171,7 +171,7 @@ for (const name of browsers) {
       // for neither (so it goes beside the word).
       const SPACED = [
         { height: 800, label: 'full gap', expect: (g) => !g.beside && g.gap >= 24 },
-        { height: 540, label: 'smaller gap', expect: (g) => !g.beside && g.gap >= 6 && g.gap < 24 },
+        { height: 630, label: 'smaller gap', expect: (g) => !g.beside && g.gap >= 6 && g.gap < 24 },
         { height: 260, label: 'beside the word', expect: (g) => g.beside },
       ];
       for (const { height, label, expect } of SPACED) {
