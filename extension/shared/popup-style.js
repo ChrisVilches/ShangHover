@@ -9,6 +9,8 @@
   // size is the popupShadow setting. Light themes use their ink, so the shadow shows on
   // light pages; dark themes use their text or accent colour, so it shows as a glow on
   // dark pages. On a page of the opposite brightness the popup stands out anyway.
+  // 'pinned' colours the border of a pinned popup and defaults to 'accent'. Set it when
+  // 'accent' is the same as, or too close to, 'border'.
   const LIGHT = {
     'bg': '#fffdf8', 'fg': '#1f1d1a', 'muted': '#6f6a62', 'line': '#e6e0d4', 'border': '#e6e0d4', 'scrollbar': '#948e84',
     'shadow-color': '#000000',
@@ -70,7 +72,7 @@
       id: 'rain', label: 'Digital Rain (retro green)', scheme: 'dark',
       colors: {
         'bg': '#020a04', 'fg': '#8cf5a2', 'muted': '#4cbb68', 'line': '#0f3d1c', 'border': '#00c83a', 'scrollbar': '#1f8a3e',
-        'shadow-color': '#00ff41',
+        'shadow-color': '#00ff41', 'pinned': '#ffb000',
         'accent': '#00ff41', 'diff-line': '#6dffb0', 'badge-bg': '#062b12', 'ai': '#5ef2ff', 'ai-bg': '#031a1c',
         'tone1': '#ff5f6d', 'tone2': '#ffb000', 'tone3': '#39ff14', 'tone4': '#00d8ff', 'tone5': '#4cbb68',
         'hsk-low-bg': '#0b3318', 'hsk-low-fg': '#7dff9c', 'hsk-mid-bg': '#06292e', 'hsk-mid-fg': '#6ff3ff',
@@ -92,7 +94,7 @@
       id: 'contrast', label: 'High contrast', scheme: 'dark',
       colors: {
         'bg': '#000000', 'fg': '#ffffff', 'muted': '#c4c4c4', 'line': '#4a4a4a', 'border': '#ffd400', 'scrollbar': '#ffd400',
-        'shadow-color': '#ffd400',
+        'shadow-color': '#ffd400', 'pinned': '#00e5ff',
         'accent': '#ffd400', 'diff-line': '#00e5ff', 'badge-bg': '#1f1f1f', 'ai': '#d0a8ff', 'ai-bg': '#1a1226',
         'tone1': '#ff5c6c', 'tone2': '#ffb000', 'tone3': '#4cff7a', 'tone4': '#4db2ff', 'tone5': '#bdbdbd',
       },
@@ -327,7 +329,7 @@ section.sounds .section-title + .sound { border-top: 0; }
 .search-sep { opacity: 0.6; }
 
 /* --- AI prompts --- */
-.zh-popup.pinned { border-color: var(--accent); }
+.zh-popup.pinned { border-color: var(--pinned, var(--accent)); }
 .sparkle { width: 1em; height: 1em; fill: currentColor; flex: none; }
 
 .ai-bar {
