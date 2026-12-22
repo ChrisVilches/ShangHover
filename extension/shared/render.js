@@ -4,6 +4,8 @@
 (() => {
   const HAN_RUN = '[\\p{Script=Han}\\u3007\\u00b7\\uff0c·]+';
   // "傳統|传统[chuan2 tong3]", "字[zi4]" or a bare "[pin1 yin1]" inside a definition.
+  // A bare reference with a hyphen ("[zhu1yun2-she2jian4]", three in the data) isn't
+  // matched and stays raw text.
   const REF = new RegExp(`(${HAN_RUN})(?:\\|(${HAN_RUN}))?\\[([^\\]]+)\\]|\\[([a-zA-Z:1-5 ]+)\\]`, 'gu');
 
   const POS = {

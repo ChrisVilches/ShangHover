@@ -109,3 +109,24 @@ data plus the single-character CC-CEDICT readings that match that pairing.
 npm run build:data -- --refresh   # download the latest sources and rebuild
 npm test                          # sanity-check lookups against the new data
 ```
+
+### What a refresh can break
+
+The pinyin is formatted by rules in `extension/shared/pinyin.js`, so it relies on how
+CC-CEDICT writes pinyin today. `npm test` doesn't run the whole dictionary through it.
+After a refresh, watch for:
+
+- **Syllables the Zhuyin converter doesn't know.** A syllable that can't be converted
+  is shown as bare pinyin without its tone, in the middle of the Zhuyin (this is how
+  every *weng* used to look), and is left out of the pronunciation guide. Nothing is
+  logged. To check, run every pinyin field and bracketed cross-reference through
+  `ZhPinyin.syllables(pinyin, 'zhuyin')` and look for toned syllables whose text still
+  has Latin letters. With the current data there are none.
+- **Letters followed by a digit from 1 to 5** are taken for a pinyin syllable. A future
+  headword reading with a token such as `A4` or `MP3` would show as `À` and `MP`.
+- **Upstream conventions the code depends on:** `xx5` for "no reading", erhua written as
+  a separate `r5`, `u:` for ü, and spaces between syllables. Run-together syllables
+  (`xia4zai4`) are split only when the whole token is toned pinyin.
+- **The `nu : 3` typo fix** only covers that exact pattern (`u`, space, colon, space,
+  digit). It does nothing once upstream fixes the typo, and other malformed
+  cross-references are copied as they are.

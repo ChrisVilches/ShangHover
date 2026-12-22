@@ -350,3 +350,23 @@ script runs on the options page too, so the sample sentence can be hovered.
   planned mitigation is to speak words and phrases wherever possible and to avoid
   reading single characters on their own (see TODO.md). Rare readings that only exist as
   a single character, like 免 *wèn*, stay unfixable.
+- Readings, and so the Zhuyin, are CC-CEDICT's mainland ones, even though most Zhuyin
+  readers are in Taiwan. Taiwan readings only appear inside the definitions, as about 560
+  "Taiwan pr. [...]" notes: 垃圾 shows ㄌㄚ ㄐㄧ (Taiwan ㄌㄜˋ ㄙㄜˋ). They aren't moved
+  to the reading line because a note sometimes covers only one meaning: 和 is ㄏㄢˋ in
+  Taiwan only when it means "and".
+- Readings use citation tones. Tone sandhi (一, 不, two third tones in a row) isn't
+  shown, as in most dictionaries.
+- Zhuyin is built from the pinyin by rules, so syllables with no agreed Zhuyin spelling
+  get a mechanical one: interjections (嗯 *ńg* ㄫˊ, *hm* ˙ㄏㄇ) and non-standard
+  syllables (*den* ㄉㄣ, *kei* ㄎㄟ, *biang* ㄅㄧㄤ). *ê* (ㄝ on its own) can't be
+  produced, since CC-CEDICT never writes it.
+- In Zhuyin mode, Latin letters and punctuation in a reading (卡拉OK, `[tuh-ku]` in
+  Taiwanese romanisation) are drawn as they are, in the Chinese font, between the Zhuyin.
+- A cross-reference that is pinyin alone (no characters before it) and contains a
+  hyphen, such as `[zhu1yun2-she2jian4]`, is shown as raw CC-CEDICT text, not formatted.
+  Three definitions have one.
+- With pinyin + Zhuyin, the two lines can have a different number of syllables, because
+  Zhuyin joins erhua to the syllable before it (yī xià r / ㄧ ㄒㄧㄚˋㄦ).
+- Search doesn't accept Zhuyin: typing ㄋㄧˇ finds nothing.
+- Zhuyin text has no `lang` attribute, so screen readers may read it letter by letter.

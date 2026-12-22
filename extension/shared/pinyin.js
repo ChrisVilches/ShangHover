@@ -9,6 +9,9 @@
 
   // Splits a CEDICT syllable like "lu:4" into { base: "lü", tone: 4 }.
   // Tone is 0 when the syllable has no tone digit (letters, numbers, punctuation).
+  // Known limitation: any letters followed by 1-5 count as a syllable, so a reading token
+  // such as "A4" or "MP3" would become "À" or "MP". None is in the current data. "ê" isn't
+  // accepted (CEDICT doesn't write it), so FINALS.ê is never used.
   function parseSyllable(raw) {
     const m = /^([A-Za-zü:]+?)([1-5])$/.exec(raw);
     const base = (m ? m[1] : raw).replace(/u:/g, 'ü').replace(/U:/g, 'Ü');
@@ -113,6 +116,9 @@
       } else {
         let text;
         if (style === 'numbers') text = tone ? base + tone : base;
+        // A syllable the rules can't convert falls back to its pinyin, without the tone
+        // mark and without any warning. Rerun the check in docs/data-format.md after a
+        // data refresh.
         else if (style === 'zhuyin') text = (tone && zhuyinSyllable(base, tone)) || base;
         else text = markSyllable(base, tone);
         out.push({ text, tone, raw });
