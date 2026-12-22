@@ -56,7 +56,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "shanghover@zh-plugin",
+      "id": "shanghover@chrisvilches",
       "strict_min_version": "128.0",
       "data_collection_permissions": { "required": ["none"] }
     }

@@ -22,7 +22,7 @@ import { browserPath, launchChrome, launchFirefox, parseArgs, sleep } from './he
 
 const KEY = process.env.SONIOX_API_KEY;
 const { browsers } = parseArgs(['chrome']);
-const FIREFOX_ID = 'shanghover@zh-plugin';
+const FIREFOX_ID = 'shanghover@chrisvilches';
 const FIREFOX_UUID = '0b6c7f63-3d2a-4f5e-9a51-6f5b8a1c2d3e';
 
 async function launch(name) {
