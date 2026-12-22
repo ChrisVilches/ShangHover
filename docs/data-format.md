@@ -24,6 +24,8 @@ trad \t simp \t pinyin \t def1/def2/...
 ```
 
 Pinyin is kept in CC-CEDICT's numbered form (`lu:4`, `r5`) and formatted at render time.
+The definitions are copied as they are, except that the upstream typo `nu : 3` (with
+spaces) in some cross-references is written `nu:3`.
 Entries are ordered so that, among entries sharing a headword, the most useful come
 first. The score (lower is better) adds:
 - +4 if the simplified word is not in the HSK list

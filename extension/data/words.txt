@@ -3068,7 +3068,7 @@
 女士	女士	nu:3 shi4	lady/madam/CL:個|个[ge4],位[wei4]/Miss/Ms
 女婿	女婿	nu:3 xu5	daughter's husband; son-in-law
 女子	女子	nu:3 zi3	woman/female
-女孩兒	女孩儿	nu:3 hai2 r5	erhua form of 女孩[nu : 3 hai2]
+女孩兒	女孩儿	nu:3 hai2 r5	erhua form of 女孩[nu:3 hai2]
 女性	女性	nu:3 xing4	woman/the female sex
 女朋友	女朋友	nu:3 peng2 you5	girlfriend
 女生	女生	nu:3 sheng1	schoolgirl/female student/girl
@@ -3389,7 +3389,7 @@
 宿舍	宿舍	su4 she4	dormitory; dorm room; staff or student housing
 寂寞	寂寞	ji4 mo4	lonely/lonesome/(of a place) quiet/silent
 寂靜	寂静	ji4 jing4	quiet
-寄	寄	ji4	to entrust; to place in sb's care/(bound form) to depend on; to attach oneself to; to reside temporarily/(bound form) foster (as in 寄女[ji4 nu : 3] foster daughter)/to send by post; to mail
+寄	寄	ji4	to entrust; to place in sb's care/(bound form) to depend on; to attach oneself to; to reside temporarily/(bound form) foster (as in 寄女[ji4 nu:3] foster daughter)/to send by post; to mail
 寄託	寄托	ji4 tuo1	to entrust (to sb)/to place (one's hope, energy etc) in/a thing in which one invests (one's hope, energy etc)
 密	密	mi4	dense; close; thick/intimate; close/(bound form) secret; confidential/(Internet slang) to send a private message to (sb); to DM
 密不可分	密不可分	mi4 bu4 ke3 fen1	inextricably linked (idiom)/inseparable
@@ -8048,7 +8048,7 @@
 移動	移动	yi2 dong4	to move/movement/migration/mobile/portable
 移植	移植	yi2 zhi2	to transplant
 移民	移民	yi2 min2	to immigrate/to migrate/emigrant/immigrant
-稀	稀	xi1	sparse; scattered/rare; uncommon/diluted; thin; watery/(bound form) sth liquid or of thin consistency (as in 綠豆稀|绿豆稀[lu : 4 dou4 xi1] "sweet mung bean soup")/(bound form) totally; extremely (used with negative attributes, as in 稀糟[xi1 zao1] "utterly ruined")
+稀	稀	xi1	sparse; scattered/rare; uncommon/diluted; thin; watery/(bound form) sth liquid or of thin consistency (as in 綠豆稀|绿豆稀[lu:4 dou4 xi1] "sweet mung bean soup")/(bound form) totally; extremely (used with negative attributes, as in 稀糟[xi1 zao1] "utterly ruined")
 稀奇	稀奇	xi1 qi2	rare/strange
 稀少	稀少	xi1 shao3	sparse/rare
 稀罕	稀罕	xi1 han5	rare; uncommon/rare thing; rarity/to value as a rarity; to cherish/Taiwan pr. [xi1han3]
@@ -9414,7 +9414,7 @@
 袋	袋	dai4	pouch/bag/sack/pocket
 袖手旁觀	袖手旁观	xiu4 shou3 pang2 guan1	to watch with folded arms (idiom); to look on without lifting a finger
 袖珍	袖珍	xiu4 zhen1	pocket-sized/pocket (book etc)
-被	被	bei4	quilt/to cover (with)/(literary) to suffer (a misfortune)/used to indicate passive voice (placed before the doer of the action like "by" in English passive-voice sentences, or, if the doer is not mentioned, before the verb)/(since c. 2009) (sarcastic or jocular) used to indicate that the following word should be regarded as being in air quotes (as in 被旅遊|被旅游[bei4 lu : 3 you2] to "go on a trip")
+被	被	bei4	quilt/to cover (with)/(literary) to suffer (a misfortune)/used to indicate passive voice (placed before the doer of the action like "by" in English passive-voice sentences, or, if the doer is not mentioned, before the verb)/(since c. 2009) (sarcastic or jocular) used to indicate that the following word should be regarded as being in air quotes (as in 被旅遊|被旅游[bei4 lu:3 you2] to "go on a trip")
 被動	被动	bei4 dong4	passive
 被告	被告	bei4 gao4	(law) the defendant; the accused
 被子	被子	bei4 zi5	blanket; quilt (CL:條|条[tiao2],床[chuang2])
@@ -12151,7 +12151,7 @@
 粘	粘	nian2	variant of 黏[nian2]
 粥	粥	yu4	used in 葷粥|荤粥[Xun1 yu4]
 紀錄	纪录	ji4 lu4	variant of 記錄|记录[ji4 lu4]/(Note: In mainland China, 纪录 is preferred for the sense "record (e.g. in sports)". In Taiwan, 紀錄 is generally preferred for noun senses, while 記錄 is generally preferred for the verb sense.)
-紅	红	gong1	used in 女紅|女红[nu : 3 gong1]
+紅	红	gong1	used in 女紅|女红[nu:3 gong1]
 純樸	纯朴	chun2 pu3	variant of 淳樸|淳朴[chun2 pu3]
 紥	扎	za1	variant of 紮|扎[za1]
 紥	扎	zha1	variant of 紮|扎[zha1]
@@ -13377,7 +13377,7 @@ word姐	word姐	w o r d jie3	my big sister (Internet slang version of 我的姐[
 七弦琴	七弦琴	qi1 xian2 qin2	guqin or seven-stringed zither
 七彎八拐	七弯八拐	qi1 wan1 ba1 guai3	(idiom) twisting and turning/(idiom) tricky and complicated
 七彩	七彩	qi1 cai3	seven colors; a variety of colors/multicolored; rainbow-colored
-七律	七律	qi1 lu:4	verse form consisting of 8 lines of 7 characters, with rhyme on alternate lines (abbr. for 七言律詩|七言律诗[qi1 yan2 lu : 4 shi1])
+七律	七律	qi1 lu:4	verse form consisting of 8 lines of 7 characters, with rhyme on alternate lines (abbr. for 七言律詩|七言律诗[qi1 yan2 lu:4 shi1])
 七情	七情	qi1 qing2	seven emotional states/seven affects of traditional Chinese medical theory and therapy, namely: joy 喜[xi3], anger 怒[nu4], anxiety 憂|忧[you1], thought 思[si1], grief 悲[bei1], fear 恐[kong3], fright 驚|惊[jing1]/seven relations
 七情六欲	七情六欲	qi1 qing2 liu4 yu4	(idiom) various emotions and desires
 七手八腳	七手八脚	qi1 shou3 ba1 jiao3	(idiom) with everyone lending a hand (eagerly but somewhat chaotically)
@@ -14130,7 +14130,7 @@ word姐	word姐	w o r d jie3	my big sister (Internet slang version of 我的姐[
 不佳	不佳	bu4 jia1	not good
 不依	不依	bu4 yi1	not to comply/not to go along with/not to let off easily/not to let sb get away with it
 不依不饒	不依不饶	bu4 yi1 bu4 rao2	not to overlook, nor spare (idiom); unwilling to forgive/to treat severely without listening to excuses
-不便險	不便险	bu4 bian4 xian3	travel insurance covering flight delay, baggage loss etc (abbr. for 旅遊不便保險|旅游不便保险[lu : 3 you2 bu4 bian4 bao3 xian3])
+不便險	不便险	bu4 bian4 xian3	travel insurance covering flight delay, baggage loss etc (abbr. for 旅遊不便保險|旅游不便保险[lu:3 you2 bu4 bian4 bao3 xian3])
 不俗	不俗	bu4 su2	impressive/out of the ordinary
 不信任動議	不信任动议	bu4 xin4 ren4 dong4 yi4	motion of no confidence (against the government, in parliamentary debates)
 不信任投票	不信任投票	bu4 xin4 ren4 tou2 piao4	vote of no-confidence
@@ -15549,7 +15549,7 @@ word姐	word姐	w o r d jie3	my big sister (Internet slang version of 我的姐[
 乙種粒子	乙种粒子	yi3 zhong3 li4 zi3	beta particle (electron, esp. high speed electron emitted by radioactive nucleus)
 乙肝	乙肝	yi3 gan1	hepatitis B
 乙腦	乙脑	yi3 nao3	Japanese encephalitis (abbr. for 乙型腦炎|乙型脑炎[yi3 xing2 nao3 yan2])
-乙遊	乙游	yi3 you2	otome game – a romance simulation game targeted at women, typically featuring female protagonists and multiple male love interests (abbr. for 乙女遊戲|乙女游戏[yi3 nu : 3 you2 xi4])
+乙遊	乙游	yi3 you2	otome game – a romance simulation game targeted at women, typically featuring female protagonists and multiple male love interests (abbr. for 乙女遊戲|乙女游戏[yi3 nu:3 you2 xi4])
 乙酉	乙酉	yi3 you3	twenty-second year B10 of the 60 year cycle, e.g. 2005 or 2065
 乙酰	乙酰	yi3 xian1	acetyl (chemistry)
 乙酰胺吡咯烷酮	乙酰胺吡咯烷酮	yi3 xian1 an4 bi3 luo4 wan2 tong2	(pharmacology) piracetam (C6H10N2O2), a nootropic
@@ -23442,7 +23442,7 @@ word姐	word姐	w o r d jie3	my big sister (Internet slang version of 我的姐[
 功德無量	功德无量	gong1 de2 wu2 liang4	no end of virtuous achievements (idiom); boundless beneficence
 功成不居	功成不居	gong1 cheng2 bu4 ju1	not to claim personal credit for achievement (idiom)
 功成名就	功成名就	gong1 cheng2 ming2 jiu4	to win success and recognition (idiom)
-功放	功放	gong1 fang4	power amplifier (abbr. for 功率放大器[gong1 lu : 4 fang4 da4 qi4])
+功放	功放	gong1 fang4	power amplifier (abbr. for 功率放大器[gong1 lu:4 fang4 da4 qi4])
 功敗垂成	功败垂成	gong1 bai4 chui2 cheng2	to fail within sight of success (idiom); last-minute failure/to fall at the last hurdle/snatching defeat from the jaws of victory
 功業	功业	gong1 ye4	achievement/outstanding work/glorious deed
 功烈	功烈	gong1 lie4	achievement
@@ -40024,7 +40024,7 @@ word姐	word姐	w o r d jie3	my big sister (Internet slang version of 我的姐[
 律動	律动	lu:4 dong4	rhythm/to move rhythmically
 律呂	律吕	lu:4 lu:3	tuning; temperament
 律師事務所	律师事务所	lu:4 shi1 shi4 wu4 suo3	law firm
-律所	律所	lu:4 suo3	law firm (abbr. for 律師事務所|律师事务所[lu : 4 shi1 shi4 wu4 suo3])
+律所	律所	lu:4 suo3	law firm (abbr. for 律師事務所|律师事务所[lu:4 shi1 shi4 wu4 suo3])
 律條	律条	lu:4 tiao2	a law
 律法	律法	lu:4 fa3	laws and decrees
 律詩	律诗	lu:4 shi1	regular verse/strict poetic form with eight lines of 5, 6 or 7 syllables and even lines rhyming
@@ -41722,7 +41722,7 @@ word姐	word姐	w o r d jie3	my big sister (Internet slang version of 我的姐[
 情隨事遷	情随事迁	qing2 sui2 shi4 qian1	feelings change with circumstances (idiom)
 情非得已	情非得已	qing2 fei1 de2 yi3	compelled by the circumstances (to do sth)/(have) no other choice (but do sth)/(used as a pun in romance) can't help but fall in love
 情面	情面	qing2 mian4	feelings and sensibilities/sentiment and face/sensitivity to other's feelings
-情頭	情头	qing2 tou2	"lovers' avatar" – avatar that matches the avatar of a significant other (e.g. two halves of one image, two images drawn in a similar style etc), used to indicate a romantic relationship (abbr. for 情侶頭像|情侣头像[qing2 lu : 3 tou2 xiang4])
+情頭	情头	qing2 tou2	"lovers' avatar" – avatar that matches the avatar of a significant other (e.g. two halves of one image, two images drawn in a similar style etc), used to indicate a romantic relationship (abbr. for 情侶頭像|情侣头像[qing2 lu:3 tou2 xiang4])
 惆	惆	chou2	forlorn/vexed/disappointed
 惆悵	惆怅	chou2 chang4	melancholy/depression
 惇	惇	dun1	kindhearted/honest
@@ -49285,7 +49285,7 @@ word姐	word姐	w o r d jie3	my big sister (Internet slang version of 我的姐[
 旅充	旅充	lu:3 chong1	travel wall charger (Tw)
 旅居	旅居	lu:3 ju1	to stay away from home/residence abroad/sojourn
 旅居車	旅居车	lu:3 ju1 che1	motorhome/RV (recreational vehicle)
-旅平險	旅平险	lu:3 ping2 xian3	(Tw) travel insurance covering medical expenses (abbr. for 旅遊平安保險|旅游平安保险[lu : 3 you2 ping2 an1 bao3 xian3])
+旅平險	旅平险	lu:3 ping2 xian3	(Tw) travel insurance covering medical expenses (abbr. for 旅遊平安保險|旅游平安保险[lu:3 you2 ping2 an1 bao3 xian3])
 旅檢	旅检	lu:3 jian3	passenger inspection (customs)
 旅社	旅社	lu:3 she4	hotel/hostel
 旅程表	旅程表	lu:3 cheng2 biao3	itinerary
@@ -57013,7 +57013,7 @@ word姐	word姐	w o r d jie3	my big sister (Internet slang version of 我的姐[
 法拉	法拉	fa3 la1	farad, SI unit of electrical capacitance (loanword)
 法拉第籠	法拉第笼	fa3 la1 di4 long2	(physics) Faraday cage
 法拍	法拍	fa3 pai1	judicial auction; to sell by judicial auction
-法援	法援	fa3 yuan2	legal aid (abbr. for 法律援助[fa3 lu : 4 yuan2 zhu4])
+法援	法援	fa3 yuan2	legal aid (abbr. for 法律援助[fa3 lu:4 yuan2 zhu4])
 法政	法政	fa3 zheng4	law and government; law and politics
 法會	法会	fa3 hui4	(Buddhist) religious assembly
 法杖	法杖	fa3 zhang4	magic staff
@@ -75288,7 +75288,7 @@ word姐	word姐	w o r d jie3	my big sister (Internet slang version of 我的姐[
 考研	考研	kao3 yan2	to sit an entrance exam for a graduate program
 考砸	考砸	kao3 za2	to flunk/to fail a test
 考究	考究	kao3 jiu1	to investigate/to check and research/exquisite
-考紀	考纪	kao3 ji4	examination discipline/(Tw) performance assessment and discipline (abbr. for 考核[kao3 he2] + 紀律|纪律[ji4 lu : 4]), used in reference to internal review and oversight functions within political parties
+考紀	考纪	kao3 ji4	examination discipline/(Tw) performance assessment and discipline (abbr. for 考核[kao3 he2] + 紀律|纪律[ji4 lu:4]), used in reference to internal review and oversight functions within political parties
 考級	考级	kao3 ji2	to take a test to establish one's level of proficiency/placement test/(music) grade exam
 考綱	考纲	kao3 gang1	exam outline (outline of the content of an exam, published prior to the exam as a guide for examinees) (abbr. for 考試大綱|考试大纲[kao3 shi4 da4 gang1])
 考編	考编	kao3 bian1	(coll.) to sit civil service or public institution recruitment exams (cf. 編制|编制[bian1 zhi4])
@@ -103567,7 +103567,7 @@ B格	B格	bi1 ge2	variant of 逼格[bi1 ge2]
 牛批	牛批	niu2 pi1	see 牛屄[niu2 bi1] (euphemistic synonym of 牛屄[niu2 bi1])
 牛掰	牛掰	niu2 bai1	see 牛屄[niu2 bi1] (euphemistic synonym of 牛屄[niu2 bi1])
 牛逼	牛逼	niu2 bi1	variant of 牛屄[niu2 bi1]
-牛頭不對馬嘴	牛头不对马嘴	niu2 tou2 bu4 dui4 ma3 zui3	see 驢唇不對馬嘴|驴唇不对马嘴[lu : 2 chun2 bu4 dui4 ma3 zui3]
+牛頭不對馬嘴	牛头不对马嘴	niu2 tou2 bu4 dui4 ma3 zui3	see 驢唇不對馬嘴|驴唇不对马嘴[lu:2 chun2 bu4 dui4 ma3 zui3]
 牟	牟	mu4	used in 牟平[Mu4 ping2] (the name of a place in Shandong)/used in 中牟[Zhong1 mu4] (the name of a place in Henan)
 牢什子	牢什子	lao2 shi2 zi5	variant of 勞什子|劳什子[lao2 shi2 zi5]
 牴牾	牴牾	di3 wu3	variant of 抵牾[di3 wu3]
@@ -104092,7 +104092,7 @@ B格	B格	bi1 ge2	variant of 逼格[bi1 ge2]
 綂	綂	tong3	old variant of 統|统[tong3]
 綗	綗	jiong3	variant of 絅|䌹[jiong3]
 綘	綘	feng2	variant of 縫|缝[feng2]
-綠帽	绿帽	lu:4 mao4	see 綠帽子|绿帽子[lu : 4 mao4 zi5]
+綠帽	绿帽	lu:4 mao4	see 綠帽子|绿帽子[lu:4 mao4 zi5]
 綠林豪客	绿林豪客	lu4 lin2 hao2 ke4	see 綠林好漢|绿林好汉[lu4 lin2 hao3 han4]
 綠豆凸	绿豆凸	lu:4 dou4 tu1	see 綠豆椪|绿豆椪[lu:4 dou4 peng4]
 綣	绻	quan3	used in 繾綣|缱绻[qian3 quan3]
@@ -104765,7 +104765,7 @@ B格	B格	bi1 ge2	variant of 逼格[bi1 ge2]
 褓母	褓母	bao3 mu3	variant of 保姆[bao3 mu3]
 褭	袅	niao3	variant of 裊|袅[niao3]
 褯	褯	jie4	used in 褯子[jie4 zi5]
-褸	褛	lu:3	used in 襤褸|褴褛[lan2 lu : 3]
+褸	褛	lu:3	used in 襤褸|褴褛[lan2 lu:3]
 襃	褒	bao1	variant of 褒[bao1]
 襆	襆	fu2	used in 襆頭|襆头[fu2 tou2]/variant of 袱[fu2]/Taiwan pr. [pu2]
 襆頭	襆头	fu2 tou2	variant of 幞頭|幞头[fu2 tou2]
@@ -104774,7 +104774,7 @@ B格	B格	bi1 ge2	variant of 逼格[bi1 ge2]
 襝	裣	lian3	see 襝衽|裣衽[lian3 ren4]
 襝衽	裣衽	lian3 ren4	variant of 斂衽|敛衽[lian3 ren4]
 襢	袒	tan3	old variant of 袒[tan3]
-襤	褴	lan2	used in 襤褸|褴褛[lan2 lu : 3]
+襤	褴	lan2	used in 襤褸|褴褛[lan2 lu:3]
 襥	襥	fu2	old variant of 襆[fu2]
 襫	襫	shi4	used in 襏襫|袯襫[bo2 shi4]
 襬	䙓	bai3	variant of 襬|摆[bai3]
@@ -106387,7 +106387,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 中野	中野	Zhong1 ye3	Nakano (Japanese surname and place name)
 中銀	中银	Zhong1 Yin2	Bank of China (abbr. for 中國銀行|中国银行[Zhong1 guo2 Yin2 hang2])
 中關村	中关村	Zhong1 guan1 cun1	Zhongguancun neighborhood of Beijing, containing Peking University, famous for electronics shops and bookstores
-中陽縣	中阳县	Zhong1 yang2 Xian4	Zhongyang, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+中陽縣	中阳县	Zhong1 yang2 Xian4	Zhongyang, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 中青	中青	Zhong1 Qing1	China Youth (official newspaper) (abbr. for 中國青年報|中国青年报[Zhong1 guo2 Qing1 nian2 Bao4])
 中非	中非	Zhong1 Fei1	China-Africa
 中非	中非	Zhong1 fei1	Central Africa/Central African Republic (abbr. for 中非共和國|中非共和国[Zhong1 fei1 Gong4 he2 guo2])
@@ -106641,8 +106641,8 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 亞龍灣	亚龙湾	Ya4 long2 Wan1	Yalong Bay in Sanya 三亞|三亚[San1 ya4], Hainan
 亡兵紀念日	亡兵纪念日	Wang2 bing1 Ji4 nian4 ri4	Memorial Day (American holiday)
 亢	亢	Kang4	surname Kang/Kang, one of the 28 constellations
-交口縣	交口县	Jiao1 kou3 Xian4	Jiaokou, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
-交城縣	交城县	Jiao1 cheng2 Xian4	Jiaocheng, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+交口縣	交口县	Jiao1 kou3 Xian4	Jiaokou, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
+交城縣	交城县	Jiao1 cheng2 Xian4	Jiaocheng, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 交大	交大	Jiao1 da4	Jiaotong University/University of Communications/abbr. of 交通大學|交通大学[Jiao1 tong1 Da4 xue2]
 交趾	交趾	Jiao1 zhi3	former southernmost province of the Chinese Empire, now northern Vietnam
 交通大學	交通大学	Jiao1 tong1 Da4 xue2	abbr. for 上海交通大學|上海交通大学 Shanghai Jiao Tong University, 西安交通大學|西安交通大学 Xia'an Jiaotong University, 國立交通大學|国立交通大学 National Chiao Tung University (Taiwan) etc
@@ -110333,7 +110333,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 孝成王	孝成王	Xiao4 cheng2 Wang2	King Xiaocheng of Zhao 趙國|赵国, reigned 266-245 BC
 孝昌縣	孝昌县	Xiao4 chang1 Xian4	Xiaochang, a county in Xiaogan City 孝感市[Xiao4 gan3 Shi4], Hubei
 孝經	孝经	Xiao4 jing1	Xiaojing (Classic of Filial Piety)
-孝義市	孝义市	Xiao4 yi4 Shi4	Xiaoyi, a county-level city in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+孝義市	孝义市	Xiao4 yi4 Shi4	Xiaoyi, a county-level city in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 孝聖憲	孝圣宪	Xiao4 sheng4 xian4	Empress Xiaoshengxian (1693-1777), consort of Emperor Yongzheng 雍正[Yong1 zheng4] and mother of Emperor Qianlong 乾隆[Qian2 long2]
 孝肅	孝肃	Xiao4 su4	Xiaosu, posthumous name of Bao Zheng 包拯[Bao1 Zheng3] (999-1062), Northern Song official renowned for his honesty
 孟	孟	Meng4	surname Meng
@@ -111052,7 +111052,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 嵊泗縣	嵊泗县	Sheng4 si4 Xian4	Shengsi, a county in Zhoushan City 舟山市[Zhou1 shan1 Shi4], Zhejiang
 嵐山區	岚山区	Lan2 shan1 Qu1	Lanshan, a district of Rizhao City 日照市[Ri4 zhao4 Shi4], Shandong
 嵐皋縣	岚皋县	Lan2 gao1 Xian4	Langao, a county in Ankang City 安康市[An1 kang1 Shi4], Shaanxi
-嵐縣	岚县	Lan2 Xian4	Lan County or Lanxian, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+嵐縣	岚县	Lan2 Xian4	Lan County or Lanxian, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 嵖岈山	嵖岈山	Cha2 ya2 Shan1	Chaya Mountain in Zhumadian 駐馬店|驻马店[Zhu4 ma3 dian4], Henan
 嵞	嵞	Tu2	Mt Tu in Zhejiang/also written 涂
 嵞山	嵞山	Tu2 shan1	Mt Tu in Zhejiang/also written 涂山
@@ -112716,7 +112716,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 文殊	文殊	Wen2 shu1	Manjushri, the Bodhisattva of keen awareness
 文殊師利菩薩	文殊师利菩萨	Wen2 shu1 shi1 li4 Pu2 sa4	Manjushri, the Bodhisattva of keen awareness
 文殊菩薩	文殊菩萨	Wen2 shu1 Pu2 sa4	Manjushri, the Bodhisattva of keen awareness
-文水縣	文水县	Wen2 shui3 Xian4	Wenshui, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+文水縣	文水县	Wen2 shui3 Xian4	Wenshui, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 文登區	文登区	Wen2 deng1 Qu1	Wendeng, a district of Weihai City 威海市[Wei1 hai3 Shi4], Shandong
 文種	文种	Wen2 Zhong3	Wen Zhong (-467 BC), adviser to the state of Yue during Spring and Autumn period
 文縣	文县	Wen2 Xian4	Wen County or Wenxian, a county in Longnan City 隴南市|陇南市[Long3 nan2 Shi4], Gansu
@@ -112964,7 +112964,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 方城縣	方城县	Fang1 cheng2 Xian4	Fangcheng, a county in Nanyang City 南陽市|南阳市[Nan2 yang2 Shi4], Henan
 方大同	方大同	Fang1 Da4 tong2	Khalil Fong (1983–2025), Hong Kong singer-songwriter
 方妮	方妮	Fang1 ni1	Fanny (name)
-方山縣	方山县	Fang1 shan1 Xian4	Fangshan, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+方山縣	方山县	Fang1 shan1 Xian4	Fangshan, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 方文山	方文山	Fang1 Wen2 shan1	Vincent Fang (1969-), Taiwanese multi-Golden Melody Award lyricist
 方正縣	方正县	Fang1 zheng4 Xian4	Fangzheng, a county in Harbin City 哈爾濱市|哈尔滨市[Ha1 er3 bin1 Shi4], Heilongjiang
 方毅	方毅	Fang1 Yi4	Fang Yi (1916-1997), senior party apparatchik
@@ -114034,7 +114034,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 柳城縣	柳城县	Liu3 cheng2 Xian4	Liucheng, a county in Liuzhou City 柳州市[Liu3 zhou1 Shi4], Guangxi
 柳宗元	柳宗元	Liu3 Zong1 yuan2	Liu Zongyuan (773-819), Tang essayist and poet, advocate of the classical writing 古文運動|古文运动 and neoclassical 復古|复古 movements
 柳州市	柳州市	Liu3 zhou1 Shi4	Liuzhou, prefecture-level city in Guangxi Zhuang Autonomous Region 廣西壯族自治區|广西壮族自治区[Guang3 xi1 Zhuang4 zu2 Zi4 zhi4 qu1]
-柳林縣	柳林县	Liu3 lin2 Xian4	Liulin, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+柳林縣	柳林县	Liu3 lin2 Xian4	Liulin, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 柳條湖事件	柳条湖事件	Liu3 tiao2 Hu2 Shi4 jian4	the Mukden or Manchurian Railway Incident of 18th September 1931 used by the Japanese as a pretext to annex Manchuria/also known as 9-18 incident 九一八事變|九一八事变[Jiu3 Yi1 ba1 Shi4 bian4]
 柳毅傳	柳毅传	Liu3 Yi4 zhuan4	story of Liu Yi, Tang fantasy fiction by Li Chaowei 李朝威, popular with dramatist of subsequent dynasties
 柳永	柳永	Liu3 Yong3	Liu Yong (987-1053), Song poet
@@ -114272,7 +114272,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 楊致遠	杨致远	Yang2 Zhi4 yuan3	Jerry Yang (1968-), Taiwan-US millionaire and creator of Yahoo
 楊虎城	杨虎城	Yang2 Hu3 cheng2	Yang Hucheng (1893-1949), Chinese warlord and Nationalist general
 楊貴妃	杨贵妃	Yang2 Gui4 fei1	Yang Guifei (719-756), famous Tang beauty, consort of Emperor Xuanzhong 唐玄宗[Tang2 Xuan2 zong1]
-楊過	杨过	Yang2 Guo4	Yang Guo, protagonist of "The Return of the Condor Heroes" 神鵰俠侶|神雕侠侣[Shen2 diao1 Xia2 lu : 3]/(used jocularly as a verb "to have tested positive", since 楊|杨[Yang2] and 陽|阳[yang2] are homonyms)
+楊過	杨过	Yang2 Guo4	Yang Guo, protagonist of "The Return of the Condor Heroes" 神鵰俠侶|神雕侠侣[Shen2 diao1 Xia2 lu:3]/(used jocularly as a verb "to have tested positive", since 楊|杨[Yang2] and 陽|阳[yang2] are homonyms)
 楊采妮	杨采妮	Yang2 Cai3 ni1	Charlie Young (1974-), Hong Kong actress and singer
 楊銳	杨锐	Yang2 Rui4	Yang Rui (1855-1898), one of the Six Gentlemen Martyrs 戊戌六君子 of the unsuccessful reform movement of 1898/Yang Rui (1963-), host of "Dialogue" on CCTV News
 楊開慧	杨开慧	Yang2 Kai1 hui4	Yang Kaihui (1901-1930), Mao Zedong's second wife
@@ -114795,7 +114795,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 汾河	汾河	Fen2 he2	Fen River
 汾西縣	汾西县	Fen2 xi1 Xian4	Fenxi, a county in Linfen City 臨汾市|临汾市[Lin2 fen2 Shi4], Shanxi
 汾酒	汾酒	Fen2 jiu3	Fenjiu (sorghum-based Chinese liquor)
-汾陽市	汾阳市	Fen2 yang2 Shi4	Fenyang, a county-level city in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+汾陽市	汾阳市	Fen2 yang2 Shi4	Fenyang, a county-level city in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 沁水縣	沁水县	Qin4 shui3 Xian4	Qinshui, a county in Jincheng City 晉城市|晋城市[Jin4 cheng2 Shi4], Shanxi
 沁源縣	沁源县	Qin4 yuan2 Xian4	Qinyuan, a county in Changzhi City 長治市|长治市[Chang2 zhi4 Shi4], Shanxi
 沁縣	沁县	Qin4 Xian4	Qin County or Qinxian, a county in Changzhi City 長治市|长治市[Chang2 zhi4 Shi4], Shanxi
@@ -116838,7 +116838,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 石柱土家族自治縣	石柱土家族自治县	Shi2 zhu4 Tu3 jia1 zu2 Zi4 zhi4 xian4	Shizhu Tujia Autonomous County in Chongqing 重慶|重庆[Chong2 qing4]
 石柱縣	石柱县	Shi2 zhu4 xian4	Shizhu Tujia autonomous county in Qianjiang suburbs of Chongqing municipality
 石棉縣	石棉县	Shi2 mian2 Xian4	Shimian, a county in Ya'an City 雅安市[Ya3 an1 Shi4], Sichuan
-石樓縣	石楼县	Shi2 lou2 Xian4	Shilou, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+石樓縣	石楼县	Shi2 lou2 Xian4	Shilou, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 石河子	石河子	Shi2 he2 zi3	Shihezi, sub-prefecture-level city in Northern Xinjiang
 石河子市	石河子市	Shi2 he2 zi3 shi4	Shixenze shehiri (Shixenze city) or Shíhézǐ subprefecture level city in north Xinjiang
 石油輸出國組織	石油输出国组织	Shi2 you2 Shu1 chu1 guo2 Zu3 zhi1	Organization of Petroleum Exporting Countries (OPEC)
@@ -117104,7 +117104,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 秦越人	秦越人	Qin2 Yue4 ren2	Qin Yueren (407-310 BC), Warring States physician known for his medical skills
 秦都區	秦都区	Qin2 du1 Qu1	Qindu, a district of Xianyang City 咸陽市|咸阳市[Xian2 yang2 Shi4], Shaanxi
 秦陵	秦陵	Qin2 ling2	the tomb of the First Emperor at Mt Li 驪山|骊山[Li2 shan1] near Xi'an (awaits excavation)
-秦韜玉	秦韬玉	Qin2 Tao1 yu4	Qin Taoyu, Tang poet, author of the poem "A Poor Woman" 貧女|贫女[Pin2 nu : 3]
+秦韜玉	秦韬玉	Qin2 Tao1 yu4	Qin Taoyu, Tang poet, author of the poem "A Poor Woman" 貧女|贫女[Pin2 nu:3]
 秭歸縣	秭归县	Zi3 gui1 Xian4	Zigui, a county in Yichang City 宜昌市[Yi2 chang1 Shi4], Hubei
 稅務局	税务局	Shui4 wu4 ju2	Tax Bureau/Inland Revenue Department (Hong Kong)
 稅捐稽征處	税捐稽征处	Shui4 juan1 Ji1 zheng1 chu4	Taipei Revenue Service (tax office)
@@ -118163,7 +118163,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 臨澤縣	临泽县	Lin2 ze2 Xian4	Linze, a county in Zhangye City 張掖市|张掖市[Zhang1 ye4 Shi4], Gansu
 臨澧縣	临澧县	Lin2 li3 Xian4	Linli, a county in Changde City 常德市[Chang2 de2 Shi4], Hunan
 臨猗縣	临猗县	Lin2 yi1 Xian4	Linyi, a county in Yuncheng City 運城市|运城市[Yun4 cheng2 Shi4], Shanxi
-臨縣	临县	Lin2 Xian4	Lin County or Linxian, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+臨縣	临县	Lin2 Xian4	Lin County or Linxian, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 臨翔區	临翔区	Lin2 xiang2 Qu1	Linxiang, a district of Lincang City 臨滄市|临沧市[Lin2 cang1 Shi4], Yunnan
 臨西縣	临西县	Lin2 xi1 Xian4	Linxi, a county in Xingtai City 邢臺市|邢台市[Xing2 tai2 Shi4], Hebei
 臨邑縣	临邑县	Lin2 yi4 Xian4	Linyi, a county in Dezhou City 德州市[De2 zhou1 Shi4], Shandong
@@ -118248,7 +118248,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 興業縣	兴业县	Xing1 ye4 Xian4	Xingye, a county in Yulin City 玉林市[Yu4 lin2 Shi4], Guangxi
 興業銀行	兴业银行	Xing1 ye4 Yin2 hang2	Société Générale
 興海縣	兴海县	Xing1 hai3 Xian4	Xinghai, a county in Hainan Tibetan Autonomous Prefecture 海南藏族自治州[Hai3 nan2 Zang4 zu2 Zi4 zhi4 zhou1], Qinghai
-興縣	兴县	Xing1 Xian4	Xing County or Xingxian, a county in Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+興縣	兴县	Xing1 Xian4	Xing County or Xingxian, a county in Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 興義市	兴义市	Xing1 yi4 Shi4	Xingyi, a county-level city in Qianxinan Buyei and Miao Autonomous Prefecture 黔西南布依族苗族自治州[Qian2 xi1 nan2 Bu4 yi1 zu2 Miao2 zu2 Zi4 zhi4 zhou1], Guizhou
 興賓區	兴宾区	Xing1 bin1 Qu1	Xingbin, a district of Laibin City 來賓市|来宾市[Lai2 bin1 Shi4], Guangxi
 興都庫什	兴都库什	Xing1 du1 Ku4 shi2	the Hindu Kush (mountain range)
@@ -121352,7 +121352,7 @@ Z世代	Z世代	Z shi4 dai4	Generation Z; Zoomers
 雞澤縣	鸡泽县	Ji1 ze2 Xian4	Jize, a county in Handan City 邯鄲市|邯郸市[Han2 dan1 Shi4], Hebei
 雞西市	鸡西市	Ji1 xi1 Shi4	Jixi, prefecture-level city in Heilongjiang Province 黑龍江省|黑龙江省[Hei1 long2 jiang1 Sheng3]
 離島區	离岛区	Li2 dao3 Qu1	Islands District of the New Territories, Hong Kong
-離石區	离石区	Li2 shi2 Qu1	Lishi, a district of Lüliang City 呂梁市|吕梁市[Lu : 3 liang2 Shi4], Shanxi
+離石區	离石区	Li2 shi2 Qu1	Lishi, a district of Lüliang City 呂梁市|吕梁市[Lu:3 liang2 Shi4], Shanxi
 離騷	离骚	Li2 Sao1	On Encountering Sorrow, poem by Qu Yuan 屈原[Qu1 Yuan2] in Songs of Chu 楚辭|楚辞[Chu3 ci2]
 難經	难经	Nan4 jing1	Classic on Medical Problems, c. 1st century AD/abbr. for 黃帝八十一難經|黄帝八十一难经[Huang2 di4 Ba1 shi2 yi1 Nan4 jing1]
 雨城區	雨城区	Yu3 cheng2 Qu1	Yucheng, a district of Ya'an City 雅安市[Ya3 an1 Shi4], Sichuan
@@ -122879,7 +122879,7 @@ T裇	T裇	T xu4	variant of T恤[T xu4]
 吳興	吴兴	Wu2 xing1	see 吳興區|吴兴区[Wu2 xing1 Qu1]
 吳起	吴起	Wu2 qi3	see 吳起縣|吴起县[Wu2 qi3 Xian4]
 呂望	吕望	Lu:3 Wang4	see Jiang Ziya 姜子牙[Jiang1 Zi3 ya2]
-呂梁	吕梁	Lu:3 liang2	see 呂梁市|吕梁市[Lu : 3 liang2 Shi4]
+呂梁	吕梁	Lu:3 liang2	see 呂梁市|吕梁市[Lu:3 liang2 Shi4]
 呂純陽	吕纯阳	Lu:3 Chun2 yang2	see 呂洞賓|吕洞宾[Lu:3 Dong4 bin1]
 呈貢	呈贡	Cheng2 gong4	see 呈貢區|呈贡区[Cheng2 gong4 Qu1]
 周口	周口	Zhou1 kou3	see 周口市[Zhou1 kou3 Shi4]
@@ -123649,7 +123649,7 @@ T裇	T裇	T xu4	variant of T恤[T xu4]
 方正	方正	Fang1 zheng4	see 方正縣|方正县[Fang1 zheng4 Xian4]
 施甸	施甸	Shi1 dian4	see 施甸縣|施甸县[Shi1 dian4 Xian4]
 施秉	施秉	Shi1 bing3	see 施秉縣|施秉县[Shi1 bing3 Xian4]
-旅順口	旅顺口	Lu:3 shun4 kou3	see 旅順口區|旅顺口区[Lu : 3 shun4 kou3 Qu1]
+旅順口	旅顺口	Lu:3 shun4 kou3	see 旅順口區|旅顺口区[Lu:3 shun4 kou3 Qu1]
 旌德	旌德	Jing1 de2	see 旌德縣|旌德县[Jing1 de2 Xian4]
 旌陽	旌阳	Jing1 yang2	see 旌陽區|旌阳区[Jing1 yang2 Qu1]
 日喀則	日喀则	Ri4 ka1 ze2	see 日喀則市|日喀则市[Ri4 ka1 ze2 Shi4]
@@ -124618,7 +124618,7 @@ T裇	T裇	T xu4	variant of T恤[T xu4]
 綏芬河	绥芬河	Sui2 fen1 he2	see 綏芬河市|绥芬河市[Sui2 fen1 he2 Shi4]
 綏陽	绥阳	Sui2 yang2	see 綏陽縣|绥阳县[Sui2 yang2 Xian4]
 綠園	绿园	Lu4 yuan2	see 綠園區|绿园区[Lu4 yuan2 Qu1]
-綠春	绿春	Lu:4 chun1	see 綠春縣|绿春县[Lu : 4 chun1 Xian4]
+綠春	绿春	Lu:4 chun1	see 綠春縣|绿春县[Lu:4 chun1 Xian4]
 綦江	綦江	Qi2 jiang1	see 綦江區|綦江区[Qi2 jiang1 Qu1]
 維西	维西	Wei2 xi1	see 維西傈僳族自治縣|维西傈僳族自治县[Wei2 xi1 Li4 su4 zu2 Zi4 zhi4 xian4]
 維西縣	维西县	Wei2 xi1 Xian4	see 維西傈僳族自治縣|维西傈僳族自治县[Wei2 xi1 Li4 su4 zu2 Zi4 zhi4 xian4]

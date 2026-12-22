@@ -69,7 +69,9 @@ function parseCedict(file) {
     if (!line || line.startsWith('#')) continue;
     const m = re.exec(line);
     if (!m) continue;
-    entries.push({ trad: m[1], simp: m[2], pinyin: m[3], defs: m[4] });
+    // Some cross-references have "nu : 3" for "nu:3" ([nu : 3 hai2]), an upstream typo.
+    const defs = m[4].replace(/([uU]) : ([1-5])/g, '$1:$2');
+    entries.push({ trad: m[1], simp: m[2], pinyin: m[3], defs });
   }
   return { entries, header };
 }
