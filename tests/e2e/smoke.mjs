@@ -168,10 +168,12 @@ for (const name of browsers) {
       // 'spaced' leaves a gap of about two lines, shrinking it near the window edges
       // rather than leaving the viewport or covering the word. Window heights tuned to the
       // fixture: room for the full gap, room for the popup but not the full gap, and room
-      // for neither (so it goes beside the word).
+      // for neither (so it goes beside the word). The word's bottom is at 146 px and the
+      // popup is capped at 70vh, so the gap below it is 0.3 * height - 146 - EDGE_BOTTOM
+      // (content.js); 'smaller gap' needs that between 6 and 24.
       const SPACED = [
         { height: 800, label: 'full gap', expect: (g) => !g.beside && g.gap >= 24 },
-        { height: 630, label: 'smaller gap', expect: (g) => !g.beside && g.gap >= 6 && g.gap < 24 },
+        { height: 660, label: 'smaller gap', expect: (g) => !g.beside && g.gap >= 6 && g.gap < 24 },
         { height: 260, label: 'beside the word', expect: (g) => g.beside },
       ];
       for (const { height, label, expect } of SPACED) {

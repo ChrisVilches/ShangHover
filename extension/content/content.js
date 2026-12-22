@@ -286,10 +286,14 @@
     }
   }
 
-  // Space kept between the popup and the window edges. The bottom one is larger so the
-  // popup stays clear of the browser's link-preview bubble in the bottom corner.
+  // Space kept between the popup and the window edges, the same in every browser.
+  // EDGE: a popup closer than this to the edge looks cramped against it.
+  // EDGE_BOTTOM: hovering a link shows its URL in a bar along the bottom edge (Chrome's
+  // status bubble, about 20 px tall; Firefox's status panel, about 25 px, taller with
+  // larger UI fonts or touch density). 40 px clears either one with room to spare, so the
+  // popup never sits under it or touches it.
   const EDGE = 16;
-  const EDGE_BOTTOM = 32;
+  const EDGE_BOTTOM = 40;
 
   function position(anchor) {
     const vw = document.documentElement.clientWidth || innerWidth;
