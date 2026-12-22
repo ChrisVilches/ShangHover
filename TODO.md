@@ -77,6 +77,58 @@ or by reading the code:
         word's line, clamped to the window, would cover fewer nearby lines.
       - The last fallback (tiny window) covers the word. Could cap the height to the
         roomier side even under 120 px.
+- [ ] **The hide delay doesn't start when the pointer leaves the word (hover trigger).**
+      With *Hide delay* set to 0 ms, `Esc` closes the popup at once, but moving the
+      pointer off the word doesn't: the popup stays open until the pointer stops moving.
+      - **Cause.** In hover mode, `onMouseMove()` in `content/content.js` never calls
+        `scheduleHide()` itself. `triggerHeld()` is always true there, so the
+        `!rangeContains(current.range, …) → scheduleHide()` branch (which only modifier
+        modes reach) is skipped. Every move instead restarts `hoverTimer`, a debounce of
+        `settings.hoverDelay` (40 ms by default). Only when it fires does `lookupAt()` find
+        no Han character under the pointer and call `scheduleHide()`. The time to close
+        is therefore *until the pointer rests* + `hoverDelay` + `hideDelay`, and a pointer
+        that keeps sweeping across the page keeps the popup open indefinitely. `hideDelay`
+        only controls the last part, which is why setting it to 0 seems to do nothing.
+      - **Paths that already behave correctly**, for comparison: `Esc` calls `hide()`
+        synchronously. Modifier modes call `scheduleHide()` straight from `onMouseMove()`
+        when the pointer is outside `current.range`. Leaving the popup (`mouseleave` on
+        the host) and leaving the window (`onMouseOut()`) call it directly too.
+      - **Related: landing on another Chinese word** never hides. `lookupAt()` sends an
+        async `lookup` message and swaps the content when the reply arrives, so the old
+        word stays shown for the debounce plus the round trip to the background. This is
+        intended (no flicker between neighbouring words), but it's the same kind of delay.
+      - **Possible fixes:**
+        1. *Recommended.* In `onMouseMove()`, run the `rangeContains()` check for every
+           trigger mode, before the debounce: if `current` exists and the pointer is
+           outside `current.range` (and not over the host, which is already filtered out
+           earlier), call `scheduleHide()`, then still start `hoverTimer` in hover mode so
+           a new word can be looked up. A pending hide doesn't block the new word:
+           `lookupAt()` calls `cancelHide()` before rendering it. Downside: with
+           `hideDelay` at 0, gliding from one word straight onto the next makes the popup
+           blink (hidden, then reshown after `hoverDelay` + lookup). At the default
+           400 ms the new lookup normally lands first, so nothing changes visibly.
+        2. Variant of 1 to avoid that blink: when the hide timer fires, check whether the
+           pointer is now over a Han character (`caretAt(mouse.x, mouse.y)` +
+           `HAN.test`). If it is, skip the hide and let the pending lookup replace the
+           content. This costs a `caretPositionFromPoint` call per hide, which is fine
+           since hides are rare.
+        3. Only the debounce: make `hoverTimer` a throttle instead (fire at most every
+           `hoverDelay` ms while moving, not only after the pointer rests). That bounds
+           the delay to about `hoverDelay` + `hideDelay` even during continuous movement,
+           but it changes when popups *open* too (more lookups mid-sweep), so it's a
+           bigger behaviour change than 1.
+        4. Docs only: say in the *Hide delay* tooltip (`options/options.html`) and in
+           docs/features.md that the delay starts once the pointer rests off the word.
+           That doesn't fix it, and the "so the pointer can reach the popup" reasoning
+           behind the 400 ms default already assumes the timer starts on leaving.
+      - **Check after fixing:** with `hideDelay` 0 and 400 ms, move off a word onto blank
+        space, onto English text and onto the popup itself. At 400 ms the popup must stay
+        when the pointer reaches it (`mouseenter` → `cancelHide()`). At 0 ms it's expected
+        to close on the way unless the popup touches the word. Also move from one Chinese
+        word straight onto the next (flicker?), try with a modifier trigger (unchanged),
+        with a pinned popup (must not hide), and with the pointer dragging a selection
+        (`e.buttons`, ignored today). A `smoke.mjs` case could assert the popup is gone
+        within ~`hideDelay` + a margin while synthetic `mousemove`s keep coming.
 - [ ] Speak buttons send only the characters, so entries with the same characters but
       different readings (行 *xíng* / *háng*, 了 *le* / *liǎo*) play the same audio and
       share one cached clip (see §3).

@@ -443,6 +443,9 @@
     if (!isActive() || current?.pinned) return;
     if (e.target === host || e.buttons) return; // inside popup, or selecting/dragging
     clearTimeout(hoverTimer);
+    // TODO: in hover mode, leaving the word only schedules the hide once the debounce below
+    // fires (from lookupAt), so the popup stays while the pointer keeps moving. See "The hide
+    // delay doesn't start when the pointer leaves the word" in TODO.md.
     if (!triggerHeld(e)) {
       if (current && !rangeContains(current.range, e.clientX, e.clientY)) scheduleHide();
       return;
