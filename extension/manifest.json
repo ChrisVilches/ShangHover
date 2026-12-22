@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ShangHover – Chinese Hover Dictionary",
   "short_name": "ShangHover",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Hover over Chinese for pinyin, meanings and character breakdowns, offline. Ask AI about any word in context and hear it read aloud.",
   "icons": {
     "16": "icons/icon-16.png",
