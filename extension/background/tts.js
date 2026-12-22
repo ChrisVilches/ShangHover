@@ -77,7 +77,8 @@ export async function httpError(res) {
   return new TtsError(detail ? `${message} ${detail}` : message, { code, status: s });
 }
 
-// Returns MP3 bytes for Mandarin `text`. Soniox expects simplified characters.
+// Returns MP3 bytes for Mandarin `text`, which should be simplified: given traditional
+// characters, Soniox sometimes takes the text for Japanese and speaks it as such.
 export async function synthesize(text, { apiKey, voice, speed, style, fetchImpl = fetch, timeoutMs = TIMEOUT_MS }) {
   if (!apiKey) {
     throw new TtsError('Text-to-speech is off: add a Soniox API key in the extension settings.', { code: 'no-key' });

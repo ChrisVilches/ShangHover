@@ -125,7 +125,9 @@ breakdown, and `S` reads the matched word aloud.
   the voices Soniox offers for the key.
 - A full stop `。` is appended when the text doesn't end in punctuation. Without it,
   Soniox tends to run a lone character on into invented syllables.
-- The simplified form is always sent, since Soniox reads simplified Chinese.
+- The simplified form is always sent, even for traditional words on the page. With
+  traditional characters Soniox sometimes takes the text for Japanese and reads it with a
+  Japanese pronunciation; simplified characters get Mandarin speech much more reliably.
 - **Known limitation, polyphones**: only the characters are sent, not the entry's pinyin,
   so Soniox chooses the reading. Entries with the same characters but different readings
   (行 *xíng* / *háng*, 了 *le* / *liǎo*, 长 *cháng* / *zhǎng*) play the same audio, which
