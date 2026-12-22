@@ -439,22 +439,15 @@
 
   const BY_SYMBOL = new Map(SOUNDS.map((s) => [s.sym, s]));
 
-  // Zhuyin for one CEDICT syllable, or ''. CC-CEDICT writes erhua as a syllable of its own
-  // (哪儿 "na3 r5"), and "r5" is ˙ㄦ.
-  function zhuyinOf(raw) {
-    const { base, tone } = ZhPinyin.parseSyllable(raw);
-    if (!tone) return ''; // letters and punctuation in entries such as "A A zhi4"
-    return ZhPinyin.zhuyinSyllable(base, tone) ?? '';
-  }
-
   // The sounds of `pinyins` (CEDICT pinyin strings, such as "ni3 hao3"), each listed
-  // once, in the order they first appear. Tone marks and non-standard symbols (ㄫ) are
-  // left out.
+  // once, in the order they first appear. Tone marks, non-standard symbols (ㄫ) and the
+  // letters and punctuation in entries such as "A A zhi4" are left out. Erhua (哪儿
+  // "na3 r5") counts as ㄦ.
   function soundsOf(pinyins) {
     const seen = new Set();
     for (const pinyin of pinyins) {
-      for (const raw of pinyin.split(/\s+/).filter(Boolean)) {
-        for (const ch of zhuyinOf(raw)) {
+      for (const syl of ZhPinyin.syllables(pinyin, 'zhuyin')) {
+        for (const ch of syl.text) {
           if (BY_SYMBOL.has(ch)) seen.add(ch);
         }
       }

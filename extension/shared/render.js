@@ -118,6 +118,12 @@
     return make(s.pinyinStyle);
   }
 
+  // The reading of a headword or character, or null when CEDICT gives it none ("xx5" for
+  // 々 or 働), rather than a row of "…".
+  function readingEl(pinyin, s) {
+    return /^(xx5\s*)+$/i.test(pinyin.trim()) ? null : pinyinEl(pinyin, s);
+  }
+
   // Headword characters; characters that differ between scripts get the "diff" class.
   function scriptSpan(text, other, lang, cls) {
     const a = [...text];
@@ -211,7 +217,7 @@
     // The speak button is centred on the pinyin; the pair sits on the headword's baseline.
     const head = h('div', { class: 'entry-head' },
       headwordEl(entry, s, compact ? 'hw small' : 'hw'),
-      h('span', { class: 'reading-line' }, pinyinEl(entry.pinyin, s), speakButton(entry.simp, s)));
+      h('span', { class: 'reading-line' }, readingEl(entry.pinyin, s), speakButton(entry.simp, s)));
     let defs = null;
     if (s.showDefinitions && shown.length) {
       defs = compact || shown.length === 1
@@ -272,7 +278,7 @@
     const readings = s.charReadings && !isSingle && c.readings.length
       ? h('div', { class: 'readings' }, c.readings.slice(0, 3).map((r) => {
         const { meanings } = splitDefs(r.defs);
-        return h('div', { class: 'reading' }, pinyinEl(r.pinyin, s), ' ',
+        return h('div', { class: 'reading' }, readingEl(r.pinyin, s), ' ',
           h('span', { class: 'reading-defs' }, richText(meanings.slice(0, 3).join('; '), s)));
       }))
       : null;

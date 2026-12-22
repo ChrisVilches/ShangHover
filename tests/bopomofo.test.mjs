@@ -49,6 +49,7 @@ test('syllables without a written vowel and ü spellings', () => {
   assert.equal(syms('qu4'), 'ㄑㄩ');
   assert.equal(syms('nu:3'), 'ㄋㄩ');
   assert.equal(syms('yue4'), 'ㄩㄝ');
+  assert.equal(syms('fu4 weng1'), 'ㄈㄨㄥ');
 });
 
 test('erhua, letters and non-standard symbols', () => {

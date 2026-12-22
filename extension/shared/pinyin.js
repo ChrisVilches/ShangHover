@@ -42,6 +42,8 @@
     ian: 'ㄧㄢ', in: 'ㄧㄣ', iang: 'ㄧㄤ', ing: 'ㄧㄥ', iong: 'ㄩㄥ', u: 'ㄨ', ua: 'ㄨㄚ', uo: 'ㄨㄛ',
     uai: 'ㄨㄞ', ui: 'ㄨㄟ', uan: 'ㄨㄢ', un: 'ㄨㄣ', uang: 'ㄨㄤ', ü: 'ㄩ', üe: 'ㄩㄝ', üan: 'ㄩㄢ',
     ün: 'ㄩㄣ', r: 'ㄦ', io: 'ㄧㄛ', m: 'ㄇ', n: 'ㄋ', ng: 'ㄫ',
+    // weng (翁) and yai (崖, archaic reading) once the w or y is undone
+    ueng: 'ㄨㄥ', iai: 'ㄧㄞ',
   };
   const ZHUYIN_TONES = ['', '', 'ˊ', 'ˇ', 'ˋ', ''];
 
@@ -61,7 +63,8 @@
       if (s === 'uen') s = 'un';
     }
     let initial = '';
-    const im = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcs])(?=.)/.exec(s);
+    // ng (嗯 ńg) is a final on its own, not n + g
+    const im = s === 'ng' ? null : /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcs])(?=.)/.exec(s);
     if (im) {
       initial = im[1];
       s = s.slice(initial.length);
@@ -80,20 +83,42 @@
 
   // --- Public API ----------------------------------------------------------
 
-  // Returns [{ text, tone, raw }] for a CEDICT pinyin string, formatted in `style`:
-  // 'marks' (nǐ hǎo), 'numbers' (ni3 hao3) or 'zhuyin' (ㄋㄧˇ ㄏㄠˇ).
-  function syllables(pinyin, style = 'marks') {
+  // CEDICT sometimes runs a cross-reference's syllables together ("xia4zai4",
+  // "yi1mo2-yi1yang4"). Only tokens made entirely of toned syllables are split, so tokens
+  // such as "4S" stay whole.
+  const RUN_TOGETHER = /^(?:[A-Za-zü:]+[1-5]-?)+$/;
+
+  function tokens(pinyin) {
     return pinyin
       .split(/\s+/)
       .filter(Boolean)
-      .map((raw) => {
-        const { base, tone } = parseSyllable(raw);
+      .flatMap((t) => (RUN_TOGETHER.test(t) ? t.split(/(?<=[1-5])-?(?=[A-Za-zü])/) : [t]));
+  }
+
+  // Returns [{ text, tone, raw }] for a CEDICT pinyin string, formatted in `style`:
+  // 'marks' (nǐ hǎo), 'numbers' (ni3 hao3) or 'zhuyin' (ㄋㄧˇ ㄏㄠˇ).
+  // CEDICT's "xx5" (a character with no reading, or "something" in 就…[jiu4 xx5]) becomes
+  // "…". In zhuyin, erhua "r5" is joined to the syllable before it with no tone mark
+  // (哪兒 ㄋㄚˇㄦ), as Taiwan's MOE dictionaries write it.
+  function syllables(pinyin, style = 'marks') {
+    const out = [];
+    for (const raw of tokens(pinyin)) {
+      const { base, tone } = parseSyllable(raw);
+      const prev = out[out.length - 1];
+      if (tone && /^xx$/i.test(base)) {
+        out.push({ text: '…', tone: 0, raw });
+      } else if (style === 'zhuyin' && raw.toLowerCase() === 'r5' && prev?.tone) {
+        prev.text += 'ㄦ';
+        prev.raw += ` ${raw}`;
+      } else {
         let text;
         if (style === 'numbers') text = tone ? base + tone : base;
         else if (style === 'zhuyin') text = (tone && zhuyinSyllable(base, tone)) || base;
         else text = markSyllable(base, tone);
-        return { text, tone, raw };
-      });
+        out.push({ text, tone, raw });
+      }
+    }
+    return out;
   }
 
   function format(pinyin, style = 'marks') {

@@ -19,7 +19,7 @@ The popup shows, depending on settings:
 | Section | Content |
 |---|---|
 | Headword | Simplified and traditional forms side by side (`学习｜學習`). Characters that differ between the two scripts get a dotted teal underline (distinct from the amber on-page highlight of the hovered word). When both forms are identical only one is shown. |
-| Pronunciation | Pinyin with tone marks, tone numbers, Zhuyin/Bopomofo, or pinyin + Zhuyin (stacked or side by side). Syllables are coloured by tone (1 red, 2 orange, 3 green, 4 blue, neutral grey). |
+| Pronunciation | Pinyin with tone marks, tone numbers, Zhuyin/Bopomofo, or pinyin + Zhuyin (stacked or side by side). Syllables are coloured by tone (1 red, 2 orange, 3 green, 4 blue, neutral grey). Zhuyin joins erhua to the syllable before it, as Taiwan's dictionaries do (一下兒 ㄧ ㄒㄧㄚˋㄦ). Characters CC-CEDICT gives no reading (`xx5`, as in 々) show none. |
 | Badges | HSK level (HSK 3.0 levels 1–6 and 7–9, HSK 2.0 levels 1–6, or both), frequency rank, part(s) of speech. |
 | Definitions | All CC-CEDICT senses as a numbered list, or capped by a per-entry limit. Cross-references such as `傳統\|传统[chuan2 tong3]` are rewritten to the preferred script with formatted pinyin. |
 | Measure words | Extracted from the `CL:` sense into their own line. |
@@ -57,7 +57,7 @@ Which sounds are listed:
 - The readings of the entries shown for the matched word, in order. Each symbol appears
   once, where it first appears: 妈妈 *māma* lists ㄇ ㄚ, and 了 (*le*, *liǎo*) lists
   ㄌ ㄜ ㄧ ㄠ.
-- Erhua is a syllable of its own in CC-CEDICT (哪儿 `na3 r5`), so it adds ㄦ. Letters in
+- Erhua (哪儿 `na3 r5`) adds ㄦ. Letters in
   entries such as AA制 are skipped.
 
 Each sound has a one-line hint and a card with:

@@ -28,6 +28,30 @@ test('zhuyin conversion', () => {
   assert.equal(P.format('wei4 wen4 lu:4', 'zhuyin'), 'ㄨㄟˋ ㄨㄣˋ ㄌㄩˋ');
   assert.equal(P.format('jiu3 qu4 juan1', 'zhuyin'), 'ㄐㄧㄡˇ ㄑㄩˋ ㄐㄩㄢ');
   assert.equal(P.format('zi4 ci2 er2', 'zhuyin'), 'ㄗˋ ㄘˊ ㄦˊ');
+  assert.equal(P.format('fu4 weng1 Weng1', 'zhuyin'), 'ㄈㄨˋ ㄨㄥ ㄨㄥ');
+  assert.equal(P.format('yai2', 'zhuyin'), 'ㄧㄞˊ');
+  assert.equal(P.format('ng2 hng5', 'zhuyin'), 'ㄫˊ ˙ㄏㄫ');
+});
+
+test('zhuyin joins erhua to the syllable before it', () => {
+  assert.equal(P.format('yi1 xia4 r5', 'zhuyin'), 'ㄧ ㄒㄧㄚˋㄦ');
+  assert.equal(P.format('de5 r5', 'zhuyin'), '˙ㄉㄜㄦ');
+  assert.equal(P.format('r5', 'zhuyin'), '˙ㄦ');
+  assert.equal(P.format('yi1 xia4 r5'), 'yī xià r');
+  assert.deepEqual(P.syllables('na3 r5', 'zhuyin'), [{ text: 'ㄋㄚˇㄦ', tone: 3, raw: 'na3 r5' }]);
+});
+
+test('run-together cross-references are split', () => {
+  assert.equal(P.format('le4se4tong3'), 'lè sè tǒng');
+  assert.equal(P.format('yi1mo2-yi1yang4', 'zhuyin'), 'ㄧ ㄇㄛˊ ㄧ ㄧㄤˋ');
+  assert.equal(P.format('nu:3hai2', 'numbers'), 'nü3 hai2');
+  assert.equal(P.format('ka3 la1 O K 4S tuh-ku'), 'kǎ lā O K 4S tuh-ku');
+});
+
+test('the xx5 placeholder is shown as an ellipsis', () => {
+  assert.equal(P.format('jiu4 xx5'), 'jiù …');
+  assert.equal(P.format('xx5 de5', 'zhuyin'), '… ˙ㄉㄜ');
+  assert.deepEqual(P.syllables('xx5').map((s) => s.tone), [0]);
 });
 
 test('syllables report tones for colouring', () => {
